@@ -27,7 +27,15 @@ MIGRATIONS_DIR = RESOURCE_ROOT / "migrations"
 
 
 def data_dir() -> Path:
-    """Per-user writable directory for app data (.env, logs, copied materials)."""
+    """Per-user writable directory for app data (.env, logs, copied materials).
+
+    BRAINFEEDER_DATA_DIR overrides it (the API server keeps uploads on a Docker volume).
+    """
+    override = os.environ.get("BRAINFEEDER_DATA_DIR", "").strip()
+    if override:
+        path = Path(override)
+        path.mkdir(parents=True, exist_ok=True)
+        return path
     base = Path(os.environ.get("APPDATA") or Path.home() / ".local" / "share")
     path = base / APP_NAME
     path.mkdir(parents=True, exist_ok=True)

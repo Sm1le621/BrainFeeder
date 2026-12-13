@@ -104,14 +104,21 @@ def create_skill(user_id: int, name: str, description: str, content: str) -> Ski
         return _info(skill)
 
 
+def import_skill_text(user_id: int, filename: str, text: str, folder: str = "") -> SkillInfo:
+    """Create a skill from a Markdown file's content (used by the API server)."""
+    path = Path(filename)
+    if path.suffix.lower() not in (".md", ".markdown", ".txt"):
+        raise ServiceError("unsupported_type", path.suffix)
+    fallback = (folder or "Skill") if path.stem.upper() == "SKILL" else path.stem
+    name, description = parse_skill_markdown(text.lstrip("﻿"), fallback)
+    return create_skill(user_id, name, description, text.lstrip("﻿"))
+
+
 def import_skill_file(user_id: int, path: str | Path) -> SkillInfo:
     path = Path(path)
     if path.suffix.lower() not in (".md", ".markdown", ".txt"):
         raise ServiceError("unsupported_type", path.suffix)
-    text = path.read_text(encoding="utf-8-sig")
-    fallback = path.parent.name if path.stem.upper() == "SKILL" else path.stem
-    name, description = parse_skill_markdown(text, fallback)
-    return create_skill(user_id, name, description, text)
+    return import_skill_text(user_id, path.name, path.read_text(encoding="utf-8-sig"), path.parent.name)
 
 
 def update_skill(user_id: int, skill_id: int, name: str, description: str, content: str) -> SkillInfo:

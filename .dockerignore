@@ -1,0 +1,14 @@
+.env
+.venv
+.git
+.github
+dist
+build
+tests
+qml
+i18n
+packaging
+tools
+docs
+**/__pycache__
+*.egg-info
