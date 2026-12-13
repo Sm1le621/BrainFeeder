@@ -1,0 +1,41 @@
+import QtQuick
+import QtQuick.Templates as T
+
+T.Menu {
+    id: control
+
+    implicitWidth: Math.max(implicitBackgroundWidth + leftInset + rightInset,
+                            contentWidth + leftPadding + rightPadding)
+    implicitHeight: Math.max(implicitBackgroundHeight + topInset + bottomInset,
+                             contentHeight + topPadding + bottomPadding)
+
+    margins: 0
+    padding: 6
+    overlap: 1
+
+    enter: Transition {
+        ParallelAnimation {
+            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 140 }
+            NumberAnimation { property: "scale"; from: 0.96; to: 1; duration: 160; easing.type: Easing.OutCubic }
+        }
+    }
+    exit: Transition { NumberAnimation { property: "opacity"; from: 1; to: 0; duration: 100 } }
+
+    delegate: MenuItem {}
+
+    contentItem: ListView {
+        implicitHeight: contentHeight
+        model: control.contentModel
+        interactive: Window.window ? contentHeight + control.topPadding + control.bottomPadding > Window.window.height : false
+        clip: true
+        currentIndex: control.currentIndex
+    }
+
+    background: Rectangle {
+        implicitWidth: 200
+        radius: 12
+        color: "#FCFCFE"
+        border.width: 1
+        border.color: Qt.rgba(0, 0, 0, 0.09)
+    }
+}

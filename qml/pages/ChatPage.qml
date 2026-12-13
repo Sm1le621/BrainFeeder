@@ -7,6 +7,21 @@ Item {
     id: page
     signal openAgentPage()
 
+    function switchChat(chatId) {
+        if (chat.generating || chatId === chat.currentChatId && chatId !== 0)
+            return
+        if (chatId === 0) chat.newChat()
+        else chat.selectChat(chatId)
+        switchAnim.restart()
+    }
+
+    ConfirmDialog {
+        id: confirmDeleteChat
+        objectName: "confirmDeleteChat"
+        property int chatId: 0
+        onConfirmed: chat.deleteChat(chatId)
+    }
+
     RowLayout {
         anchors.fill: parent
         spacing: 0
@@ -27,7 +42,7 @@ Item {
                     iconName: "plus"
                     text: qsTr("New chat")
                     enabled: !chat.generating
-                    onClicked: { chat.newChat(); composer.focusInput() }
+                    onClicked: { page.switchChat(0); composer.focusInput() }
                 }
 
                 ListView {
@@ -49,6 +64,7 @@ Item {
                         height: 38
                         radius: Theme.radiusSmall
                         color: active ? Theme.selected : itemArea.containsMouse ? Theme.hover : "transparent"
+                        Behavior on color { ColorAnimation { duration: Theme.animMs } }
 
                         Text {
                             anchors.left: parent.left
@@ -66,7 +82,7 @@ Item {
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: chat.selectChat(chatItem.chatId)
+                            onClicked: page.switchChat(chatItem.chatId)
                         }
                         IconButton {
                             id: delBtn
@@ -81,7 +97,7 @@ Item {
                             iconSize: 15
                             danger: true
                             tooltip: qsTr("Delete chat")
-                            onClicked: chat.deleteChat(chatItem.chatId)
+                            onClicked: { confirmDeleteChat.chatId = chatItem.chatId; confirmDeleteChat.ask(qsTr("Delete chat?"), qsTr("“%1” and all its messages will be deleted.").arg(chatItem.title || qsTr("New chat"))) }
                         }
                     }
                 }
@@ -108,8 +124,16 @@ Item {
 
         // ---- Conversation ----
         Item {
+            id: conversation
             Layout.fillWidth: true
             Layout.fillHeight: true
+
+            // Chat switch: messages (or the empty state) fade in and slide up; the composer stays put.
+            ParallelAnimation {
+                id: switchAnim
+                NumberAnimation { targets: [messagesView, emptyState]; property: "opacity"; from: 0; to: 1; duration: 240; easing.type: Easing.OutQuad }
+                NumberAnimation { targets: [listShift, emptyShift]; property: "y"; from: 14; to: 0; duration: 300; easing.type: Easing.OutCubic }
+            }
 
             ListView {
                 id: messagesView
@@ -120,6 +144,7 @@ Item {
                 anchors.bottomMargin: 8
                 clip: true
                 spacing: 18
+                transform: Translate { id: listShift }
                 model: chat.messages
                 boundsBehavior: Flickable.StopAtBounds
                 ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
@@ -134,10 +159,16 @@ Item {
                 delegate: MessageItem {
                     width: messagesView.width
                 }
+                add: Transition {
+                    NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 260; easing.type: Easing.OutQuad }
+                    NumberAnimation { property: "scale"; from: 0.98; to: 1; duration: 260; easing.type: Easing.OutCubic }
+                }
             }
 
             // Empty state
             ColumnLayout {
+                id: emptyState
+                transform: Translate { id: emptyShift }
                 visible: messagesView.count === 0
                 anchors.centerIn: messagesView
                 width: Math.min(parent.width - 80, 520)

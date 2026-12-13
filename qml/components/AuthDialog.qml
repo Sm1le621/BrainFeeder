@@ -17,6 +17,8 @@ Popup {
         errorText = ""
         password.text = ""
         confirm.text = ""
+        password.revealed = false
+        confirm.revealed = false
         if (registerMode)
             nickname.forceActiveFocus()
         else
@@ -129,19 +131,17 @@ Popup {
             inputMethodHints: Qt.ImhEmailCharactersOnly
             onAccepted: password.forceActiveFocus()
         }
-        BFTextField {
+        BFPasswordField {
             id: password
             Layout.fillWidth: true
             placeholderText: qsTr("Password")
-            echoMode: TextInput.Password
             onAccepted: root.registerMode ? confirm.forceActiveFocus() : root.submit()
         }
-        BFTextField {
+        BFPasswordField {
             id: confirm
             visible: root.registerMode
             Layout.fillWidth: true
             placeholderText: qsTr("Repeat password")
-            echoMode: TextInput.Password
             onAccepted: root.submit()
         }
 

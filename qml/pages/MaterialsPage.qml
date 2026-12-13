@@ -97,7 +97,7 @@ Item {
                         icon: "trash"
                         danger: true
                         tooltip: qsTr("Delete")
-                        onClicked: { confirmDelete.materialId = row.materialId; confirmDelete.name = row.filename; confirmDelete.open() }
+                        onClicked: { confirmDelete.materialId = row.materialId; confirmDelete.ask(qsTr("Delete material?"), qsTr("“%1” will be removed from all chats.").arg(row.filename)) }
                     }
                 }
             }
@@ -133,16 +133,10 @@ Item {
         Text { anchors.centerIn: parent; text: qsTr("Drop files to upload"); color: Theme.accent; font.pixelSize: 18; font.weight: Font.DemiBold }
     }
 
-    Dialog {
+    ConfirmDialog {
         id: confirmDelete
         property int materialId: 0
-        property string name: ""
-        anchors.centerIn: Overlay.overlay
-        modal: true
-        title: qsTr("Delete material?")
-        standardButtons: Dialog.Ok | Dialog.Cancel
-        Label { text: qsTr("“%1” will be removed from all chats.").arg(confirmDelete.name) }
-        onAccepted: materials.remove(materialId)
+        onConfirmed: materials.remove(materialId)
     }
 
     Popup {

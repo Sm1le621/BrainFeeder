@@ -18,6 +18,27 @@ ApplicationWindow {
     font.family: Theme.fontFamily
     font.pixelSize: Theme.fontBody
 
+    palette {
+        window: "#FCFCFE"
+        windowText: Theme.text
+        base: "#FFFFFF"
+        alternateBase: "#F6F6FA"
+        text: Theme.text
+        button: "#FFFFFF"
+        buttonText: Theme.text
+        brightText: "#FFFFFF"
+        toolTipBase: "#FCFCFE"
+        toolTipText: Theme.text
+        highlight: Theme.accent
+        highlightedText: "#FFFFFF"
+        placeholderText: Theme.textFaint
+        light: Theme.accentSoft
+        midlight: "#ECE9FB"
+        mid: "#D9D9E2"
+        dark: "#E2E2EA"
+        shadow: "#B8B8C8"
+    }
+
     property int currentPage: 0
     readonly property bool maximized: visibility === Window.Maximized
     readonly property real bgAlpha: settings.opacity
@@ -100,8 +121,9 @@ ApplicationWindow {
     Toast {
         id: toast
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: 28
+        anchors.horizontalCenterOffset: (sidebar.width + 8) / 2  // centre over the content card
+        anchors.top: parent.top
+        anchors.topMargin: 58
     }
 
     // Database unavailable overlay

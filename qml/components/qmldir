@@ -15,3 +15,5 @@ Sidebar 1.0 Sidebar.qml
 TitleBar 1.0 TitleBar.qml
 AuthDialog 1.0 AuthDialog.qml
 Spinner 1.0 Spinner.qml
+ConfirmDialog 1.0 ConfirmDialog.qml
+BFPasswordField 1.0 BFPasswordField.qml

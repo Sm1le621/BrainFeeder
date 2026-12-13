@@ -128,21 +128,11 @@ Item {
                     RowLayout {
                         Layout.fillWidth: true
                         spacing: 8
-                        BFTextField {
+                        BFPasswordField {
                             id: keyField
                             Layout.fillWidth: true
-                            echoMode: showKey.checked ? TextInput.Normal : TextInput.Password
                             placeholderText: page.keyStored ? qsTr("•••••••• saved — paste a new key to replace") : qsTr("Paste your API key")
                             onAccepted: saveKeyBtn.clicked()
-                        }
-                        IconButton {
-                            id: showKey
-                            property bool checked: false
-                            icon: "eye"
-                            tooltip: checked ? qsTr("Hide") : qsTr("Show")
-                            hoverColor: checked ? Theme.accentSoft : Theme.hover
-                            color: checked ? Theme.accentSoft : "transparent"
-                            onClicked: checked = !checked
                         }
                     }
                     RowLayout {

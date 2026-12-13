@@ -1,0 +1,5 @@
+module BrainFeederStyle
+import QtQuick.Controls.Basic
+ToolTip 1.0 ToolTip.qml
+Menu 1.0 Menu.qml
+MenuItem 1.0 MenuItem.qml

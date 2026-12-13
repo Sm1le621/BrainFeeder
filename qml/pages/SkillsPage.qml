@@ -91,7 +91,7 @@ Item {
                                 opacity: cardArea.containsMouse || hovered ? 1 : 0
                                 property bool hovered: false
                                 HoverHandler { onHoveredChanged: parent.hovered = hovered }
-                                onClicked: { confirmDelete.skillId = cell.skillId; confirmDelete.skillName = cell.name; confirmDelete.open() }
+                                onClicked: { confirmDelete.skillId = cell.skillId; confirmDelete.ask(qsTr("Delete skill?"), qsTr("“%1” will be removed from all chats.").arg(cell.name)) }
                             }
                         }
                         Text {
@@ -134,16 +134,10 @@ Item {
         }
     }
 
-    Dialog {
+    ConfirmDialog {
         id: confirmDelete
         property int skillId: 0
-        property string skillName: ""
-        anchors.centerIn: Overlay.overlay
-        modal: true
-        title: qsTr("Delete skill?")
-        standardButtons: Dialog.Ok | Dialog.Cancel
-        Label { text: qsTr("“%1” will be removed from all chats.").arg(confirmDelete.skillName) }
-        onAccepted: skills.remove(skillId)
+        onConfirmed: skills.remove(skillId)
     }
 
     // ---- editor ----
