@@ -50,6 +50,10 @@ class GeminiProvider(Provider):
     id = "gemini"
     display_name = "Google Gemini"
     default_models: list[str] = []
+    recommended = [
+        ("gemini-3.5-flash", "balanced_free"),
+        ("gemini-3.5-flash-lite", "fastest_free"),
+    ]
     key_url = "https://aistudio.google.com/apikey"
 
     def __init__(self, api_key: str) -> None:

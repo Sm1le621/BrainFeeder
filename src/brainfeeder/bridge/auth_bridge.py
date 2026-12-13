@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import threading
+from pathlib import Path
 
 from PySide6.QtCore import Property, QObject, Signal, Slot
 
 from brainfeeder import config
 from brainfeeder.bridge import log
+from brainfeeder.providers import PROVIDERS
 from brainfeeder.services import ServiceError, auth, google_oauth, keystore
 from brainfeeder.services.auth import UserInfo
 from brainfeeder.services.google_oauth import GoogleProfile
@@ -20,6 +22,7 @@ class AuthBridge(QObject):
     googleBusyChanged = Signal()
     googleLinked = Signal()    # Google account attached to the current user
     googleUnlinked = Signal()
+    accountDeleted = Signal()
 
     _googleDone = Signal(object, str, str)  # GoogleProfile | None, error code, detail
 
@@ -179,6 +182,34 @@ class AuthBridge(QObject):
 
     googleAvailable = Property(bool, lambda self: all(config.google_client()), constant=True)
     googleBusy = Property(bool, lambda self: self._google_cancel is not None, notify=googleBusyChanged)
+
+    @Slot(str, result=bool)
+    def deleteAccount(self, confirm_nickname: str) -> bool:
+        """Delete the signed-in account with all chats, skills, materials and API keys."""
+        user = self._user
+        if user is None or confirm_nickname.strip() != user.nickname:
+            return False
+        try:
+            files = auth.delete_account(user.id)
+        except ServiceError as exc:
+            self.errorOccurred.emit(exc.code)
+            return False
+        except Exception:  # noqa: BLE001
+            log.exception("delete account failed")
+            self.errorOccurred.emit("db_error")
+            return False
+        for path in files:
+            try:
+                Path(path).unlink(missing_ok=True)
+            except OSError:
+                log.warning("could not delete material file %s", path)
+        for provider in PROVIDERS:
+            keystore.delete_api_key(user.id, provider)
+        keystore.delete_session_token()
+        log.info("account %s deleted", user.id)
+        self._set_user(None)
+        self.accountDeleted.emit()
+        return True
 
     @Slot()
     def logout(self) -> None:

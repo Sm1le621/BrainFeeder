@@ -11,7 +11,7 @@ from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError
 from sqlalchemy import delete, func, or_, select
 
-from brainfeeder.db.models import AuthToken, User
+from brainfeeder.db.models import AuthToken, Material, User
 from brainfeeder.db.session import session_scope
 from brainfeeder.services import ServiceError
 from brainfeeder.services.google_oauth import GoogleProfile
@@ -164,6 +164,20 @@ def unlink_google(user_id: int) -> UserInfo:
             raise ServiceError("unlink_needs_password")
         user.google_sub = None
         return _info(user)
+
+
+def delete_account(user_id: int) -> list[str]:
+    """Delete the user and everything they own (DB rows cascade).
+
+    Returns the stored material file paths so the caller can remove them from disk.
+    """
+    with session_scope() as s:
+        user = s.get(User, user_id)
+        if user is None:
+            raise ServiceError("not_found")
+        files = list(s.scalars(select(Material.file_path).where(Material.user_id == user_id)))
+        s.delete(user)
+    return files
 
 
 def _hash_token(token: str) -> str:

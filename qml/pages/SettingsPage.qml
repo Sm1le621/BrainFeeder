@@ -6,6 +6,104 @@ import "../components"
 Item {
     id: page
 
+    Popup {
+        id: deleteDialog
+        objectName: "deleteAccountDialog"
+        modal: true
+        anchors.centerIn: Overlay.overlay
+        width: 440
+        padding: 24
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+        onOpened: { confirmField.text = ""; confirmField.forceActiveFocus() }
+
+        Overlay.modal: Rectangle { color: Qt.rgba(0.95, 0.95, 0.97, 0.55) }
+        background: Rectangle { radius: 18; color: Qt.rgba(1, 1, 1, 0.98); border.width: 1; border.color: Theme.border }
+        enter: Transition {
+            ParallelAnimation {
+                NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 160 }
+                NumberAnimation { property: "scale"; from: 0.96; to: 1; duration: 180; easing.type: Easing.OutCubic }
+            }
+        }
+        exit: Transition { NumberAnimation { property: "opacity"; from: 1; to: 0; duration: 120 } }
+
+        readonly property bool matches: confirmField.text.trim() === auth.nickname
+
+        contentItem: ColumnLayout {
+            spacing: 12
+            RowLayout {
+                spacing: 12
+                Rectangle {
+                    width: 38; height: 38; radius: 19
+                    color: Theme.dangerSoft
+                    Icon { anchors.centerIn: parent; name: "trash"; width: 18; height: 18 }
+                }
+                Text {
+                    Layout.fillWidth: true
+                    text: qsTr("Delete account “%1”?").arg(auth.nickname)
+                    font.pixelSize: 17
+                    font.weight: Font.DemiBold
+                    color: Theme.text
+                    wrapMode: Text.Wrap
+                }
+            }
+            Text {
+                Layout.fillWidth: true
+                text: qsTr("This cannot be undone. The following will be deleted:")
+                color: Theme.textMuted
+                wrapMode: Text.Wrap
+            }
+            Column {
+                Layout.fillWidth: true
+                Layout.leftMargin: 6
+                spacing: 4
+                Repeater {
+                    model: [
+                        qsTr("all chats and messages"),
+                        qsTr("skills and additional materials (including the uploaded files)"),
+                        qsTr("agent settings and API keys saved on this computer"),
+                        qsTr("the Google account link")
+                    ]
+                    delegate: Text {
+                        required property string modelData
+                        width: parent.width
+                        text: "•  " + modelData
+                        color: Theme.text
+                        font.pixelSize: Theme.fontSmall + 1
+                        wrapMode: Text.Wrap
+                    }
+                }
+            }
+            Text {
+                Layout.fillWidth: true
+                Layout.topMargin: 4
+                text: qsTr("To confirm, type your nickname: <b>%1</b>").arg(auth.nickname)
+                textFormat: Text.StyledText
+                color: Theme.text
+                wrapMode: Text.Wrap
+            }
+            BFTextField {
+                id: confirmField
+                Layout.fillWidth: true
+                placeholderText: auth.nickname
+                onAccepted: if (deleteDialog.matches) deleteBtn.clicked()
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.topMargin: 4
+                spacing: 8
+                Item { Layout.fillWidth: true }
+                BFButton { text: qsTr("Cancel"); onClicked: deleteDialog.close() }
+                BFButton {
+                    id: deleteBtn
+                    kind: "danger"
+                    text: qsTr("Delete forever")
+                    enabled: deleteDialog.matches
+                    onClicked: if (auth.deleteAccount(confirmField.text)) deleteDialog.close()
+                }
+            }
+        }
+    }
+
     ConfirmDialog {
         id: confirmUnlink
         confirmText: qsTr("Unlink")
@@ -227,6 +325,33 @@ Item {
                         color: Theme.textFaint
                         font.pixelSize: Theme.fontSmall
                         wrapMode: Text.Wrap
+                    }
+
+                    Rectangle { visible: auth.loggedIn; Layout.fillWidth: true; Layout.preferredHeight: 1; color: Theme.border }
+
+                    // ---- Danger zone ----
+                    RowLayout {
+                        visible: auth.loggedIn
+                        Layout.fillWidth: true
+                        spacing: 12
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 2
+                            Text { text: qsTr("Delete account"); font.weight: Font.DemiBold; color: Theme.danger }
+                            Text {
+                                Layout.fillWidth: true
+                                text: qsTr("Permanently deletes your chats, skills, materials and saved API keys.")
+                                color: Theme.textMuted
+                                font.pixelSize: Theme.fontSmall + 1
+                                wrapMode: Text.Wrap
+                            }
+                        }
+                        BFButton {
+                            kind: "danger"
+                            iconName: "trash"
+                            text: qsTr("Delete account")
+                            onClicked: deleteDialog.open()
+                        }
                     }
                 }
             }

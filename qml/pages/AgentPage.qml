@@ -25,6 +25,8 @@ Item {
     }
 
     Component.onCompleted: loadFromSaved()
+
+    KeyGuideDialog { id: keyGuide; objectName: "keyGuide" }
     Connections {
         target: agent
         function onSettingsChanged() { page.loadFromSaved() }
@@ -117,13 +119,26 @@ Item {
                         Layout.fillWidth: true
                         Icon { name: "key"; width: 18; height: 18 }
                         Text { text: qsTr("API key — %1").arg(page.providerInfo.name); font.weight: Font.DemiBold; color: Theme.text; Layout.fillWidth: true }
-                        Text {
-                            text: "<a style='color:#6C5CE7; text-decoration:none' href='" + page.providerInfo.keyUrl + "'>" + qsTr("Get a key") + " ↗</a>"
-                            textFormat: Text.RichText
-                            linkColor: Theme.accent
-                            font.pixelSize: Theme.fontSmall + 1
-                            onLinkActivated: link => Qt.openUrlExternally(link)
-                            HoverHandler { cursorShape: Qt.PointingHandCursor }
+                        Rectangle {
+                            implicitWidth: getKeyRow.implicitWidth + 20
+                            implicitHeight: 28
+                            radius: 14
+                            color: getKeyArea.containsMouse ? Theme.accentSoft : "transparent"
+                            Behavior on color { ColorAnimation { duration: Theme.animMs } }
+                            Row {
+                                id: getKeyRow
+                                anchors.centerIn: parent
+                                spacing: 6
+                                Text { text: "?"; color: Theme.accent; font.bold: true; font.pixelSize: Theme.fontSmall + 1 }
+                                Text { text: qsTr("Get a key"); color: Theme.accent; font.pixelSize: Theme.fontSmall + 1 }
+                            }
+                            MouseArea {
+                                id: getKeyArea
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: keyGuide.openFor(page.selProvider, page.providerInfo.name, page.providerInfo.keyUrl)
+                            }
                         }
                     }
                     Text {

@@ -211,6 +211,7 @@ ApplicationWindow {
         function onErrorOccurred(code) { if (!authDialog.opened) win.showError(code, "") }
         function onGoogleLinked() { win.notify(qsTr("Google account linked"), "success") }
         function onGoogleUnlinked() { win.notify(qsTr("Google account unlinked"), "success") }
+        function onAccountDeleted() { win.currentPage = 0; win.notify(qsTr("Account deleted"), "success") }
     }
 
     Component.onCompleted: if (appState.dbOk && !auth.loggedIn) authDialog.open()

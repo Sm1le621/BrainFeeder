@@ -20,3 +20,4 @@ BFPasswordField 1.0 BFPasswordField.qml
 SmoothScroll 1.0 SmoothScroll.qml
 BFTextMenu 1.0 BFTextMenu.qml
 ModelPicker 1.0 ModelPicker.qml
+KeyGuideDialog 1.0 KeyGuideDialog.qml

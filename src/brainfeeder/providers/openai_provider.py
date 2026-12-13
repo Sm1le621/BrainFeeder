@@ -73,6 +73,11 @@ class OpenRouterProvider(OpenAIProvider):
     id = "openrouter"
     display_name = "OpenRouter"
     key_url = "https://openrouter.ai/settings/keys"
+    recommended = [
+        ("anthropic/claude-sonnet-5-5", "balanced"),
+        ("google/gemini-3.5-flash", "balanced"),
+    ]
+    recommend_only_if_listed = True
     base_url = "https://openrouter.ai/api/v1"
 
     def _filter_models(self, ids: list[str]) -> list[str]:

@@ -31,6 +31,10 @@ class Provider(ABC):
     id: str = ""
     display_name: str = ""
     default_models: list[str] = []
+    # (model id, tag) shown in the picker's "Recommended" section; tags are translated in QML
+    recommended: list[tuple[str, str]] = []
+    # True: recommend only models present in the fetched list (ids we could not verify)
+    recommend_only_if_listed: bool = False
     key_url: str = ""
 
     def __init__(self, api_key: str) -> None:

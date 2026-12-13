@@ -31,12 +31,23 @@ Popup {
         const q = search.text.trim().toLowerCase()
         const out = []
         let exact = false
+        // "Recommended" section on top (hidden while searching)
+        const rec = []
+        if (!q) {
+            for (const p of providerIds)
+                for (const r of agent.recommendedFor(p))
+                    rec.push({ kind: "model", provider: p, model: r.model, label: r.model, tag: r.tag })
+            if (rec.length) {
+                out.push({ kind: "header", provider: "", model: "", label: qsTr("Recommended") })
+                for (const r of rec) out.push(r)
+            }
+        }
         for (const p of providerIds) {
             const models = agent.modelsFor(p).filter(m => !q || m.toLowerCase().indexOf(q) >= 0)
             if (models.length === 0)
                 continue
-            if (providerIds.length > 1)
-                out.push({ kind: "header", provider: p, model: "", label: agent.providerName(p) })
+            if (providerIds.length > 1 || rec.length)
+                out.push({ kind: "header", provider: p, model: "", label: providerIds.length > 1 ? agent.providerName(p) : qsTr("All models") })
             for (const m of models) {
                 if (m.toLowerCase() === q) exact = true
                 out.push({ kind: "model", provider: p, model: m, label: m })
@@ -52,6 +63,17 @@ Popup {
         agent.busyVersion
         for (const p of providerIds) if (agent.isBusy(p)) return true
         return false
+    }
+
+    function tagLabel(tag) {
+        switch (tag) {
+        case "smartest": return qsTr("smartest")
+        case "balanced": return qsTr("fast & smart")
+        case "fastest": return qsTr("fastest")
+        case "balanced_free": return qsTr("fast & smart · free tier")
+        case "fastest_free": return qsTr("fastest · free tier")
+        default: return ""
+        }
     }
 
     function choose(row) {
@@ -174,11 +196,27 @@ Popup {
                         spacing: 8
                         Text {
                             Layout.fillWidth: true
+                            Layout.minimumWidth: 60
                             text: rowItem.modelData.kind === "custom" ? qsTr("Use “%1”").arg(rowItem.modelData.label) : rowItem.modelData.label
                             color: rowItem.modelData.kind === "custom" ? Theme.accent : Theme.text
                             font.pixelSize: 13
                             font.weight: rowItem.isCurrent ? Font.DemiBold : Font.Normal
                             elide: Text.ElideMiddle
+                        }
+                        Rectangle {
+                            visible: !!rowItem.modelData.tag
+                            implicitWidth: tagText.implicitWidth + 14
+                            implicitHeight: 20
+                            radius: 10
+                            color: Theme.accentSoft
+                            Text {
+                                id: tagText
+                                anchors.centerIn: parent
+                                text: root.tagLabel(rowItem.modelData.tag || "")
+                                color: Theme.accent
+                                font.pixelSize: 10
+                                font.weight: Font.Medium
+                            }
                         }
                         Icon { visible: rowItem.isCurrent; name: "check"; width: 16; height: 16 }
                     }

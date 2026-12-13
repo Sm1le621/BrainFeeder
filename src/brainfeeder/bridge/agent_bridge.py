@@ -91,6 +91,20 @@ class AgentBridge(QObject):
         cls = PROVIDERS.get(provider)
         return list(cls.default_models) if cls else []
 
+    @Slot(str, result="QVariantList")
+    def recommendedFor(self, provider: str) -> list[dict]:
+        cls = PROVIDERS.get(provider)
+        if cls is None:
+            return []
+        listed = self._models.get(provider) or list(cls.default_models)
+        out = []
+        for model, tag in cls.recommended:
+            # Once the real list is loaded, never recommend a model the account doesn't have
+            if (self._models.get(provider) or cls.recommend_only_if_listed) and model not in listed:
+                continue
+            out.append({"model": model, "tag": tag})
+        return out
+
     @Slot(str, result=bool)
     def hasFetchedModels(self, provider: str) -> bool:
         return bool(self._models.get(provider))

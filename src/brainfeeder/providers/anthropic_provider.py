@@ -30,6 +30,11 @@ class AnthropicProvider(Provider):
     id = "anthropic"
     display_name = "Anthropic Claude"
     default_models = ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "claude-fable-5-2"]
+    recommended = [
+        ("claude-opus-5-5", "smartest"),
+        ("claude-sonnet-5-5", "balanced"),
+        ("claude-haiku-5-5", "fastest"),
+    ]
     key_url = "https://platform.claude.com/settings/keys"
 
     def __init__(self, api_key: str) -> None:
