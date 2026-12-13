@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.egg-info/
+
+# Secrets / local config
+.env
+
+# Build artifacts
+*.qm
+build/
+dist/
+
+# Local data
+data/
+
+# IDE
+.vscode/
+.idea/

@@ -1,0 +1,20 @@
+# UI
+PySide6>=6.8
+# Secrets
+keyring>=25
+# Database
+SQLAlchemy>=2.0
+psycopg[binary]>=3.2
+alembic>=1.14
+# Auth
+argon2-cffi>=23.1
+# AI providers
+anthropic>=0.70
+openai>=1.50
+google-genai>=1.0
+# Materials
+pypdf>=5.0
+# Config
+python-dotenv>=1.0
+# Tests
+pytest>=8.0

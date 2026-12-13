@@ -1,0 +1,54 @@
+# BrainFeeder
+
+Десктопное обучающее приложение: пользователь общается с ИИ-агентами (Anthropic, OpenAI, Google Gemini, OpenRouter) через свои API-ключи. К чату подключаются Skills (инструкции агенту из .md) и Additional Materials (книги и методички в PDF/TXT/MD). Интерфейс в стиле Zen Browser: полупрозрачное белое окно со скруглёнными углами и боковой панелью.
+
+## Правила проекта
+
+- **Коммит после каждого изменения в проекте.** Одно логическое изменение — один коммит с понятным сообщением.
+- **Push только по команде пользователя** (или пользователь делает его вручную). Без явной просьбы не пушить.
+- **Новые инструменты и библиотеки сначала согласовываются с пользователем.** Это касается всего, чего нет в стеке ниже и в `requirements.txt`.
+- **API-ключи хранятся только в keyring.** Никогда не класть их в БД, `.env`, логи или git.
+- `.env` не коммитится; шаблон лежит в `.env.example`.
+
+## Стек
+
+- **Python 3.13**, виртуальное окружение `.venv`
+- **PySide6 + QML**: интерфейс (Qt Quick, Qt Quick Controls)
+- **keyring**: хранение API-ключей и токена сессии в Windows Credential Manager
+- **PostgreSQL 17 в Docker** (`docker-compose.yml`)
+- **SQLAlchemy 2 + psycopg 3**: ORM и драйвер; **Alembic**: миграции
+- **argon2-cffi**: хеширование паролей
+- **anthropic / openai / google-genai**: SDK провайдеров (OpenRouter работает через `openai` с другим `base_url`)
+- **pypdf**: извлечение текста из PDF
+- **python-dotenv**: конфигурация из `.env`
+- **pytest**: тесты
+- **git + GitHub**: публичный репозиторий
+
+## Структура
+
+```
+src/brainfeeder/
+  main.py, __main__.py   точка входа: QGuiApplication + QQmlApplicationEngine
+  config.py              настройки из .env, пути данных
+  db/                    модели SQLAlchemy и сессия
+  services/              бизнес-логика без Qt (auth, secrets, skills, materials, chat, prompt_builder)
+  providers/             адаптеры ИИ-провайдеров с общим интерфейсом Provider
+  bridge/                QObject-мосты и list-модели для QML
+  platform/              интеграция с ОС (размытие окна на Windows)
+qml/                     интерфейс: Main.qml, components/, pages/
+i18n/                    переводы Qt (.ts → .qm)
+migrations/              миграции Alembic
+tests/                   pytest
+```
+
+Сервисный слой не импортирует Qt; QML общается только с `bridge/`.
+
+## Команды
+
+```powershell
+docker compose up -d                               # поднять Postgres
+.\.venv\Scripts\python.exe -m alembic upgrade head # миграции
+.\.venv\Scripts\python.exe -m brainfeeder         # запуск приложения
+.\.venv\Scripts\python.exe -m pytest               # тесты
+.\.venv\Scripts\pyside6-lrelease.exe i18n\brainfeeder_en.ts -qm i18n\brainfeeder_en.qm  # сборка перевода
+```
