@@ -90,6 +90,10 @@ class AgentBridge(QObject):
         cls = PROVIDERS.get(provider)
         return list(cls.default_models) if cls else []
 
+    @Slot(str, result=bool)
+    def hasFetchedModels(self, provider: str) -> bool:
+        return bool(self._models.get(provider))
+
     @Slot(str, result=str)
     def providerName(self, provider: str) -> str:
         cls = PROVIDERS.get(provider)

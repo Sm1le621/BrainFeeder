@@ -40,6 +40,7 @@ Item {
             cellHeight: 156
             boundsBehavior: Flickable.StopAtBounds
             ScrollBar.vertical: ScrollBar {}
+            SmoothScroll {}
 
             delegate: Item {
                 id: cell

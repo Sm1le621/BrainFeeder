@@ -7,6 +7,7 @@ Item {
     id: page
 
     property string selProvider: agent.provider
+    property string selModel: agent.model
     property string statusText: ""
     property bool statusOk: false
     readonly property var providerInfo: {
@@ -15,11 +16,11 @@ Item {
     }
     readonly property bool keyStored: { agent.keysVersion; return agent.hasKey(selProvider) }
     readonly property bool busy: { agent.busyVersion; return agent.isBusy(selProvider) }
-    readonly property bool dirty: selProvider !== agent.provider || modelBox.editText !== agent.model || rulesArea.text !== agent.rules
+    readonly property bool dirty: selProvider !== agent.provider || selModel !== agent.model || rulesArea.text !== agent.rules
 
     function loadFromSaved() {
         selProvider = agent.provider
-        modelBox.syncModel(agent.model)
+        selModel = agent.model
         rulesArea.text = agent.rules
     }
 
@@ -32,16 +33,23 @@ Item {
             page.statusOk = ok
             page.statusText = ok ? qsTr("Connected. %1 models available.").arg(detail) : Errors.message(code, detail)
         }
-        function onModelsChanged() { modelBox.syncModel(modelBox.editText) }
     }
 
     onSelProviderChanged: {
         statusText = ""
         keyField.text = ""
-        modelBox.syncModel(selProvider === agent.provider ? agent.model : "")
+        if (selProvider === agent.provider) {
+            selModel = agent.model
+        } else {
+            const models = agent.modelsFor(selProvider)
+            selModel = models.length ? models[0] : ""
+        }
     }
 
+    SmoothScroll { parent: pageScroll.contentItem; flickable: pageScroll.contentItem }
+
     ScrollView {
+        id: pageScroll
         anchors.fill: parent
         contentWidth: availableWidth
         clip: true
@@ -169,55 +177,52 @@ Item {
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 8
-                ComboBox {
-                    id: modelBox
+                // Model selector: looks like a field, opens the compact ModelPicker
+                Rectangle {
+                    id: modelField
                     Layout.fillWidth: true
                     implicitHeight: 40
-                    editable: true
-                    model: { agent.modelsVersion; return agent.modelsFor(page.selProvider) }
-                    font.pixelSize: Theme.fontBody
+                    radius: Theme.radiusMedium
+                    color: modelArea.containsMouse ? "white" : Theme.field
+                    border.width: modelPicker.opened ? 2 : 1
+                    border.color: modelPicker.opened ? Theme.accent : Theme.border
+                    Behavior on color { ColorAnimation { duration: Theme.animMs } }
 
-                    function syncModel(name) {
-                        const idx = find(name)
-                        if (idx >= 0) currentIndex = idx
-                        else { currentIndex = -1; if (name === "" && count > 0) currentIndex = 0 }
-                        editText = (idx >= 0 || name === "") ? (currentIndex >= 0 ? textAt(currentIndex) : "") : name
+                    Text {
+                        anchors.left: parent.left
+                        anchors.leftMargin: 12
+                        anchors.right: chevron.left
+                        anchors.rightMargin: 8
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: page.selModel || qsTr("Choose a model")
+                        color: page.selModel ? Theme.text : Theme.textFaint
+                        elide: Text.ElideMiddle
+                    }
+                    Icon {
+                        id: chevron
+                        anchors.right: parent.right
+                        anchors.rightMargin: 12
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: "chevron-down"
+                        width: 16
+                        height: 16
+                        rotation: modelPicker.opened ? 180 : 0
+                        Behavior on rotation { NumberAnimation { duration: 160 } }
+                    }
+                    MouseArea {
+                        id: modelArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: modelPicker.opened ? modelPicker.close() : modelPicker.openFor([page.selProvider], page.selProvider, page.selModel)
                     }
 
-                    contentItem: TextField {
-                        leftPadding: 12
-                        rightPadding: modelBox.indicator.width + 8
-                        text: modelBox.editText
-                        font: modelBox.font
-                        color: Theme.text
-                        placeholderText: qsTr("Model name")
-                        placeholderTextColor: Theme.textFaint
-                        selectByMouse: true
-                        selectionColor: Theme.accentSoft
-                        selectedTextColor: Theme.text
-                        verticalAlignment: Text.AlignVCenter
-                        background: null
-                        onTextEdited: modelBox.editText = text
-                        onAccepted: modelBox.accepted()
-                    }
-                    indicator: Text {
-                        x: modelBox.width - width - 12
-                        y: (modelBox.height - height) / 2
-                        text: "⌄"
-                        font.pixelSize: 18
-                        color: Theme.textMuted
-                    }
-                    background: Rectangle {
-                        radius: Theme.radiusMedium
-                        color: Theme.field
-                        border.width: modelBox.activeFocus ? 2 : 1
-                        border.color: modelBox.activeFocus ? Theme.accent : Theme.border
-                    }
-                    popup.background: Rectangle {
-                        radius: Theme.radiusMedium
-                        color: "white"
-                        border.width: 1
-                        border.color: Theme.border
+                    ModelPicker {
+                        id: modelPicker
+                        objectName: "agentModelPicker"
+                        y: modelField.height + 6
+                        width: modelField.width
+                        onPicked: (provider, model) => page.selModel = model
                     }
                 }
                 IconButton {
@@ -229,8 +234,8 @@ Item {
             }
             Text {
                 Layout.fillWidth: true
-                visible: modelBox.count === 0
-                text: qsTr("Save an API key and press ⟳ to load the available models, or type a model name.")
+                visible: { agent.modelsVersion; return agent.modelsFor(page.selProvider).length === 0 }
+                text: qsTr("Save an API key and press ⟳ to load the available models, or type a model name in the search field.")
                 color: Theme.textMuted
                 font.pixelSize: Theme.fontSmall
                 wrapMode: Text.Wrap
@@ -272,7 +277,7 @@ Item {
                     text: qsTr("Save settings")
                     enabled: page.dirty
                     onClicked: {
-                        agent.save(page.selProvider, modelBox.editText, rulesArea.text)
+                        agent.save(page.selProvider, page.selModel, rulesArea.text)
                         win.notify(qsTr("Agent settings saved"), "success")
                     }
                 }

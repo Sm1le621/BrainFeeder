@@ -46,6 +46,7 @@ Item {
             model: materials.model
             boundsBehavior: Flickable.StopAtBounds
             ScrollBar.vertical: ScrollBar {}
+            SmoothScroll {}
 
             delegate: Card {
                 id: row

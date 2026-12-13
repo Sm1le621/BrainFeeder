@@ -15,6 +15,47 @@ Item {
         switchAnim.restart()
     }
 
+    Popup {
+        id: renameDialog
+        property int chatId: 0
+        function openFor(id, title) {
+            chatId = id
+            titleField.text = title
+            open()
+            titleField.selectAll()
+            titleField.forceActiveFocus()
+        }
+        function save() {
+            if (titleField.text.trim() !== "") chat.renameChat(chatId, titleField.text)
+            close()
+        }
+        modal: true
+        anchors.centerIn: Overlay.overlay
+        width: 400
+        padding: 22
+        Overlay.modal: Rectangle { color: Qt.rgba(0.95, 0.95, 0.97, 0.55) }
+        background: Rectangle { radius: 18; color: Qt.rgba(1, 1, 1, 0.98); border.width: 1; border.color: Theme.border }
+        enter: Transition {
+            ParallelAnimation {
+                NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 150 }
+                NumberAnimation { property: "scale"; from: 0.96; to: 1; duration: 170; easing.type: Easing.OutCubic }
+            }
+        }
+        exit: Transition { NumberAnimation { property: "opacity"; from: 1; to: 0; duration: 110 } }
+        contentItem: ColumnLayout {
+            spacing: 14
+            Text { text: qsTr("Rename chat"); font.pixelSize: 17; font.weight: Font.DemiBold; color: Theme.text }
+            BFTextField { id: titleField; Layout.fillWidth: true; placeholderText: qsTr("Chat title"); onAccepted: renameDialog.save() }
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+                Item { Layout.fillWidth: true }
+                BFButton { text: qsTr("Cancel"); onClicked: renameDialog.close() }
+                BFButton { kind: "primary"; text: qsTr("Save"); enabled: titleField.text.trim() !== ""; onClicked: renameDialog.save() }
+            }
+        }
+    }
+
     ConfirmDialog {
         id: confirmDeleteChat
         objectName: "confirmDeleteChat"
@@ -47,6 +88,7 @@ Item {
 
                 ListView {
                     id: chatList
+                    objectName: "chatList"
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     clip: true
@@ -54,6 +96,7 @@ Item {
                     model: chat.chats
                     boundsBehavior: Flickable.StopAtBounds
                     ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+                    SmoothScroll {}
 
                     delegate: Rectangle {
                         id: chatItem
@@ -65,6 +108,18 @@ Item {
                         radius: Theme.radiusSmall
                         color: active ? Theme.selected : itemArea.containsMouse ? Theme.hover : "transparent"
                         Behavior on color { ColorAnimation { duration: Theme.animMs } }
+
+                        function askDelete() {
+                            confirmDeleteChat.chatId = chatItem.chatId
+                            confirmDeleteChat.ask(qsTr("Delete chat?"), qsTr("“%1” and all its messages will be deleted.").arg(chatItem.title || qsTr("New chat")))
+                        }
+
+                        ContextMenu.menu: Menu {
+                            MenuItem { text: qsTr("Open"); onTriggered: page.switchChat(chatItem.chatId) }
+                            MenuItem { text: qsTr("Rename"); onTriggered: renameDialog.openFor(chatItem.chatId, chatItem.title) }
+                            MenuSeparator {}
+                            MenuItem { text: qsTr("Delete chat"); danger: true; enabled: !(chat.generating && chatItem.active); onTriggered: chatItem.askDelete() }
+                        }
 
                         Text {
                             anchors.left: parent.left
@@ -97,7 +152,7 @@ Item {
                             iconSize: 15
                             danger: true
                             tooltip: qsTr("Delete chat")
-                            onClicked: { confirmDeleteChat.chatId = chatItem.chatId; confirmDeleteChat.ask(qsTr("Delete chat?"), qsTr("“%1” and all its messages will be deleted.").arg(chatItem.title || qsTr("New chat"))) }
+                            onClicked: chatItem.askDelete()
                         }
                     }
                 }
@@ -152,6 +207,10 @@ Item {
                 footer: Item { height: 12 }
 
                 property bool stickToBottom: true
+                SmoothScroll {
+                    onWheelMoved: delta => { if (delta > 0) messagesView.stickToBottom = false }
+                    onScrollFinished: messagesView.stickToBottom = messagesView.atYEnd
+                }
                 onMovementEnded: stickToBottom = atYEnd
                 onCountChanged: { stickToBottom = true; Qt.callLater(positionViewAtEnd) }
                 onContentHeightChanged: if (stickToBottom) Qt.callLater(positionViewAtEnd)

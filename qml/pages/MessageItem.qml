@@ -45,6 +45,7 @@ Item {
             textFormat: TextEdit.PlainText
             color: Theme.text
             selectionColor: "#D6CEFF"
+            ContextMenu.menu: BFTextMenu { editor: userText }
             font.pixelSize: Theme.fontBody + 1
         }
     }
@@ -70,6 +71,7 @@ Item {
             selectedTextColor: Theme.text
             font.pixelSize: Theme.fontBody + 1
             onLinkActivated: link => Qt.openUrlExternally(link)
+            ContextMenu.menu: BFTextMenu { editor: answer }
             HoverHandler { id: answerHover; cursorShape: answer.hoveredLink ? Qt.PointingHandCursor : Qt.IBeamCursor }
         }
 

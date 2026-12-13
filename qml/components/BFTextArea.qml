@@ -30,6 +30,7 @@ ScrollView {
         selectedTextColor: Theme.text
         font.pixelSize: Theme.fontBody
         font.family: root.monospace ? Theme.monoFamily : Theme.fontFamily
+        ContextMenu.menu: BFTextMenu { editor: area }
         background: null
     }
 }

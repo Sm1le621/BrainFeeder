@@ -12,6 +12,7 @@ TextField {
     selectByMouse: true
     selectionColor: Theme.accentSoft
     selectedTextColor: Theme.text
+    ContextMenu.menu: BFTextMenu { editor: root }
 
     background: Rectangle {
         radius: Theme.radiusMedium

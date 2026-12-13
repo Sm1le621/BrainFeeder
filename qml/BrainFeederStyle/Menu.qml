@@ -10,7 +10,8 @@ T.Menu {
                              contentHeight + topPadding + bottomPadding)
 
     margins: 0
-    padding: 6
+    padding: 5
+    popupType: T.Popup.Item   // render inside the app window so the theme always applies
     overlap: 1
 
     enter: Transition {

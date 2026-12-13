@@ -12,7 +12,10 @@ Item {
         onConfirmed: auth.unlinkGoogle()
     }
 
+    SmoothScroll { parent: pageScroll.contentItem; flickable: pageScroll.contentItem }
+
     ScrollView {
+        id: pageScroll
         anchors.fill: parent
         contentWidth: availableWidth
         clip: true

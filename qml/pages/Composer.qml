@@ -103,6 +103,7 @@ Rectangle {
 
             TextArea {
                 id: input
+                objectName: "composerInput"
                 placeholderText: qsTr("Ask anything… (Enter to send, Shift+Enter for a new line)")
                 placeholderTextColor: Theme.textFaint
                 wrapMode: TextArea.Wrap
@@ -114,6 +115,7 @@ Rectangle {
                 background: null
                 leftPadding: 6
                 rightPadding: 6
+                ContextMenu.menu: BFTextMenu { editor: input }
                 Keys.onPressed: event => {
                     if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && !(event.modifiers & Qt.ShiftModifier)) {
                         root.send()
@@ -134,23 +136,54 @@ Rectangle {
             }
 
             Rectangle {
-                implicitWidth: modelLabel.implicitWidth + 20
+                id: modelChip
+                objectName: "modelChip"
+                implicitWidth: modelLabel.implicitWidth + 34
                 implicitHeight: 28
                 radius: 14
-                color: modelArea.containsMouse ? Theme.hover : "transparent"
+                color: chatPicker.opened ? Theme.accentSoft : modelArea.containsMouse ? Theme.hover : "transparent"
+                Behavior on color { ColorAnimation { duration: Theme.animMs } }
                 Text {
                     id: modelLabel
-                    anchors.centerIn: parent
+                    anchors.left: parent.left
+                    anchors.leftMargin: 10
+                    anchors.verticalCenter: parent.verticalCenter
                     text: agent.providerName(agent.provider) + " · " + (agent.model || qsTr("no model"))
-                    color: Theme.textMuted
+                    color: chatPicker.opened ? Theme.text : Theme.textMuted
                     font.pixelSize: Theme.fontSmall
+                }
+                Icon {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 9
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: "chevron-down"
+                    width: 13
+                    height: 13
+                    rotation: chatPicker.opened ? 180 : 0
+                    Behavior on rotation { NumberAnimation { duration: 160 } }
                 }
                 MouseArea {
                     id: modelArea
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: root.openAgentPage()
+                    onClicked: {
+                        if (chatPicker.opened) { chatPicker.close(); return }
+                        agent.keysVersion
+                        const withKeys = agent.providers.filter(p => agent.hasKey(p.id)).map(p => p.id)
+                        chatPicker.openFor(withKeys.length ? withKeys : [agent.provider], agent.provider, agent.model)
+                    }
+                }
+
+                ModelPicker {
+                    id: chatPicker
+                    objectName: "chatModelPicker"
+                    y: -height - 10
+                    x: -10
+                    onPicked: (provider, model) => {
+                        agent.save(provider, model, agent.rules)
+                        win.notify(qsTr("Model: %1").arg(model), "success")
+                    }
                 }
             }
 
