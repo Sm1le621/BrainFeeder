@@ -28,7 +28,22 @@ def _map_error(exc: Exception) -> ProviderError:
         return ProviderError("server", detail)
     if isinstance(exc, errors.APIError):
         return ProviderError("unknown", detail)
-    return ProviderError("connection", detail)
+    return ProviderError("connection", f"{type(exc).__name__}: {detail}")
+
+
+def thinking_config(model: str, speed: str) -> types.ThinkingConfig | None:
+    """How long the model may think before answering: the main latency knob on Gemini."""
+    if model.startswith("gemini-2.5"):
+        if speed == "fast":
+            # Flash models can switch thinking off; Pro needs a small minimum budget.
+            return types.ThinkingConfig(thinking_budget=0 if "flash" in model else 128)
+        if speed == "deep":
+            return types.ThinkingConfig(thinking_budget=-1)  # dynamic
+        return None
+    if model.startswith("gemini-") and not model.startswith(("gemini-1", "gemini-2.0")):
+        level = {"fast": types.ThinkingLevel.LOW, "deep": types.ThinkingLevel.HIGH}.get(speed)
+        return types.ThinkingConfig(thinking_level=level) if level else None
+    return None
 
 
 class GeminiProvider(Provider):
@@ -42,7 +57,12 @@ class GeminiProvider(Provider):
         self.client = genai.Client(api_key=api_key)
 
     def stream(
-        self, system: str, messages: list[ChatMessage], model: str, stop: threading.Event
+        self,
+        system: str,
+        messages: list[ChatMessage],
+        model: str,
+        stop: threading.Event,
+        speed: str = "balanced",
     ) -> Iterator[str]:
         contents = [
             types.Content(
@@ -51,7 +71,17 @@ class GeminiProvider(Provider):
             )
             for m in messages
         ]
-        config = types.GenerateContentConfig(system_instruction=system)
+        thinking = thinking_config(model, speed)
+        try:
+            yield from self._stream(model, contents, system, thinking, stop)
+        except ProviderError as exc:
+            # Some models reject a thinking setting; retry once with the model's defaults.
+            if thinking is None or exc.code != "bad_request" or "think" not in exc.detail.lower():
+                raise
+            yield from self._stream(model, contents, system, None, stop)
+
+    def _stream(self, model, contents, system, thinking, stop) -> Iterator[str]:
+        config = types.GenerateContentConfig(system_instruction=system, thinking_config=thinking)
         try:
             for chunk in self.client.models.generate_content_stream(
                 model=model, contents=contents, config=config
@@ -60,11 +90,11 @@ class GeminiProvider(Provider):
                     return
                 if chunk.text:
                     yield chunk.text
-        except (errors.APIError, OSError) as exc:
+        except errors.APIError as exc:
             raise _map_error(exc) from exc
-        except Exception as exc:  # httpx transport errors etc.
-            if type(exc).__module__.startswith("httpx"):
-                raise ProviderError("connection", str(exc)) from exc
+        except Exception as exc:  # transport errors (httpx2 / sockets / TLS)
+            if isinstance(exc, OSError) or type(exc).__module__.startswith(("httpx", "httpcore", "ssl", "h11", "h2")):
+                raise ProviderError("connection", f"{type(exc).__name__}: {exc}") from exc
             raise
 
     def list_models(self) -> list[str]:

@@ -23,8 +23,18 @@ class FakeProvider(Provider):
     error: str | None = None
     gate: threading.Event | None = None
 
-    def stream(self, system, messages, model, stop):
-        FakeProvider.seen = {"system": system, "messages": messages, "model": model}
+    script: list = []  # per-attempt behaviour: "ok" | ("fail", code) | ("partial_fail", code)
+    calls = 0
+
+    def stream(self, system, messages, model, stop, speed="balanced"):
+        FakeProvider.seen = {"system": system, "messages": messages, "model": model, "speed": speed}
+        FakeProvider.calls += 1
+        step = FakeProvider.script.pop(0) if FakeProvider.script else "ok"
+        if isinstance(step, tuple) and step[0] == "fail":
+            raise ProviderError(step[1], "simulated")
+        if isinstance(step, tuple) and step[0] == "partial_fail":
+            yield "Partial "
+            raise ProviderError(step[1], "dropped mid-stream")
         for i, c in enumerate(self.chunks):
             if FakeProvider.gate is not None and i == 1:
                 FakeProvider.gate.wait(2)  # simulate waiting for the next network chunk
@@ -48,6 +58,11 @@ def bridges(db, qapp, monkeypatch):
     monkeypatch.setitem(providers.PROVIDERS, "fake", FakeProvider)
     FakeProvider.error = None
     FakeProvider.gate = None
+    FakeProvider.script = []
+    FakeProvider.calls = 0
+    from brainfeeder.bridge import chat_bridge
+    monkeypatch.setattr(chat_bridge, "RETRY_DELAYS", (0.01, 0.01))
+    monkeypatch.setattr(chat_bridge, "RATE_LIMIT_DELAYS", (0.01, 0.01))
     user = auth.register("streamer", "s@example.com", "password123")
     a = AuthBridge()
     ag = AgentBridge(a)
@@ -121,3 +136,77 @@ def test_stop_interrupts_generation(bridges, qapp):
     FakeProvider.gate.set()
     assert wait_until(qapp, lambda: not ch.generating)
     assert chat.get_messages(user.id, ch.currentChatId)[-1].content == "Hel"
+
+
+def test_retries_after_connection_error(bridges, qapp):
+    user, _, _, _, ch = bridges
+    FakeProvider.script = [("fail", "connection")]
+    errors = []
+    ch.errorOccurred.connect(lambda code, detail: errors.append(code))
+    ch.send("hi")
+    assert wait_until(qapp, lambda: not ch.generating)
+    assert errors == [] and FakeProvider.calls == 2
+    assert ch.messages.items[-1]["content"] == "Hello!"
+    saved = chat.get_messages(user.id, ch.currentChatId)[-1]
+    assert saved.content == "Hello!" and saved.duration_ms is not None and saved.model == "fake-1"
+
+
+def test_partial_output_is_discarded_before_retry(bridges, qapp):
+    _, _, _, _, ch = bridges
+    FakeProvider.script = [("partial_fail", "server")]
+    ch.send("hi")
+    assert wait_until(qapp, lambda: not ch.generating)
+    assert ch.messages.items[-1]["content"] == "Hello!"  # not "Partial Hello!"
+
+
+def test_gives_up_after_max_attempts(bridges, qapp):
+    _, _, _, _, ch = bridges
+    FakeProvider.script = [("fail", "rate_limit")] * 3
+    errors = []
+    ch.errorOccurred.connect(lambda code, detail: errors.append(code))
+    ch.send("hi")
+    assert wait_until(qapp, lambda: not ch.generating)
+    assert errors == ["rate_limit"] and FakeProvider.calls == 3
+    assert [m["role"] for m in ch.messages.items] == ["user"]  # empty placeholder removed
+
+
+def test_non_retryable_error_is_not_retried(bridges, qapp):
+    _, _, _, _, ch = bridges
+    FakeProvider.script = [("fail", "auth")]
+    errors = []
+    ch.errorOccurred.connect(lambda code, detail: errors.append(code))
+    ch.send("hi")
+    assert wait_until(qapp, lambda: not ch.generating)
+    assert errors == ["auth"] and FakeProvider.calls == 1
+
+
+def test_retry_slot_answers_last_message(bridges, qapp):
+    user, _, ag, _, ch = bridges
+    FakeProvider.script = [("fail", "auth")]
+    ch.send("question")
+    assert wait_until(qapp, lambda: not ch.generating)
+    assert ch.messages.items[-1]["role"] == "user"
+    ag.setSpeed("fast")
+    ch.retry()
+    assert wait_until(qapp, lambda: not ch.generating)
+    assert [m.role for m in chat.get_messages(user.id, ch.currentChatId)] == ["user", "assistant"]
+    assert FakeProvider.seen["speed"] == "fast"
+
+
+def test_falls_back_to_lite_model_when_overloaded(bridges, qapp, monkeypatch):
+    user, _, ag, _, ch = bridges
+    ag._models["fake"] = ["fake-1", "fake-1-lite"]
+    FakeProvider.script = [("fail", "server"), ("fail", "server")]
+    ch.send("hi")
+    assert wait_until(qapp, lambda: not ch.generating)
+    assert FakeProvider.calls == 3 and FakeProvider.seen["model"] == "fake-1-lite"
+    assert ch.messages.items[-1]["model"] == "fake-1-lite"
+    assert chat.get_messages(user.id, ch.currentChatId)[-1].model == "fake-1-lite"
+
+
+def test_fallback_model_helper():
+    from brainfeeder.bridge.chat_bridge import fallback_model
+
+    assert fallback_model("gemini-3.5-flash", ["gemini-3.5-flash", "gemini-3.5-flash-lite"]) == "gemini-3.5-flash-lite"
+    assert fallback_model("gemini-3.5-flash-lite", ["gemini-3.5-flash-lite"]) is None
+    assert fallback_model("claude-opus-5-5", ["claude-opus-5-5"]) is None

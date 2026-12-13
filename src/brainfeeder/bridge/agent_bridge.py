@@ -69,6 +69,7 @@ class AgentBridge(QObject):
     provider = Property(str, lambda self: self._config.provider, notify=settingsChanged)
     model = Property(str, lambda self: self._config.model, notify=settingsChanged)
     rules = Property(str, lambda self: self._config.rules_text, notify=settingsChanged)
+    speed = Property(str, lambda self: self._config.speed, notify=settingsChanged)
     defaultRules = Property(str, lambda self: DEFAULT_RULES, constant=True)
     keysVersion = Property(int, lambda self: self._keys_version, notify=keysChanged)
     modelsVersion = Property(int, lambda self: self._models_version, notify=modelsChanged)
@@ -112,6 +113,19 @@ class AgentBridge(QObject):
             self._config = agent.save_settings(user.id, provider, model, rules)
         except Exception:  # noqa: BLE001
             log.exception("save agent settings failed")
+            self.errorOccurred.emit("db_error")
+            return
+        self.settingsChanged.emit()
+
+    @Slot(str)
+    def setSpeed(self, speed: str) -> None:
+        user = self._auth.user
+        if user is None or speed == self._config.speed:
+            return
+        try:
+            self._config = agent.set_speed(user.id, speed)
+        except Exception:  # noqa: BLE001
+            log.exception("save speed failed")
             self.errorOccurred.emit("db_error")
             return
         self.settingsChanged.emit()

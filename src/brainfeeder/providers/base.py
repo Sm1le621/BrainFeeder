@@ -13,6 +13,11 @@ class ChatMessage(TypedDict):
     content: str
 
 
+# Response speed vs depth chosen by the user; each provider maps it to its own knob.
+SPEEDS = ("fast", "balanced", "deep")
+RETRYABLE_CODES = {"connection", "rate_limit", "server"}
+
+
 class ProviderError(Exception):
     """codes: auth, rate_limit, model_not_found, bad_request, connection, server, refusal, unknown"""
 
@@ -40,8 +45,13 @@ class Provider(ABC):
         messages: list[ChatMessage],
         model: str,
         stop: threading.Event,
+        speed: str = "balanced",
     ) -> Iterator[str]:
-        """Yield text chunks. Must return promptly once `stop` is set."""
+        """Yield text chunks. Must return promptly once `stop` is set.
+
+        `speed` ("fast" | "balanced" | "deep") trades answer depth for latency where the model
+        supports it (Claude effort, Gemini thinking level, OpenAI reasoning effort).
+        """
 
     @abstractmethod
     def list_models(self) -> list[str]: ...

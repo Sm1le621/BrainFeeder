@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from logging.handlers import RotatingFileHandler
 import sys
 
 import shiboken6
@@ -20,8 +21,26 @@ from brainfeeder.bridge.library_bridges import MaterialsBridge, SkillsBridge
 from brainfeeder.bridge.settings_bridge import SettingsBridge
 
 
+def setup_logging() -> None:
+    """Console + rotating file log in %APPDATA%/BrainFeeder/logs (never contains API keys)."""
+    fmt = logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s")
+    root = logging.getLogger()
+    root.setLevel(logging.INFO)
+    console = logging.StreamHandler()
+    console.setFormatter(fmt)
+    root.addHandler(console)
+    log_dir = config.data_dir() / "logs"
+    log_dir.mkdir(parents=True, exist_ok=True)
+    file_handler = RotatingFileHandler(log_dir / "brainfeeder.log", maxBytes=1_000_000, backupCount=3, encoding="utf-8")
+    file_handler.setFormatter(fmt)
+    root.addHandler(file_handler)
+    # third-party HTTP libraries are too chatty at INFO
+    for noisy in ("httpx", "httpx2", "httpcore", "httpcore2", "google_genai", "anthropic", "openai"):
+        logging.getLogger(noisy).setLevel(logging.WARNING)
+
+
 def main() -> int:
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    setup_logging()
     QGuiApplication.setHighDpiScaleFactorRoundingPolicy(
         Qt.HighDpiScaleFactorRoundingPolicy.PassThrough
     )

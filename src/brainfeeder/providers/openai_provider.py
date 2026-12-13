@@ -10,6 +10,9 @@ import openai
 from brainfeeder.providers.base import ChatMessage, Provider, map_openai_style_error
 
 
+_REASONING = {"fast": "low", "balanced": "medium", "deep": "high"}
+
+
 class OpenAIProvider(Provider):
     id = "openai"
     display_name = "OpenAI"
@@ -22,13 +25,20 @@ class OpenAIProvider(Provider):
         self.client = openai.OpenAI(api_key=api_key, base_url=self.base_url)
 
     def stream(
-        self, system: str, messages: list[ChatMessage], model: str, stop: threading.Event
+        self,
+        system: str,
+        messages: list[ChatMessage],
+        model: str,
+        stop: threading.Event,
+        speed: str = "balanced",
     ) -> Iterator[str]:
         payload = [{"role": "system", "content": system}] + [
             {"role": m["role"], "content": m["content"]} for m in messages
         ]
         try:
-            response = self.client.chat.completions.create(model=model, messages=payload, stream=True)
+            response = self.client.chat.completions.create(
+                model=model, messages=payload, stream=True, **self._speed_params(model, speed)
+            )
             try:
                 for chunk in response:
                     if stop.is_set():
@@ -39,6 +49,12 @@ class OpenAIProvider(Provider):
                 response.close()
         except openai.OpenAIError as exc:
             raise map_openai_style_error(openai, exc) from exc
+
+    def _speed_params(self, model: str, speed: str) -> dict:
+        # Only reasoning models accept reasoning_effort; others reject it.
+        if model.startswith(("o1", "o3", "o4", "o5", "gpt-5", "gpt-6")):
+            return {"reasoning_effort": _REASONING.get(speed, "medium")}
+        return {}
 
     def _filter_models(self, ids: list[str]) -> list[str]:
         chat_prefixes = ("gpt-", "o1", "o3", "o4", "o5", "chatgpt-")
@@ -61,6 +77,10 @@ class OpenRouterProvider(OpenAIProvider):
 
     def _filter_models(self, ids: list[str]) -> list[str]:
         return ids
+
+    def _speed_params(self, model: str, speed: str) -> dict:
+        # OpenRouter's unified reasoning parameter; models without reasoning ignore it.
+        return {"extra_body": {"reasoning": {"effort": _REASONING.get(speed, "medium")}}}
 
     def test_connection(self) -> int:
         # /models on OpenRouter is public, so it does not prove the key is valid.

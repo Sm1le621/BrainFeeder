@@ -66,6 +66,8 @@ class AgentSettings(Base):
     provider: Mapped[str] = mapped_column(String(32), default="anthropic")
     model: Mapped[str] = mapped_column(String(128), default="claude-opus-5-5")
     rules_text: Mapped[str] = mapped_column(Text, default="")
+    # Response speed vs depth: "fast" | "balanced" | "deep" (maps to effort / thinking level)
+    speed: Mapped[str] = mapped_column(String(16), default="balanced", server_default="balanced")
 
 
 class Skill(Base):
@@ -120,6 +122,7 @@ class Message(Base):
     content: Mapped[str] = mapped_column(Text)
     provider: Mapped[str | None] = mapped_column(String(32))
     model: Mapped[str | None] = mapped_column(String(128))
+    duration_ms: Mapped[int | None] = mapped_column(Integer)  # generation time of assistant replies
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     chat: Mapped[Chat] = relationship(back_populates="messages")

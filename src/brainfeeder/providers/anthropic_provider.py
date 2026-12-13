@@ -14,6 +14,17 @@ from brainfeeder.providers.base import ChatMessage, Provider, ProviderError, map
 _FALLBACK_MODELS = {"claude-fable-5-2", "claude-fable-5-1", "claude-opus-5-5", "claude-opus-5", "claude-sonnet-5-5"}
 _FALLBACK_BETA = "server-side-fallback-2026-07-01"
 
+_EFFORT = {"fast": "low", "balanced": "medium", "deep": "high"}
+# Model families that accept output_config.effort (older ones reject it with a 400).
+_EFFORT_PREFIXES = (
+    "claude-fable-", "claude-mythos-", "claude-opus-5", "claude-sonnet-5", "claude-haiku-5",
+    "claude-opus-4-6", "claude-opus-4-7", "claude-opus-4-8", "claude-sonnet-4-6",
+)
+
+
+def supports_effort(model: str) -> bool:
+    return model.startswith(_EFFORT_PREFIXES)
+
 
 class AnthropicProvider(Provider):
     id = "anthropic"
@@ -26,7 +37,12 @@ class AnthropicProvider(Provider):
         self.client = anthropic.Anthropic(api_key=api_key)
 
     def stream(
-        self, system: str, messages: list[ChatMessage], model: str, stop: threading.Event
+        self,
+        system: str,
+        messages: list[ChatMessage],
+        model: str,
+        stop: threading.Event,
+        speed: str = "balanced",
     ) -> Iterator[str]:
         params = dict(
             model=model,
@@ -36,6 +52,8 @@ class AnthropicProvider(Provider):
             # Cache the (possibly large) system prompt with materials between turns.
             cache_control={"type": "ephemeral"},
         )
+        if supports_effort(model):
+            params["output_config"] = {"effort": _EFFORT.get(speed, "medium")}
         try:
             if model in _FALLBACK_MODELS:
                 ctx = self.client.beta.messages.stream(

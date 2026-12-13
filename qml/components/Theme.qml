@@ -22,6 +22,15 @@ QtObject {
     readonly property color success: "#2E9E5B"
     readonly property color warning: "#C9790A"
 
+    function speedLabel(speed) {
+        return speed === "fast" ? qsTr("Fast") : speed === "deep" ? qsTr("Deep") : qsTr("Balanced")
+    }
+    function speedHint(speed) {
+        return speed === "fast" ? qsTr("Answers quickly, minimal reasoning")
+             : speed === "deep" ? qsTr("Thinks longer for hard questions")
+             : qsTr("Good balance of speed and quality")
+    }
+
     readonly property int radius: 14
     readonly property int radiusMedium: 10
     readonly property int radiusSmall: 8

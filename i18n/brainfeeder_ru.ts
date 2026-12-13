@@ -99,37 +99,42 @@
         <translation>Загрузить список моделей у провайдера</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentPage.qml" line="247"/>
+        <location filename="../qml/pages/AgentPage.qml" line="245"/>
+        <source>Response speed</source>
+        <translation>Скорость ответа</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AgentPage.qml" line="289"/>
         <source>Agent rules</source>
         <translation>Правила агента</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentPage.qml" line="248"/>
+        <location filename="../qml/pages/AgentPage.qml" line="290"/>
         <source>Insert default rules</source>
         <translation>Вставить правила по умолчанию</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentPage.qml" line="258"/>
+        <location filename="../qml/pages/AgentPage.qml" line="300"/>
         <source>System instructions sent with every message. If empty, the default rules shown above are used.</source>
         <translation>Системные инструкции, которые отправляются с каждым сообщением. Если поле пустое, используются правила по умолчанию, показанные выше.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentPage.qml" line="269"/>
+        <location filename="../qml/pages/AgentPage.qml" line="311"/>
         <source>Unsaved changes</source>
         <translation>Есть несохранённые изменения</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentPage.qml" line="274"/>
+        <location filename="../qml/pages/AgentPage.qml" line="316"/>
         <source>Reset</source>
         <translation>Сбросить</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentPage.qml" line="277"/>
+        <location filename="../qml/pages/AgentPage.qml" line="319"/>
         <source>Save settings</source>
         <translation>Сохранить настройки</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentPage.qml" line="281"/>
+        <location filename="../qml/pages/AgentPage.qml" line="323"/>
         <source>Agent settings saved</source>
         <translation>Настройки агента сохранены</translation>
     </message>
@@ -368,47 +373,52 @@
         <translation>Модель: %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="192"/>
+        <location filename="../qml/pages/Composer.qml" line="224"/>
+        <source>Response speed: %1</source>
+        <translation>Скорость ответа: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Composer.qml" line="243"/>
         <source>context ≈ %1k tokens</source>
         <translation>контекст ≈ %1k токенов</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="196"/>
+        <location filename="../qml/pages/Composer.qml" line="247"/>
         <source>Large context: answers will be slower and more expensive, and the model may not fit it all.</source>
         <translation>Большой контекст: ответы будут медленнее и дороже, а модель может не вместить его целиком.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="233"/>
+        <location filename="../qml/pages/Composer.qml" line="284"/>
         <source>Stop</source>
         <translation>Остановить</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="233"/>
+        <location filename="../qml/pages/Composer.qml" line="284"/>
         <source>Send</source>
         <translation>Отправить</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="298"/>
+        <location filename="../qml/pages/Composer.qml" line="349"/>
         <source>Skills</source>
         <translation>Скилы</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="301"/>
+        <location filename="../qml/pages/Composer.qml" line="352"/>
         <source>No skills yet — add them on the Skills page.</source>
         <translation>Скилов пока нет — добавьте их на странице «Скилы».</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="320"/>
+        <location filename="../qml/pages/Composer.qml" line="371"/>
         <source>Additional Materials</source>
         <translation>Доп. материалы</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="323"/>
+        <location filename="../qml/pages/Composer.qml" line="374"/>
         <source>No materials yet — upload them on the Additional Materials page.</source>
         <translation>Материалов пока нет — загрузите их на странице «Доп. материалы».</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="337"/>
+        <location filename="../qml/pages/Composer.qml" line="388"/>
         <source>≈ %1k tokens</source>
         <translation>≈ %1k токенов</translation>
     </message>
@@ -429,172 +439,172 @@
 <context>
     <name>Errors</name>
     <message>
-        <location filename="../qml/components/Errors.qml" line="7"/>
+        <location filename="../qml/components/Errors.qml" line="14"/>
         <source>Nickname must be 3–32 characters: letters, digits, &apos;.&apos;, &apos;_&apos; or &apos;-&apos;.</source>
         <translation>Ник должен содержать 3–32 символа: буквы, цифры, «.», «_» или «-».</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="8"/>
+        <location filename="../qml/components/Errors.qml" line="15"/>
         <source>Please enter a valid email address.</source>
         <translation>Введите корректный адрес почты.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="9"/>
+        <location filename="../qml/components/Errors.qml" line="16"/>
         <source>Password must be at least 8 characters long.</source>
         <translation>Пароль должен быть не короче 8 символов.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="10"/>
+        <location filename="../qml/components/Errors.qml" line="17"/>
         <source>This nickname is already taken.</source>
         <translation>Этот ник уже занят.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="11"/>
+        <location filename="../qml/components/Errors.qml" line="18"/>
         <source>An account with this email already exists.</source>
         <translation>Аккаунт с такой почтой уже существует.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="12"/>
+        <location filename="../qml/components/Errors.qml" line="19"/>
         <source>Wrong login or password.</source>
         <translation>Неверный логин или пароль.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="13"/>
+        <location filename="../qml/components/Errors.qml" line="20"/>
         <source>Passwords do not match.</source>
         <translation>Пароли не совпадают.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="14"/>
+        <location filename="../qml/components/Errors.qml" line="21"/>
         <source>Google sign-in is not configured: add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to .env</source>
         <translation>Вход через Google не настроен: добавьте GOOGLE_CLIENT_ID и GOOGLE_CLIENT_SECRET в .env</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="15"/>
+        <location filename="../qml/components/Errors.qml" line="22"/>
         <source>Google sign-in was cancelled.</source>
         <translation>Вход через Google отменён.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="16"/>
+        <location filename="../qml/components/Errors.qml" line="23"/>
         <source>Google sign-in timed out. Please try again.</source>
         <translation>Время ожидания входа через Google истекло. Попробуйте ещё раз.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="17"/>
+        <location filename="../qml/components/Errors.qml" line="24"/>
         <source>Your Google account email is not verified.</source>
         <translation>Почта вашего Google-аккаунта не подтверждена.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="18"/>
+        <location filename="../qml/components/Errors.qml" line="25"/>
         <source>This Google account is already linked to another BrainFeeder account.</source>
         <translation>Этот Google-аккаунт уже привязан к другому аккаунту BrainFeeder.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="19"/>
+        <location filename="../qml/components/Errors.qml" line="26"/>
         <source>This account has no password, so Google cannot be unlinked.</source>
         <translation>У этого аккаунта нет пароля, поэтому Google нельзя отвязать.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="20"/>
+        <location filename="../qml/components/Errors.qml" line="27"/>
         <source>Google sign-in failed: %1</source>
         <translation>Не удалось войти через Google: %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="20"/>
+        <location filename="../qml/components/Errors.qml" line="27"/>
         <source>Google sign-in failed. Please try again.</source>
         <translation>Не удалось войти через Google. Попробуйте ещё раз.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="21"/>
+        <location filename="../qml/components/Errors.qml" line="28"/>
         <source>Database error. Is the Docker container running?</source>
         <translation>Ошибка базы данных. Запущен ли контейнер Docker?</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="22"/>
+        <location filename="../qml/components/Errors.qml" line="29"/>
         <source>Could not access the system credential store.</source>
         <translation>Нет доступа к системному хранилищу учётных данных.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="23"/>
+        <location filename="../qml/components/Errors.qml" line="30"/>
         <source>Add an API key for %1 on the Agent page.</source>
         <translation>Добавьте API-ключ для %1 на странице «Агент».</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="23"/>
+        <location filename="../qml/components/Errors.qml" line="30"/>
         <source>this provider</source>
         <translation>этого провайдера</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="24"/>
+        <location filename="../qml/components/Errors.qml" line="31"/>
         <source>Choose a model on the Agent page.</source>
         <translation>Выберите модель на странице «Агент».</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="25"/>
+        <location filename="../qml/components/Errors.qml" line="32"/>
         <source>The API key was rejected by the provider.</source>
         <translation>Провайдер отклонил API-ключ.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="26"/>
+        <location filename="../qml/components/Errors.qml" line="33"/>
         <source>Rate limit or quota exceeded. Try again later.</source>
         <translation>Превышен лимит запросов или квота. Попробуйте позже.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="27"/>
+        <location filename="../qml/components/Errors.qml" line="34"/>
         <source>Model not found. Check the model name on the Agent page.</source>
         <translation>Модель не найдена. Проверьте название модели на странице «Агент».</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="28"/>
+        <location filename="../qml/components/Errors.qml" line="35"/>
         <source>The provider rejected the request: %1</source>
         <translation>Провайдер отклонил запрос: %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="29"/>
-        <source>Network error. Check your internet connection.</source>
-        <translation>Ошибка сети. Проверьте подключение к интернету.</translation>
+        <location filename="../qml/components/Errors.qml" line="36"/>
+        <source>Network error: the connection to the provider was interrupted. Try again or choose the “Fast” mode.</source>
+        <translation>Ошибка сети: соединение с провайдером прервалось. Попробуйте ещё раз или выберите режим «Быстро».</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="30"/>
+        <location filename="../qml/components/Errors.qml" line="37"/>
         <source>The provider is temporarily unavailable. Try again later.</source>
         <translation>Провайдер временно недоступен. Попробуйте позже.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="31"/>
+        <location filename="../qml/components/Errors.qml" line="38"/>
         <source>The model declined to answer this request.</source>
         <translation>Модель отказалась отвечать на этот запрос.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="32"/>
+        <location filename="../qml/components/Errors.qml" line="39"/>
         <source>Unsupported file type: %1</source>
         <translation>Неподдерживаемый тип файла: %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="33"/>
+        <location filename="../qml/components/Errors.qml" line="40"/>
         <source>Could not read the file: %1</source>
         <translation>Не удалось прочитать файл: %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="34"/>
+        <location filename="../qml/components/Errors.qml" line="41"/>
         <source>No text found in %1 (a scanned PDF needs OCR).</source>
         <translation>В %1 не найден текст (для сканированного PDF нужно распознавание).</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="35"/>
+        <location filename="../qml/components/Errors.qml" line="42"/>
         <source>Skill text cannot be empty.</source>
         <translation>Текст скила не может быть пустым.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="36"/>
+        <location filename="../qml/components/Errors.qml" line="43"/>
         <source>Item not found.</source>
         <translation>Элемент не найден.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="37"/>
+        <location filename="../qml/components/Errors.qml" line="44"/>
         <source>Error: %1</source>
         <translation>Ошибка: %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="37"/>
+        <location filename="../qml/components/Errors.qml" line="44"/>
         <source>Something went wrong.</source>
         <translation>Что-то пошло не так.</translation>
     </message>
@@ -623,42 +633,42 @@
     </message>
     <message>
         <location filename="../qml/Main.qml" line="46"/>
-        <location filename="../qml/Main.qml" line="115"/>
+        <location filename="../qml/Main.qml" line="116"/>
         <source>Settings</source>
         <translation>Настройки</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="116"/>
+        <location filename="../qml/Main.qml" line="117"/>
         <source>Sign out</source>
         <translation>Выйти</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="143"/>
+        <location filename="../qml/Main.qml" line="144"/>
         <source>No connection to the database</source>
         <translation>Нет подключения к базе данных</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="150"/>
+        <location filename="../qml/Main.qml" line="151"/>
         <source>Start Docker Desktop and run this command in the project folder:</source>
         <translation>Запустите Docker Desktop и выполните эту команду в папке проекта:</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="177"/>
+        <location filename="../qml/Main.qml" line="178"/>
         <source>Retry</source>
         <translation>Повторить</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="180"/>
+        <location filename="../qml/Main.qml" line="181"/>
         <source>Quit</source>
         <translation>Выход</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="211"/>
+        <location filename="../qml/Main.qml" line="212"/>
         <source>Google account linked</source>
         <translation>Google-аккаунт привязан</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="212"/>
+        <location filename="../qml/Main.qml" line="213"/>
         <source>Google account unlinked</source>
         <translation>Google-аккаунт отвязан</translation>
     </message>
@@ -734,7 +744,37 @@
 <context>
     <name>MessageItem</name>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="116"/>
+        <location filename="../qml/pages/MessageItem.qml" line="70"/>
+        <source>No answer received</source>
+        <translation>Ответ не получен</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="77"/>
+        <source>Retry</source>
+        <translation>Повторить</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="141"/>
+        <source>Model is busy, trying %1…</source>
+        <translation>Модель перегружена, пробую %1…</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="142"/>
+        <source>Connection problem, retrying (%1/%2)…</source>
+        <translation>Проблема со связью, повторяю (%1/%2)…</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="143"/>
+        <source>Thinking… %1 s</source>
+        <translation>Думает… %1 с</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="157"/>
+        <source>%1 s</source>
+        <translation>%1 с</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="171"/>
         <source>Copy</source>
         <translation>Копировать</translation>
     </message>
@@ -898,37 +938,37 @@
 <context>
     <name>Sidebar</name>
     <message>
-        <location filename="../qml/components/Sidebar.qml" line="66"/>
+        <location filename="../qml/components/Sidebar.qml" line="105"/>
         <source>Expand sidebar</source>
         <translation>Развернуть панель</translation>
     </message>
     <message>
-        <location filename="../qml/components/Sidebar.qml" line="66"/>
+        <location filename="../qml/components/Sidebar.qml" line="61"/>
         <source>Collapse sidebar</source>
         <translation>Свернуть панель</translation>
     </message>
     <message>
-        <location filename="../qml/components/Sidebar.qml" line="80"/>
+        <location filename="../qml/components/Sidebar.qml" line="115"/>
         <source>Chat</source>
         <translation>Чат</translation>
     </message>
     <message>
-        <location filename="../qml/components/Sidebar.qml" line="88"/>
+        <location filename="../qml/components/Sidebar.qml" line="123"/>
         <source>Skills</source>
         <translation>Скилы</translation>
     </message>
     <message>
-        <location filename="../qml/components/Sidebar.qml" line="96"/>
+        <location filename="../qml/components/Sidebar.qml" line="131"/>
         <source>Additional Materials</source>
         <translation>Доп. материалы</translation>
     </message>
     <message>
-        <location filename="../qml/components/Sidebar.qml" line="104"/>
+        <location filename="../qml/components/Sidebar.qml" line="139"/>
         <source>Agent</source>
         <translation>Агент</translation>
     </message>
     <message>
-        <location filename="../qml/components/Sidebar.qml" line="122"/>
+        <location filename="../qml/components/Sidebar.qml" line="157"/>
         <source>Settings</source>
         <translation>Настройки</translation>
     </message>
@@ -1015,6 +1055,39 @@
         <location filename="../qml/pages/SkillsPage.qml" line="206"/>
         <source>Save</source>
         <translation>Сохранить</translation>
+    </message>
+</context>
+<context>
+    <name>Theme</name>
+    <message>
+        <location filename="../qml/components/Theme.qml" line="26"/>
+        <source>Fast</source>
+        <translation>Быстро</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Theme.qml" line="26"/>
+        <source>Deep</source>
+        <translation>Глубоко</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Theme.qml" line="26"/>
+        <source>Balanced</source>
+        <translation>Баланс</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Theme.qml" line="29"/>
+        <source>Answers quickly, minimal reasoning</source>
+        <translation>Быстрый ответ, минимум размышлений</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Theme.qml" line="30"/>
+        <source>Thinks longer for hard questions</source>
+        <translation>Дольше думает над сложными вопросами</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Theme.qml" line="31"/>
+        <source>Good balance of speed and quality</source>
+        <translation>Баланс скорости и качества</translation>
     </message>
 </context>
 <context>

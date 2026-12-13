@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import threading
+import time
 
 from PySide6.QtCore import Property, QObject, Signal, Slot
 
@@ -12,6 +13,7 @@ from brainfeeder.bridge.auth_bridge import AuthBridge
 from brainfeeder.bridge.library_bridges import MaterialsBridge, SkillsBridge
 from brainfeeder.bridge.listmodel import DictListModel
 from brainfeeder.providers import ProviderError, make_provider
+from brainfeeder.providers.base import RETRYABLE_CODES
 from brainfeeder.services import ServiceError, chat
 from brainfeeder.services.prompt_builder import (
     CHARS_PER_TOKEN,
@@ -20,14 +22,30 @@ from brainfeeder.services.prompt_builder import (
 )
 
 
+MAX_ATTEMPTS = 3
+RETRY_DELAYS = (2.0, 5.0)          # seconds before attempt 2 and 3
+RATE_LIMIT_DELAYS = (6.0, 15.0)    # free tiers usually reset per minute
+
+
+def fallback_model(model: str, available: list[str]) -> str | None:
+    """Lighter sibling to try when `model` is overloaded, e.g. gemini-3.5-flash -> gemini-3.5-flash-lite."""
+    if model.endswith("-lite"):
+        return None
+    candidate = f"{model}-lite"
+    return candidate if candidate in available else None
+
+
 class ChatBridge(QObject):
     chatChanged = Signal()
     generatingChanged = Signal()
     contextChanged = Signal()
     errorOccurred = Signal(str, str)  # code, detail
+    statusChanged = Signal()
 
     _chunk = Signal(str)
-    _done = Signal(int, str, str, str)  # chat id, full text, error code, detail
+    _reset = Signal()                      # discard partial text before a retry
+    _status = Signal(str, int, str)        # state ("thinking"|"writing"|"retrying"), attempt, model
+    _done = Signal(int, str, str, str, int, str)  # chat id, text, error code, detail, duration ms, model used
 
     def __init__(
         self,
@@ -43,7 +61,7 @@ class ChatBridge(QObject):
         self._skills = skills_bridge
         self._materials = materials_bridge
         self._chats = DictListModel(["chatId", "title"], self)
-        self._messages = DictListModel(["role", "content", "streaming"], self)
+        self._messages = DictListModel(["role", "content", "streaming", "model", "durationMs"], self)
         self._chat_id = 0
         self._skill_ids: list[int] = []
         self._material_ids: list[int] = []
@@ -51,8 +69,14 @@ class ChatBridge(QObject):
         self._stop: threading.Event | None = None
         self._run_provider = ""
         self._run_model = ""
+        self._state = ""          # "", "thinking", "writing", "retrying"
+        self._attempt = 0
+        self._active_model = ""   # model currently answering (may be the fallback)
+        self._started_at = 0.0
 
         self._chunk.connect(self._on_chunk)
+        self._reset.connect(self._on_reset)
+        self._status.connect(self._on_status)
         self._done.connect(self._on_done)
         auth_bridge.userChanged.connect(self.reload)
         skills_bridge.changed.connect(self._prune_selection)
@@ -64,6 +88,12 @@ class ChatBridge(QObject):
     messages = Property(QObject, lambda self: self._messages, constant=True)
     currentChatId = Property(int, lambda self: self._chat_id, notify=chatChanged)
     generating = Property(bool, lambda self: self._generating, notify=generatingChanged)
+    state = Property(str, lambda self: self._state, notify=statusChanged)
+    attempt = Property(int, lambda self: self._attempt, notify=statusChanged)
+    maxAttempts = Property(int, lambda self: MAX_ATTEMPTS, constant=True)
+    activeModel = Property(str, lambda self: self._active_model, notify=statusChanged)
+    # Epoch ms when the current generation started; QML computes the live elapsed time.
+    startedAt = Property(float, lambda self: self._started_at * 1000, notify=statusChanged)
     activeSkillIds = Property("QVariantList", lambda self: list(self._skill_ids), notify=contextChanged)
     activeMaterialIds = Property(
         "QVariantList", lambda self: list(self._material_ids), notify=contextChanged
@@ -124,7 +154,8 @@ class ChatBridge(QObject):
             try:
                 info = chat.get_chat(uid, chat_id)
                 messages = [
-                    {"role": m.role, "content": m.content, "streaming": False}
+                    {"role": m.role, "content": m.content, "streaming": False,
+                     "model": m.model or "", "durationMs": m.duration_ms or 0}
                     for m in chat.get_messages(uid, chat_id)
                 ]
                 self._chat_id = info.id
@@ -205,21 +236,27 @@ class ChatBridge(QObject):
         self.contextChanged.emit()
 
     # --- generation -------------------------------------------------------------------
+    def _check_ready(self) -> tuple[str, str, str] | None:
+        """(provider, model, api key) for a new generation, or None after reporting why not."""
+        cfg = self._agent.config
+        if not cfg.model:
+            self.errorOccurred.emit("no_model", "")
+            return None
+        api_key = self._agent.api_key(cfg.provider)
+        if not api_key:
+            self.errorOccurred.emit("no_api_key", self._agent.providerName(cfg.provider))
+            return None
+        return cfg.provider, cfg.model, api_key
+
     @Slot(str)
     def send(self, text: str) -> None:
         text = text.strip()
         uid = self._uid()
         if not text or uid is None or self._generating:
             return
-        cfg = self._agent.config
-        if not cfg.model:
-            self.errorOccurred.emit("no_model", "")
+        ready = self._check_ready()
+        if ready is None:
             return
-        api_key = self._agent.api_key(cfg.provider)
-        if not api_key:
-            self.errorOccurred.emit("no_api_key", self._agent.providerName(cfg.provider))
-            return
-
         try:
             if not self._chat_id:
                 self._chat_id = chat.create_chat(uid).id
@@ -228,36 +265,86 @@ class ChatBridge(QObject):
         except Exception as exc:  # noqa: BLE001
             self._fail(exc)
             return
-
         self._reload_chats()
         self.chatChanged.emit()
-        self._messages.append({"role": "user", "content": text, "streaming": False})
-        self._messages.append({"role": "assistant", "content": "", "streaming": True})
+        self._messages.append({"role": "user", "content": text, "streaming": False, "model": "", "durationMs": 0})
+        self._start_generation(uid, *ready)
 
+    @Slot()
+    def retry(self) -> None:
+        """Re-run generation for the last user message that got no answer."""
+        uid = self._uid()
+        items = self._messages.items
+        if uid is None or self._generating or not items or items[-1]["role"] != "user":
+            return
+        ready = self._check_ready()
+        if ready is not None:
+            self._start_generation(uid, *ready)
+
+    def _start_generation(self, uid: int, provider_id: str, model: str, api_key: str) -> None:
+        self._messages.append({"role": "assistant", "content": "", "streaming": True, "model": model, "durationMs": 0})
         self._stop = threading.Event()
-        self._run_provider, self._run_model = cfg.provider, cfg.model
+        self._run_provider, self._run_model = provider_id, model
         self._generating = True
+        self._state, self._attempt, self._started_at = "thinking", 1, time.time()
+        self._active_model = model
         self.generatingChanged.emit()
+        self.statusChanged.emit()
 
-        chat_id, stop, rules = self._chat_id, self._stop, cfg.rules_text
-        provider_id, model = cfg.provider, cfg.model
+        cfg = self._agent.config
+        chat_id, stop, rules, speed = self._chat_id, self._stop, cfg.rules_text, cfg.speed
+        backup = fallback_model(model, self._agent.modelsFor(provider_id))
 
         def work() -> None:
+            started = time.monotonic()
             parts: list[str] = []
+            code, detail = "", ""
+            used = model
             try:
                 skills_ctx, materials_ctx = chat.get_context(uid, chat_id)
                 system = build_system_prompt(rules, skills_ctx, materials_ctx)
                 history = [{"role": m.role, "content": m.content} for m in chat.get_messages(uid, chat_id)]
                 provider = make_provider(provider_id, api_key)
-                for piece in provider.stream(system, history, model, stop):
-                    parts.append(piece)
-                    self._chunk.emit(piece)
-                self._done.emit(chat_id, "".join(parts), "", "")
+                for attempt in range(1, MAX_ATTEMPTS + 1):
+                    # Last attempt after overload / rate limit: switch to the lighter sibling model
+                    if attempt == MAX_ATTEMPTS and backup and code in ("server", "rate_limit"):
+                        used = backup
+                    if attempt > 1:
+                        delays = RATE_LIMIT_DELAYS if code == "rate_limit" else RETRY_DELAYS
+                        log.warning("retrying %s/%s after %s: %s (attempt %d)", provider_id, model, code, detail, attempt)
+                        self._status.emit("retrying", attempt, used)
+                        if parts:
+                            parts.clear()
+                            self._reset.emit()
+                        if stop.wait(delays[attempt - 2]):
+                            break
+                        self._status.emit("thinking", attempt, used)
+                    code, detail = "", ""
+                    try:
+                        t0 = time.monotonic()
+                        for piece in provider.stream(system, history, used, stop, speed):
+                            if not parts:
+                                log.info("%s/%s first token after %.1fs (speed=%s)", provider_id, used, time.monotonic() - t0, speed)
+                                self._status.emit("writing", attempt, used)
+                            parts.append(piece)
+                            self._chunk.emit(piece)
+                        break
+                    except ProviderError as exc:
+                        code, detail = exc.code, exc.detail
+                        log.warning("%s/%s failed: %s %s", provider_id, used, code, detail)
+                        if code not in RETRYABLE_CODES or stop.is_set():
+                            break
             except ProviderError as exc:
-                self._done.emit(chat_id, "".join(parts), exc.code, exc.detail)
+                code, detail = exc.code, exc.detail
             except Exception as exc:  # noqa: BLE001
                 log.exception("generation failed")
-                self._done.emit(chat_id, "".join(parts), "unknown", str(exc))
+                code, detail = "unknown", str(exc)
+            if stop.is_set():
+                code, detail = "", ""  # the user pressed Stop: not an error
+            duration = int((time.monotonic() - started) * 1000)
+            if not code:
+                log.info("%s/%s answered in %.1fs, %d chars", provider_id, used, duration / 1000, sum(map(len, parts)))
+            self._done.emit(chat_id, "".join(parts), code, detail, duration, used)
 
         threading.Thread(target=work, daemon=True).start()
 
@@ -268,24 +355,42 @@ class ChatBridge(QObject):
             content = self._messages.items[last]["content"] + piece
             self._messages.update_row(last, content=content)
 
-    @Slot(int, str, str, str)
-    def _on_done(self, chat_id: int, text: str, code: str, detail: str) -> None:
+    @Slot()
+    def _on_reset(self) -> None:
+        last = self._messages.count - 1
+        if last >= 0 and self._messages.items[last].get("streaming"):
+            self._messages.update_row(last, content="")
+
+    @Slot(str, int, str)
+    def _on_status(self, state: str, attempt: int, model: str) -> None:
+        if not self._generating:
+            return
+        self._state, self._attempt, self._active_model = state, attempt, model
+        last = self._messages.count - 1
+        if last >= 0 and self._messages.items[last].get("streaming"):
+            self._messages.update_row(last, model=model)
+        self.statusChanged.emit()
+
+    @Slot(int, str, str, str, int, str)
+    def _on_done(self, chat_id: int, text: str, code: str, detail: str, duration_ms: int, used_model: str) -> None:
         uid = self._uid()
         if text and uid is not None:
             try:
-                chat.add_message(uid, chat_id, "assistant", text, self._run_provider, self._run_model)
+                chat.add_message(uid, chat_id, "assistant", text, self._run_provider, used_model, duration_ms)
             except Exception as exc:  # noqa: BLE001
                 self._fail(exc)
         if chat_id == self._chat_id:
             last = self._messages.count - 1
             if last >= 0 and self._messages.items[last].get("streaming"):
                 if text:
-                    self._messages.update_row(last, content=text, streaming=False)
+                    self._messages.update_row(last, content=text, streaming=False, durationMs=duration_ms, model=used_model)
                 else:
                     self._messages.remove_row(last)
         self._generating = False
         self._stop = None
+        self._state, self._attempt = "", 0
         self.generatingChanged.emit()
+        self.statusChanged.emit()
         self._reload_chats()
         if code:
             self.errorOccurred.emit(code, detail)

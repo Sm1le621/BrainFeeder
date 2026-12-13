@@ -2,6 +2,13 @@ pragma Singleton
 import QtQuick
 
 QtObject {
+    // Append a short provider/technical reason on a second line (full text is in the log file).
+    function withDetail(text, detail) {
+        if (!detail) return text
+        const d = String(detail).split("\n")[0]
+        return text + "\n" + (d.length > 160 ? d.slice(0, 157) + "…" : d)
+    }
+
     function message(code, detail) {
         switch (code) {
         case "invalid_nickname": return qsTr("Nickname must be 3–32 characters: letters, digits, '.', '_' or '-'.")
@@ -23,11 +30,11 @@ QtObject {
         case "no_api_key": return qsTr("Add an API key for %1 on the Agent page.").arg(detail || qsTr("this provider"))
         case "no_model": return qsTr("Choose a model on the Agent page.")
         case "auth": return qsTr("The API key was rejected by the provider.")
-        case "rate_limit": return qsTr("Rate limit or quota exceeded. Try again later.")
+        case "rate_limit": return withDetail(qsTr("Rate limit or quota exceeded. Try again later."), detail)
         case "model_not_found": return qsTr("Model not found. Check the model name on the Agent page.")
         case "bad_request": return qsTr("The provider rejected the request: %1").arg(detail)
-        case "connection": return qsTr("Network error. Check your internet connection.")
-        case "server": return qsTr("The provider is temporarily unavailable. Try again later.")
+        case "connection": return withDetail(qsTr("Network error: the connection to the provider was interrupted. Try again or choose the “Fast” mode."), detail)
+        case "server": return withDetail(qsTr("The provider is temporarily unavailable. Try again later."), detail)
         case "refusal": return qsTr("The model declined to answer this request.")
         case "unsupported_type": return qsTr("Unsupported file type: %1").arg(detail)
         case "unreadable_file": return qsTr("Could not read the file: %1").arg(detail)

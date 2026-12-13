@@ -187,6 +187,57 @@ Rectangle {
                 }
             }
 
+            Rectangle {
+                id: speedChip
+                implicitWidth: speedLabel.implicitWidth + 34
+                implicitHeight: 28
+                radius: 14
+                color: speedMenu.opened ? Theme.accentSoft : speedArea.containsMouse ? Theme.hover : "transparent"
+                Behavior on color { ColorAnimation { duration: Theme.animMs } }
+                Text {
+                    id: speedLabel
+                    anchors.left: parent.left
+                    anchors.leftMargin: 10
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: (agent.speed === "fast" ? "⚡ " : agent.speed === "deep" ? "◆ " : "◐ ") + Theme.speedLabel(agent.speed)
+                    color: speedMenu.opened ? Theme.text : Theme.textMuted
+                    font.pixelSize: Theme.fontSmall
+                }
+                Icon {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 9
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: "chevron-down"
+                    width: 13
+                    height: 13
+                    rotation: speedMenu.opened ? 180 : 0
+                    Behavior on rotation { NumberAnimation { duration: 160 } }
+                }
+                MouseArea {
+                    id: speedArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: speedMenu.opened ? speedMenu.close() : speedMenu.open()
+                }
+                ToolTip.visible: speedArea.containsMouse && !speedMenu.opened
+                ToolTip.text: qsTr("Response speed: %1").arg(Theme.speedHint(agent.speed))
+
+                Menu {
+                    id: speedMenu
+                    y: -implicitHeight - 8
+                    Repeater {
+                        model: ["fast", "balanced", "deep"]
+                        delegate: MenuItem {
+                            required property string modelData
+                            text: (agent.speed === modelData ? "✓  " : "     ") + Theme.speedLabel(modelData)
+                            hint: Theme.speedHint(modelData)
+                            onTriggered: agent.setSpeed(modelData)
+                        }
+                    }
+                }
+            }
+
             Text {
                 visible: chat.contextTokens > 0
                 text: qsTr("context ≈ %1k tokens").arg(Math.round(chat.contextTokens / 100) / 10)

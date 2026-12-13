@@ -26,6 +26,8 @@ class MessageInfo:
     id: int
     role: str
     content: str
+    model: str | None = None
+    duration_ms: int | None = None
 
 
 def _info(chat: Chat) -> ChatInfo:
@@ -83,7 +85,7 @@ def delete_chat(user_id: int, chat_id: int) -> None:
 def get_messages(user_id: int, chat_id: int) -> list[MessageInfo]:
     with session_scope() as s:
         chat = _own_chat(s, user_id, chat_id)
-        return [MessageInfo(m.id, m.role, m.content) for m in chat.messages]
+        return [MessageInfo(m.id, m.role, m.content, m.model, m.duration_ms) for m in chat.messages]
 
 
 def add_message(
@@ -93,16 +95,20 @@ def add_message(
     content: str,
     provider: str | None = None,
     model: str | None = None,
+    duration_ms: int | None = None,
 ) -> MessageInfo:
     with session_scope() as s:
         chat = _own_chat(s, user_id, chat_id)
-        msg = Message(chat_id=chat.id, role=role, content=content, provider=provider, model=model)
+        msg = Message(
+            chat_id=chat.id, role=role, content=content, provider=provider, model=model,
+            duration_ms=duration_ms,
+        )
         s.add(msg)
         if role == "user" and not chat.title:
             chat.title = make_title(content)
         chat.updated_at = func.now()
         s.flush()
-        return MessageInfo(msg.id, msg.role, msg.content)
+        return MessageInfo(msg.id, msg.role, msg.content, msg.model, msg.duration_ms)
 
 
 def set_chat_skills(user_id: int, chat_id: int, skill_ids: list[int]) -> None:

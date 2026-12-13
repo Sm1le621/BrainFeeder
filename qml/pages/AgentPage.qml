@@ -241,6 +241,48 @@ Item {
                 wrapMode: Text.Wrap
             }
 
+            // ---- Speed ----
+            Text { text: qsTr("Response speed"); font.weight: Font.DemiBold; color: Theme.text }
+            Rectangle {
+                Layout.fillWidth: true
+                implicitHeight: 58
+                radius: Theme.radiusMedium
+                color: Theme.hover
+                Row {
+                    anchors.fill: parent
+                    anchors.margins: 4
+                    Repeater {
+                        model: ["fast", "balanced", "deep"]
+                        delegate: Rectangle {
+                            required property string modelData
+                            readonly property bool active: agent.speed === modelData
+                            width: parent.width / 3
+                            height: parent.height
+                            radius: Theme.radiusSmall
+                            color: active ? "white" : speedOpt.containsMouse ? Qt.rgba(1, 1, 1, 0.5) : "transparent"
+                            Behavior on color { ColorAnimation { duration: Theme.animMs } }
+                            Column {
+                                anchors.centerIn: parent
+                                spacing: 2
+                                Text {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    text: Theme.speedLabel(modelData)
+                                    color: Theme.text
+                                    font.weight: parent.parent.active ? Font.DemiBold : Font.Normal
+                                }
+                                Text {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    text: Theme.speedHint(modelData)
+                                    color: Theme.textMuted
+                                    font.pixelSize: Theme.fontSmall - 1
+                                }
+                            }
+                            MouseArea { id: speedOpt; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: agent.setSpeed(modelData) }
+                        }
+                    }
+                }
+            }
+
             // ---- Rules ----
             RowLayout {
                 Layout.fillWidth: true
