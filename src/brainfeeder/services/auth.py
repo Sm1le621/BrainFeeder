@@ -1,0 +1,108 @@
+"""Local registration / login with argon2 password hashes and 'remember me' tokens."""
+
+from __future__ import annotations
+
+import hashlib
+import re
+import secrets
+from dataclasses import dataclass
+
+from argon2 import PasswordHasher
+from argon2.exceptions import InvalidHashError, VerificationError
+from sqlalchemy import delete, func, or_, select
+
+from brainfeeder.db.models import AuthToken, User
+from brainfeeder.db.session import session_scope
+from brainfeeder.services import ServiceError
+
+_hasher = PasswordHasher()
+
+NICKNAME_RE = re.compile(r"^[\w.\-]{3,32}$")
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+MIN_PASSWORD_LEN = 8
+
+
+@dataclass(frozen=True)
+class UserInfo:
+    id: int
+    nickname: str
+    email: str
+
+
+def _info(user: User) -> UserInfo:
+    return UserInfo(id=user.id, nickname=user.nickname, email=user.email)
+
+
+def register(nickname: str, email: str, password: str) -> UserInfo:
+    nickname = nickname.strip()
+    email = email.strip().lower()
+    if not NICKNAME_RE.match(nickname):
+        raise ServiceError("invalid_nickname")
+    if not EMAIL_RE.match(email):
+        raise ServiceError("invalid_email")
+    if len(password) < MIN_PASSWORD_LEN:
+        raise ServiceError("weak_password")
+
+    with session_scope() as s:
+        if s.scalar(select(User.id).where(func.lower(User.nickname) == nickname.lower())):
+            raise ServiceError("nickname_taken")
+        if s.scalar(select(User.id).where(User.email == email)):
+            raise ServiceError("email_taken")
+        user = User(
+            nickname=nickname,
+            email=email,
+            password_hash=_hasher.hash(password),
+            auth_provider="local",
+        )
+        s.add(user)
+        s.flush()
+        return _info(user)
+
+
+def login(login_name: str, password: str) -> UserInfo:
+    """`login_name` may be a nickname or an email."""
+    login_name = login_name.strip()
+    with session_scope() as s:
+        user = s.scalar(
+            select(User).where(
+                or_(
+                    func.lower(User.nickname) == login_name.lower(),
+                    User.email == login_name.lower(),
+                )
+            )
+        )
+        if user is None or not user.password_hash:
+            raise ServiceError("invalid_credentials")
+        try:
+            _hasher.verify(user.password_hash, password)
+        except (VerificationError, InvalidHashError):
+            raise ServiceError("invalid_credentials") from None
+        if _hasher.check_needs_rehash(user.password_hash):
+            user.password_hash = _hasher.hash(password)
+        return _info(user)
+
+
+def _hash_token(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def create_remember_token(user_id: int) -> str:
+    token = secrets.token_urlsafe(32)
+    with session_scope() as s:
+        s.add(AuthToken(user_id=user_id, token_hash=_hash_token(token)))
+    return token
+
+
+def user_from_token(token: str) -> UserInfo | None:
+    with session_scope() as s:
+        user = s.scalar(
+            select(User).join(AuthToken, AuthToken.user_id == User.id).where(
+                AuthToken.token_hash == _hash_token(token)
+            )
+        )
+        return _info(user) if user else None
+
+
+def revoke_token(token: str) -> None:
+    with session_scope() as s:
+        s.execute(delete(AuthToken).where(AuthToken.token_hash == _hash_token(token)))
