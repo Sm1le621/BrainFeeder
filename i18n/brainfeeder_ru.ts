@@ -545,66 +545,71 @@
     </message>
     <message>
         <location filename="../qml/components/Errors.qml" line="33"/>
+        <source>Not enough credits on the provider&apos;s API balance. Top it up in the provider&apos;s Billing settings (API access is paid separately from Claude/ChatGPT subscriptions) or choose a model with a free tier, e.g. Gemini.</source>
+        <translation>На API-балансе провайдера недостаточно средств. Пополните его в разделе Billing у провайдера (API оплачивается отдельно от подписок Claude/ChatGPT) или выберите модель с бесплатным тарифом, например Gemini.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Errors.qml" line="34"/>
         <source>Rate limit or quota exceeded. Try again later.</source>
         <translation>Превышен лимит запросов или квота. Попробуйте позже.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="34"/>
+        <location filename="../qml/components/Errors.qml" line="35"/>
         <source>Model not found. Check the model name on the Agent page.</source>
         <translation>Модель не найдена. Проверьте название модели на странице «Агент».</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="35"/>
+        <location filename="../qml/components/Errors.qml" line="36"/>
         <source>The provider rejected the request: %1</source>
         <translation>Провайдер отклонил запрос: %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="36"/>
+        <location filename="../qml/components/Errors.qml" line="37"/>
         <source>Network error: the connection to the provider was interrupted. Try again or choose the “Fast” mode.</source>
         <translation>Ошибка сети: соединение с провайдером прервалось. Попробуйте ещё раз или выберите режим «Быстро».</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="37"/>
+        <location filename="../qml/components/Errors.qml" line="38"/>
         <source>The provider is temporarily unavailable. Try again later.</source>
         <translation>Провайдер временно недоступен. Попробуйте позже.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="38"/>
+        <location filename="../qml/components/Errors.qml" line="39"/>
         <source>The model declined to answer this request.</source>
         <translation>Модель отказалась отвечать на этот запрос.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="39"/>
+        <location filename="../qml/components/Errors.qml" line="40"/>
         <source>Unsupported file type: %1</source>
         <translation>Неподдерживаемый тип файла: %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="40"/>
+        <location filename="../qml/components/Errors.qml" line="41"/>
         <source>Could not read the file: %1</source>
         <translation>Не удалось прочитать файл: %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="41"/>
+        <location filename="../qml/components/Errors.qml" line="42"/>
         <source>No text found in %1 (a scanned PDF needs OCR).</source>
         <translation>В %1 не найден текст (для сканированного PDF нужно распознавание).</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="42"/>
+        <location filename="../qml/components/Errors.qml" line="43"/>
         <source>Skill text cannot be empty.</source>
         <translation>Текст скила не может быть пустым.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="43"/>
+        <location filename="../qml/components/Errors.qml" line="44"/>
         <source>Item not found.</source>
         <translation>Элемент не найден.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="44"/>
+        <location filename="../qml/components/Errors.qml" line="45"/>
         <source>Error: %1</source>
         <translation>Ошибка: %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="44"/>
+        <location filename="../qml/components/Errors.qml" line="45"/>
         <source>Something went wrong.</source>
         <translation>Что-то пошло не так.</translation>
     </message>

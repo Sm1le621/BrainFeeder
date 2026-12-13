@@ -201,3 +201,23 @@ def test_openai_reasoning_effort_only_for_reasoning_models():
     assert o._speed_params("gpt-5", "fast") == {"reasoning_effort": "low"}
     assert o._speed_params("gpt-4o", "fast") == {}
     assert OpenRouterProvider("k")._speed_params("x/y", "deep") == {"extra_body": {"reasoning": {"effort": "high"}}}
+
+
+
+def test_no_credits_is_detected_and_not_retryable():
+    from brainfeeder.providers.base import RETRYABLE_CODES
+
+    req = httpx.Request("POST", "https://example.com")
+    low = anthropic.BadRequestError(
+        "Your credit balance is too low to access the Anthropic API.",
+        response=httpx.Response(400, request=req), body=None,
+    )
+    assert map_openai_style_error(anthropic, low).code == "no_credits"
+    quota = openai.RateLimitError(
+        "You exceeded your current quota", response=httpx.Response(429, request=req),
+        body={"code": "insufficient_quota"},
+    )
+    assert map_openai_style_error(openai, quota).code == "no_credits"
+    payment = openai.APIStatusError("Insufficient credits", response=httpx.Response(402, request=req), body=None)
+    assert map_openai_style_error(openai, payment).code == "no_credits"
+    assert "no_credits" not in RETRYABLE_CODES

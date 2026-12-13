@@ -19,7 +19,7 @@ RETRYABLE_CODES = {"connection", "rate_limit", "server"}
 
 
 class ProviderError(Exception):
-    """codes: auth, rate_limit, model_not_found, bad_request, connection, server, refusal, unknown"""
+    """codes: auth, no_credits, rate_limit, model_not_found, bad_request, connection, server, refusal, unknown"""
 
     def __init__(self, code: str, detail: str = "") -> None:
         super().__init__(f"{code}: {detail}" if detail else code)
@@ -65,9 +65,25 @@ class Provider(ABC):
         return len(self.list_models())
 
 
+_NO_CREDITS_MARKERS = (
+    "credit balance is too low",   # Anthropic (400)
+    "insufficient_quota",          # OpenAI (429)
+    "exceeded your current quota",  # OpenAI
+    "insufficient credits",        # OpenRouter (402)
+)
+
+
+def is_no_credits(status: int | None, detail: str, body: object = None) -> bool:
+    text = f"{detail} {body}".lower()
+    return status == 402 or any(marker in text for marker in _NO_CREDITS_MARKERS)
+
+
 def map_openai_style_error(sdk, exc: Exception) -> ProviderError:
     """anthropic and openai SDKs share the same exception hierarchy names."""
     detail = getattr(exc, "message", None) or str(exc)
+    # Empty balance looks like 400/402/429 depending on the provider; retrying won't help.
+    if is_no_credits(getattr(exc, "status_code", None), detail, getattr(exc, "body", None)):
+        return ProviderError("no_credits", detail)
     if isinstance(exc, (sdk.AuthenticationError, sdk.PermissionDeniedError)):
         return ProviderError("auth", detail)
     if isinstance(exc, sdk.RateLimitError):

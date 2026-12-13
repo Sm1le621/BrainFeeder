@@ -30,6 +30,7 @@ QtObject {
         case "no_api_key": return qsTr("Add an API key for %1 on the Agent page.").arg(detail || qsTr("this provider"))
         case "no_model": return qsTr("Choose a model on the Agent page.")
         case "auth": return qsTr("The API key was rejected by the provider.")
+        case "no_credits": return qsTr("Not enough credits on the provider's API balance. Top it up in the provider's Billing settings (API access is paid separately from Claude/ChatGPT subscriptions) or choose a model with a free tier, e.g. Gemini.")
         case "rate_limit": return withDetail(qsTr("Rate limit or quota exceeded. Try again later."), detail)
         case "model_not_found": return qsTr("Model not found. Check the model name on the Agent page.")
         case "bad_request": return qsTr("The provider rejected the request: %1").arg(detail)
