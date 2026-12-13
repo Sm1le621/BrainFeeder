@@ -6,16 +6,17 @@ Item {
     id: root
     property string title
     readonly property var win: root.Window.window
-    readonly property bool maximized: win && win.visibility === Window.Maximized
+    readonly property bool maximized: win && win.maximized
 
     implicitHeight: 46
 
     DragHandler {
+        id: drag
         target: null
-        onActiveChanged: if (active) root.win.startSystemMove()
+        onActiveChanged: if (active) root.win.beginMove(drag.centroid.scenePressPosition)
     }
     TapHandler {
-        onDoubleTapped: root.maximized ? root.win.showNormal() : root.win.showMaximized()
+        onDoubleTapped: root.win.toggleMaximize()
     }
 
     Text {
@@ -48,7 +49,7 @@ Item {
             icon: "maximize"
             iconSize: 14
             tooltip: root.maximized ? qsTr("Restore") : qsTr("Maximize")
-            onClicked: root.maximized ? root.win.showNormal() : root.win.showMaximized()
+            onClicked: root.win.toggleMaximize()
         }
         IconButton {
             icon: "close"

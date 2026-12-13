@@ -27,8 +27,9 @@ Rectangle {
             Layout.preferredHeight: 44
 
             DragHandler {
+                id: headerDrag
                 target: null
-                onActiveChanged: if (active) root.Window.window.startSystemMove()
+                onActiveChanged: if (active) root.Window.window.beginMove(headerDrag.centroid.scenePressPosition)
             }
 
             // Expanded: logo + name on the left, collapse button on the right
@@ -146,8 +147,9 @@ Rectangle {
             Layout.fillWidth: true
             Layout.fillHeight: true
             DragHandler {
+                id: spaceDrag
                 target: null
-                onActiveChanged: if (active) root.Window.window.startSystemMove()
+                onActiveChanged: if (active) root.Window.window.beginMove(spaceDrag.centroid.scenePressPosition)
             }
         }
 

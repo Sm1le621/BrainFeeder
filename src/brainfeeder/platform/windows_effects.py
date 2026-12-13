@@ -9,6 +9,7 @@ import ctypes
 import sys
 
 _DWMWA_WINDOW_CORNER_PREFERENCE = 33
+_DWMWCP_DONOTROUND = 1
 _DWMWCP_ROUND = 2
 
 _WCA_ACCENT_POLICY = 19
@@ -35,6 +36,19 @@ class _WindowCompositionAttribData(ctypes.Structure):
 
 def is_supported() -> bool:
     return sys.platform == "win32" and sys.getwindowsversion().build >= 17134
+
+
+def set_rounded_corners(hwnd: int, rounded: bool) -> None:
+    """Windows 11: square corners while the window fills the screen, rounded otherwise."""
+    if not is_supported() or sys.getwindowsversion().build < 22000:
+        return
+    try:
+        pref = ctypes.c_int(_DWMWCP_ROUND if rounded else _DWMWCP_DONOTROUND)
+        ctypes.windll.dwmapi.DwmSetWindowAttribute(
+            ctypes.c_void_p(hwnd), _DWMWA_WINDOW_CORNER_PREFERENCE, ctypes.byref(pref), ctypes.sizeof(pref)
+        )
+    except (AttributeError, OSError):
+        pass
 
 
 def apply(hwnd: int, blur: bool) -> bool:

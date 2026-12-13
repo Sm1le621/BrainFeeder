@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from PySide6.QtCore import Property, QObject, QSettings, QTranslator, Signal, Slot
+from PySide6.QtCore import Property, QObject, QRect, QSettings, QTranslator, Signal, Slot
 from PySide6.QtGui import QGuiApplication, QWindow
 from PySide6.QtQml import QQmlApplicationEngine
 
@@ -92,6 +92,23 @@ class SettingsBridge(QObject):
     theme = Property(str, lambda self: self._theme, notify=appearanceChanged)
     blur = Property(bool, lambda self: self._blur, notify=appearanceChanged)
     blurSupported = Property(bool, lambda self: windows_effects.is_supported(), constant=True)
+
+    @Slot(result=QRect)
+    def availableGeometry(self) -> QRect:
+        """Work area (without the taskbar) of the screen the window is on, in logical pixels."""
+        screen = self._window.screen() if self._window is not None else QGuiApplication.primaryScreen()
+        return screen.availableGeometry()
+
+    @Slot(int, int, int, int)
+    def setWindowGeometry(self, x: int, y: int, w: int, h: int) -> None:
+        """One geometry update per animation frame (separate x/width updates make the window jitter)."""
+        if self._window is not None:
+            self._window.setGeometry(QRect(x, y, w, h))
+
+    @Slot(bool)
+    def setRoundedCorners(self, rounded: bool) -> None:
+        if self._window is not None:
+            windows_effects.set_rounded_corners(int(self._window.winId()), rounded)
 
     def attach_window(self, window: QWindow) -> None:
         self._window = window

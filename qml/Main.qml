@@ -48,7 +48,72 @@ ApplicationWindow {
     }
 
     property int currentPage: 0
-    readonly property bool maximized: visibility === Window.Maximized
+    // Animated maximize: frameless windows get no native animation, so we grow the window to the
+    // screen's work area ourselves. `zoomed` is our maximized state.
+    property bool zoomed: false
+    readonly property bool maximized: zoomed || visibility === Window.Maximized
+    property rect normalGeometry: Qt.rect(0, 0, 0, 0)
+    property rect animFrom: Qt.rect(0, 0, 0, 0)
+    property rect animTo: Qt.rect(0, 0, 0, 0)
+    property real animProgress: 1
+
+    onAnimProgressChanged: {
+        const p = animProgress
+        settings.setWindowGeometry(
+            Math.round(animFrom.x + (animTo.x - animFrom.x) * p),
+            Math.round(animFrom.y + (animTo.y - animFrom.y) * p),
+            Math.round(animFrom.width + (animTo.width - animFrom.width) * p),
+            Math.round(animFrom.height + (animTo.height - animFrom.height) * p))
+    }
+
+    NumberAnimation {
+        id: geometryAnim
+        target: win
+        property: "animProgress"
+        from: 0
+        to: 1
+        duration: 280
+        easing.type: Easing.OutCubic
+    }
+
+    function animateGeometry(target) {
+        geometryAnim.stop()
+        animFrom = Qt.rect(x, y, width, height)
+        animTo = target
+        geometryAnim.start()
+    }
+
+    function toggleMaximize() {
+        if (visibility === Window.Maximized) {   // maximized by Windows itself (e.g. Win+↑)
+            showNormal()
+            return
+        }
+        if (zoomed) {
+            zoomed = false
+            settings.setRoundedCorners(true)
+            animateGeometry(normalGeometry)
+        } else {
+            normalGeometry = Qt.rect(x, y, width, height)
+            zoomed = true
+            settings.setRoundedCorners(false)
+            animateGeometry(settings.availableGeometry())
+        }
+    }
+
+    // Dragging a maximized window restores its size under the cursor, like a normal Windows window
+    function beginMove(scenePos) {
+        if (zoomed) {
+            geometryAnim.stop()
+            const ratio = scenePos.x / width
+            const gx = x + scenePos.x
+            const gy = y + scenePos.y
+            zoomed = false
+            settings.setRoundedCorners(true)
+            settings.setWindowGeometry(Math.round(gx - ratio * normalGeometry.width), Math.round(gy - Math.min(scenePos.y, 22)),
+                                       normalGeometry.width, normalGeometry.height)
+        }
+        startSystemMove()
+    }
     // Transparency off → fully opaque window
     readonly property real bgAlpha: settings.transparent ? settings.opacity : 1.0
     readonly property var pageTitles: [
@@ -64,6 +129,7 @@ ApplicationWindow {
         id: frame
         anchors.fill: parent
         radius: win.maximized ? 0 : 14
+        Behavior on radius { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
         color: Theme.alpha(Theme.windowTint, win.bgAlpha)
         border.width: win.maximized ? 0 : 1
         border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(1, 1, 1, 0.7)
