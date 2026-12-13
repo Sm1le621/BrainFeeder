@@ -28,6 +28,14 @@ def test_database_url() -> str | None:
     return os.environ.get("TEST_DATABASE_URL", "").strip() or None
 
 
+def google_client() -> tuple[str, str]:
+    """(client_id, client_secret) of the Google OAuth "Desktop app" client; empty if not set."""
+    return (
+        os.environ.get("GOOGLE_CLIENT_ID", "").strip(),
+        os.environ.get("GOOGLE_CLIENT_SECRET", "").strip(),
+    )
+
+
 def data_dir() -> Path:
     """Per-user writable directory for app data (copied materials etc.)."""
     base = Path(os.environ.get("APPDATA") or Path.home() / ".local" / "share")

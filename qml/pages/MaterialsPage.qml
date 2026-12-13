@@ -33,7 +33,7 @@ Item {
             Layout.fillWidth: true
             title: qsTr("Additional Materials")
             subtitle: qsTr("Books, handouts and notes (PDF, TXT, MD). Attach them to a chat — the full text is passed to the agent.")
-            BusyIndicator { running: materials.busy; visible: running; width: 36; height: 36 }
+            Item { width: 36; height: 36; visible: materials.busy; Spinner { anchors.centerIn: parent; running: materials.busy; size: 22 } }
             BFButton { kind: "primary"; text: qsTr("Upload files"); onClicked: uploadDialog.open() }
         }
 

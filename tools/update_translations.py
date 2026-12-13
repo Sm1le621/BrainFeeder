@@ -20,7 +20,7 @@ def main() -> None:
     qml_files = [str(p) for p in sorted((ROOT / "qml").rglob("*.qml"))]
     for lang in LANGS:
         ts = ROOT / "i18n" / f"brainfeeder_{lang}.ts"
-        subprocess.run([str(SCRIPTS / "pyside6-lupdate"), *qml_files, "-ts", str(ts)], check=True)
+        subprocess.run([str(SCRIPTS / "pyside6-lupdate"), *qml_files, "-no-obsolete", "-ts", str(ts)], check=True)
         subprocess.run([str(SCRIPTS / "pyside6-lrelease"), str(ts), "-qm", str(ts.with_suffix(".qm"))], check=True)
 
 

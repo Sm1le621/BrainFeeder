@@ -25,6 +25,10 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m brainfeeder
 ```
 
+## Вход через Google
+
+Настройка OAuth-клиента описана в [docs/google-oauth.md](docs/google-oauth.md). Без него работает обычная регистрация по нику, почте и паролю.
+
 ## Тесты
 
 ```powershell

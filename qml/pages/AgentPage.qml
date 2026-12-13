@@ -161,7 +161,7 @@ Item {
                         }
                         BFButton { text: qsTr("Test connection"); enabled: page.keyStored && !page.busy; onClicked: { page.statusText = ""; agent.testConnection(page.selProvider) } }
                         BFButton { kind: "danger"; text: qsTr("Delete key"); visible: page.keyStored; onClicked: { agent.deleteKey(page.selProvider); page.statusText = "" } }
-                        BusyIndicator { running: page.busy; visible: running; implicitWidth: 28; implicitHeight: 28 }
+                        Spinner { running: page.busy; Layout.alignment: Qt.AlignVCenter }
                     }
                     Text {
                         visible: page.statusText !== ""

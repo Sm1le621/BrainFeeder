@@ -208,9 +208,24 @@
         <translation>или</translation>
     </message>
     <message>
-        <location filename="../qml/components/AuthDialog.qml" line="201"/>
-        <source>Continue with Google — coming soon</source>
-        <translation>Войти через Google — скоро</translation>
+        <location filename="../qml/components/AuthDialog.qml" line="204"/>
+        <source>Continue with Google</source>
+        <translation>Войти через Google</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/AuthDialog.qml" line="210"/>
+        <source>Google sign-in is not configured: add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to .env</source>
+        <translation>Вход через Google не настроен: добавьте GOOGLE_CLIENT_ID и GOOGLE_CLIENT_SECRET в .env</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/AuthDialog.qml" line="231"/>
+        <source>Continue in the browser window…</source>
+        <translation>Продолжите вход в окне браузера…</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/AuthDialog.qml" line="236"/>
+        <source>Cancel</source>
+        <translation>Отмена</translation>
     </message>
 </context>
 <context>
@@ -349,96 +364,126 @@
     </message>
     <message>
         <location filename="../qml/components/Errors.qml" line="14"/>
+        <source>Google sign-in is not configured: add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to .env</source>
+        <translation>Вход через Google не настроен: добавьте GOOGLE_CLIENT_ID и GOOGLE_CLIENT_SECRET в .env</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Errors.qml" line="15"/>
+        <source>Google sign-in was cancelled.</source>
+        <translation>Вход через Google отменён.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Errors.qml" line="16"/>
+        <source>Google sign-in timed out. Please try again.</source>
+        <translation>Время ожидания входа через Google истекло. Попробуйте ещё раз.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Errors.qml" line="17"/>
+        <source>Your Google account email is not verified.</source>
+        <translation>Почта вашего Google-аккаунта не подтверждена.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Errors.qml" line="18"/>
+        <source>Google sign-in failed: %1</source>
+        <translation>Не удалось войти через Google: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Errors.qml" line="18"/>
+        <source>Google sign-in failed. Please try again.</source>
+        <translation>Не удалось войти через Google. Попробуйте ещё раз.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Errors.qml" line="19"/>
         <source>Database error. Is the Docker container running?</source>
         <translation>Ошибка базы данных. Запущен ли контейнер Docker?</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="15"/>
+        <location filename="../qml/components/Errors.qml" line="20"/>
         <source>Could not access the system credential store.</source>
         <translation>Нет доступа к системному хранилищу учётных данных.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="16"/>
+        <location filename="../qml/components/Errors.qml" line="21"/>
         <source>Add an API key for %1 on the Agent page.</source>
         <translation>Добавьте API-ключ для %1 на странице «Агент».</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="16"/>
+        <location filename="../qml/components/Errors.qml" line="21"/>
         <source>this provider</source>
         <translation>этого провайдера</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="17"/>
+        <location filename="../qml/components/Errors.qml" line="22"/>
         <source>Choose a model on the Agent page.</source>
         <translation>Выберите модель на странице «Агент».</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="18"/>
+        <location filename="../qml/components/Errors.qml" line="23"/>
         <source>The API key was rejected by the provider.</source>
         <translation>Провайдер отклонил API-ключ.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="19"/>
+        <location filename="../qml/components/Errors.qml" line="24"/>
         <source>Rate limit or quota exceeded. Try again later.</source>
         <translation>Превышен лимит запросов или квота. Попробуйте позже.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="20"/>
+        <location filename="../qml/components/Errors.qml" line="25"/>
         <source>Model not found. Check the model name on the Agent page.</source>
         <translation>Модель не найдена. Проверьте название модели на странице «Агент».</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="21"/>
+        <location filename="../qml/components/Errors.qml" line="26"/>
         <source>The provider rejected the request: %1</source>
         <translation>Провайдер отклонил запрос: %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="22"/>
+        <location filename="../qml/components/Errors.qml" line="27"/>
         <source>Network error. Check your internet connection.</source>
         <translation>Ошибка сети. Проверьте подключение к интернету.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="23"/>
+        <location filename="../qml/components/Errors.qml" line="28"/>
         <source>The provider is temporarily unavailable. Try again later.</source>
         <translation>Провайдер временно недоступен. Попробуйте позже.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="24"/>
+        <location filename="../qml/components/Errors.qml" line="29"/>
         <source>The model declined to answer this request.</source>
         <translation>Модель отказалась отвечать на этот запрос.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="25"/>
+        <location filename="../qml/components/Errors.qml" line="30"/>
         <source>Unsupported file type: %1</source>
         <translation>Неподдерживаемый тип файла: %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="26"/>
+        <location filename="../qml/components/Errors.qml" line="31"/>
         <source>Could not read the file: %1</source>
         <translation>Не удалось прочитать файл: %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="27"/>
+        <location filename="../qml/components/Errors.qml" line="32"/>
         <source>No text found in %1 (a scanned PDF needs OCR).</source>
         <translation>В %1 не найден текст (для сканированного PDF нужно распознавание).</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="28"/>
+        <location filename="../qml/components/Errors.qml" line="33"/>
         <source>Skill text cannot be empty.</source>
         <translation>Текст скила не может быть пустым.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="29"/>
+        <location filename="../qml/components/Errors.qml" line="34"/>
         <source>Item not found.</source>
         <translation>Элемент не найден.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="30"/>
+        <location filename="../qml/components/Errors.qml" line="35"/>
         <source>Error: %1</source>
         <translation>Ошибка: %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="30"/>
+        <location filename="../qml/components/Errors.qml" line="35"/>
         <source>Something went wrong.</source>
         <translation>Что-то пошло не так.</translation>
     </message>

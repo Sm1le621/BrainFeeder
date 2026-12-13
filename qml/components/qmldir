@@ -14,3 +14,4 @@ ProfileCard 1.0 ProfileCard.qml
 Sidebar 1.0 Sidebar.qml
 TitleBar 1.0 TitleBar.qml
 AuthDialog 1.0 AuthDialog.qml
+Spinner 1.0 Spinner.qml

@@ -14,6 +14,7 @@ from sqlalchemy import delete, func, or_, select
 from brainfeeder.db.models import AuthToken, User
 from brainfeeder.db.session import session_scope
 from brainfeeder.services import ServiceError
+from brainfeeder.services.google_oauth import GoogleProfile
 
 _hasher = PasswordHasher()
 
@@ -79,6 +80,56 @@ def login(login_name: str, password: str) -> UserInfo:
             raise ServiceError("invalid_credentials") from None
         if _hasher.check_needs_rehash(user.password_hash):
             user.password_hash = _hasher.hash(password)
+        return _info(user)
+
+
+def _nickname_base(name: str, email: str) -> str:
+    """Turn a Google display name (or the email's local part) into a valid nickname base."""
+    for candidate in (name, email.split("@", 1)[0]):
+        cleaned = re.sub(r"[^\w.\-]+", ".", candidate.strip()).strip(".-_")
+        cleaned = re.sub(r"\.{2,}", ".", cleaned)[:28]
+        if len(cleaned) >= 3:
+            return cleaned
+    return "user"
+
+
+def _unique_nickname(s, base: str) -> str:
+    taken = {
+        n.lower()
+        for n in s.scalars(select(User.nickname).where(func.lower(User.nickname).like(f"{base.lower()}%")))
+    }
+    if base.lower() not in taken:
+        return base
+    i = 2
+    while f"{base}{i}".lower() in taken:
+        i += 1
+    return f"{base}{i}"
+
+
+def login_google(profile: GoogleProfile) -> UserInfo:
+    """Sign in with a Google profile: existing link → same email (verified) gets linked → new user."""
+    with session_scope() as s:
+        user = s.scalar(select(User).where(User.google_sub == profile.sub))
+        if user is not None:
+            return _info(user)
+
+        if not profile.email_verified:
+            raise ServiceError("google_email_unverified")
+
+        user = s.scalar(select(User).where(User.email == profile.email.lower()))
+        if user is not None:
+            user.google_sub = profile.sub
+            return _info(user)
+
+        user = User(
+            nickname=_unique_nickname(s, _nickname_base(profile.name, profile.email)),
+            email=profile.email.lower(),
+            password_hash=None,
+            auth_provider="google",
+            google_sub=profile.sub,
+        )
+        s.add(user)
+        s.flush()
         return _info(user)
 
 

@@ -195,10 +195,46 @@ Popup {
         }
 
         BFButton {
+            id: googleBtn
+            visible: !auth.googleBusy
             Layout.fillWidth: true
             Layout.preferredHeight: 42
-            enabled: false
-            text: qsTr("Continue with Google — coming soon")
+            enabled: auth.googleAvailable
+            iconName: "google"
+            text: qsTr("Continue with Google")
+            onClicked: { root.errorText = ""; auth.signInWithGoogle(remember.checked) }
+        }
+        Text {
+            visible: !auth.googleAvailable
+            Layout.fillWidth: true
+            text: qsTr("Google sign-in is not configured: add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to .env")
+            color: Theme.textFaint
+            font.pixelSize: Theme.fontSmall
+            wrapMode: Text.Wrap
+            horizontalAlignment: Text.AlignHCenter
+        }
+
+        Rectangle {
+            visible: auth.googleBusy
+            Layout.fillWidth: true
+            Layout.preferredHeight: 42
+            radius: Theme.radiusMedium
+            color: Theme.accentSoft
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 14
+                anchors.rightMargin: 6
+                spacing: 10
+                Spinner { running: auth.googleBusy }
+                Text {
+                    Layout.fillWidth: true
+                    text: qsTr("Continue in the browser window…")
+                    color: Theme.text
+                    font.pixelSize: Theme.fontSmall + 1
+                    elide: Text.ElideRight
+                }
+                BFButton { kind: "ghost"; text: qsTr("Cancel"); implicitHeight: 32; onClicked: auth.cancelGoogle() }
+            }
         }
     }
 }
