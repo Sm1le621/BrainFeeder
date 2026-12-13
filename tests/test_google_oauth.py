@@ -127,3 +127,52 @@ def test_login_google_nickname_collision_and_fallback(db):
     assert u.nickname == "Alice2"
     v = auth.login_google(GoogleProfile("s2", "jo.smith@gmail.com", True, "Я"))  # name too short
     assert v.nickname == "jo.smith"
+
+
+def test_link_google_with_different_email(db):
+    me = auth.register("sm1le", "me@example.com", "password123")
+    info = auth.link_google(me.id, GoogleProfile("sub-me", "other.address@gmail.com", True, "Sasha"))
+    assert info.google_linked and info.has_password
+    # later Google sign-in lands in the same account, not a new one
+    assert auth.login_google(GoogleProfile("sub-me", "other.address@gmail.com", True, "Sasha")).id == me.id
+
+
+def test_link_google_already_used_by_another_user(db):
+    other = auth.login_google(GoogleProfile("sub-taken", "taken@gmail.com", True, "Taken"))
+    me = auth.register("sm1le", "me@example.com", "password123")
+    with pytest.raises(ServiceError) as err:
+        auth.link_google(me.id, GoogleProfile("sub-taken", "taken@gmail.com", True, "Taken"))
+    assert err.value.code == "google_already_linked"
+    assert auth.link_google(other.id, GoogleProfile("sub-taken", "taken@gmail.com", True, "Taken")).id == other.id
+
+
+def test_unlink_google(db):
+    me = auth.register("sm1le", "me@example.com", "password123")
+    auth.link_google(me.id, GoogleProfile("sub-me", "x@gmail.com", True, ""))
+    assert not auth.unlink_google(me.id).google_linked
+    google_only = auth.login_google(GoogleProfile("sub-g", "g@gmail.com", True, "Gee"))
+    with pytest.raises(ServiceError) as err:
+        auth.unlink_google(google_only.id)
+    assert err.value.code == "unlink_needs_password"
+
+
+def test_bridge_link_keeps_session(db, monkeypatch):
+    from PySide6.QtCore import QCoreApplication
+
+    from brainfeeder.bridge.auth_bridge import AuthBridge
+
+    app = QCoreApplication.instance() or QCoreApplication([])
+    auth.register("sm1le", "me@example.com", "password123")
+    bridge = AuthBridge()
+    bridge.login("sm1le", "password123", False)
+    events = []
+    bridge.userChanged.connect(lambda: events.append("user"))
+    bridge.profileChanged.connect(lambda: events.append("profile"))
+    bridge.googleLinked.connect(lambda: events.append("linked"))
+
+    bridge._google_mode = "link"
+    bridge._google_cancel = threading.Event()
+    bridge._on_google_done(GoogleProfile("sub-me", "other@gmail.com", True, "S"), "", "")
+    app.processEvents()
+    assert events == ["profile", "linked"]  # no userChanged: chats/skills are not reloaded
+    assert bridge.googleLinkedState and bridge.userId

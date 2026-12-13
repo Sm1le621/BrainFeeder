@@ -15,6 +15,8 @@ QtObject {
         case "google_cancelled": return qsTr("Google sign-in was cancelled.")
         case "google_timeout": return qsTr("Google sign-in timed out. Please try again.")
         case "google_email_unverified": return qsTr("Your Google account email is not verified.")
+        case "google_already_linked": return qsTr("This Google account is already linked to another BrainFeeder account.")
+        case "unlink_needs_password": return qsTr("This account has no password, so Google cannot be unlinked.")
         case "google_failed": return detail ? qsTr("Google sign-in failed: %1").arg(detail) : qsTr("Google sign-in failed. Please try again.")
         case "db_error": return qsTr("Database error. Is the Docker container running?")
         case "keyring_error": return qsTr("Could not access the system credential store.")

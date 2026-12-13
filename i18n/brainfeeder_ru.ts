@@ -411,106 +411,116 @@
     </message>
     <message>
         <location filename="../qml/components/Errors.qml" line="18"/>
+        <source>This Google account is already linked to another BrainFeeder account.</source>
+        <translation>Этот Google-аккаунт уже привязан к другому аккаунту BrainFeeder.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Errors.qml" line="19"/>
+        <source>This account has no password, so Google cannot be unlinked.</source>
+        <translation>У этого аккаунта нет пароля, поэтому Google нельзя отвязать.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Errors.qml" line="20"/>
         <source>Google sign-in failed: %1</source>
         <translation>Не удалось войти через Google: %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="18"/>
+        <location filename="../qml/components/Errors.qml" line="20"/>
         <source>Google sign-in failed. Please try again.</source>
         <translation>Не удалось войти через Google. Попробуйте ещё раз.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="19"/>
+        <location filename="../qml/components/Errors.qml" line="21"/>
         <source>Database error. Is the Docker container running?</source>
         <translation>Ошибка базы данных. Запущен ли контейнер Docker?</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="20"/>
+        <location filename="../qml/components/Errors.qml" line="22"/>
         <source>Could not access the system credential store.</source>
         <translation>Нет доступа к системному хранилищу учётных данных.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="21"/>
+        <location filename="../qml/components/Errors.qml" line="23"/>
         <source>Add an API key for %1 on the Agent page.</source>
         <translation>Добавьте API-ключ для %1 на странице «Агент».</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="21"/>
+        <location filename="../qml/components/Errors.qml" line="23"/>
         <source>this provider</source>
         <translation>этого провайдера</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="22"/>
+        <location filename="../qml/components/Errors.qml" line="24"/>
         <source>Choose a model on the Agent page.</source>
         <translation>Выберите модель на странице «Агент».</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="23"/>
+        <location filename="../qml/components/Errors.qml" line="25"/>
         <source>The API key was rejected by the provider.</source>
         <translation>Провайдер отклонил API-ключ.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="24"/>
+        <location filename="../qml/components/Errors.qml" line="26"/>
         <source>Rate limit or quota exceeded. Try again later.</source>
         <translation>Превышен лимит запросов или квота. Попробуйте позже.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="25"/>
+        <location filename="../qml/components/Errors.qml" line="27"/>
         <source>Model not found. Check the model name on the Agent page.</source>
         <translation>Модель не найдена. Проверьте название модели на странице «Агент».</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="26"/>
+        <location filename="../qml/components/Errors.qml" line="28"/>
         <source>The provider rejected the request: %1</source>
         <translation>Провайдер отклонил запрос: %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="27"/>
+        <location filename="../qml/components/Errors.qml" line="29"/>
         <source>Network error. Check your internet connection.</source>
         <translation>Ошибка сети. Проверьте подключение к интернету.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="28"/>
+        <location filename="../qml/components/Errors.qml" line="30"/>
         <source>The provider is temporarily unavailable. Try again later.</source>
         <translation>Провайдер временно недоступен. Попробуйте позже.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="29"/>
+        <location filename="../qml/components/Errors.qml" line="31"/>
         <source>The model declined to answer this request.</source>
         <translation>Модель отказалась отвечать на этот запрос.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="30"/>
+        <location filename="../qml/components/Errors.qml" line="32"/>
         <source>Unsupported file type: %1</source>
         <translation>Неподдерживаемый тип файла: %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="31"/>
+        <location filename="../qml/components/Errors.qml" line="33"/>
         <source>Could not read the file: %1</source>
         <translation>Не удалось прочитать файл: %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="32"/>
+        <location filename="../qml/components/Errors.qml" line="34"/>
         <source>No text found in %1 (a scanned PDF needs OCR).</source>
         <translation>В %1 не найден текст (для сканированного PDF нужно распознавание).</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="33"/>
+        <location filename="../qml/components/Errors.qml" line="35"/>
         <source>Skill text cannot be empty.</source>
         <translation>Текст скила не может быть пустым.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="34"/>
+        <location filename="../qml/components/Errors.qml" line="36"/>
         <source>Item not found.</source>
         <translation>Элемент не найден.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="35"/>
+        <location filename="../qml/components/Errors.qml" line="37"/>
         <source>Error: %1</source>
         <translation>Ошибка: %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="35"/>
+        <location filename="../qml/components/Errors.qml" line="37"/>
         <source>Something went wrong.</source>
         <translation>Что-то пошло не так.</translation>
     </message>
@@ -549,24 +559,34 @@
         <translation>Выйти</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="142"/>
+        <location filename="../qml/Main.qml" line="143"/>
         <source>No connection to the database</source>
         <translation>Нет подключения к базе данных</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="149"/>
+        <location filename="../qml/Main.qml" line="150"/>
         <source>Start Docker Desktop and run this command in the project folder:</source>
         <translation>Запустите Docker Desktop и выполните эту команду в папке проекта:</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="176"/>
+        <location filename="../qml/Main.qml" line="177"/>
         <source>Retry</source>
         <translation>Повторить</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="179"/>
+        <location filename="../qml/Main.qml" line="180"/>
         <source>Quit</source>
         <translation>Выход</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="211"/>
+        <source>Google account linked</source>
+        <translation>Google-аккаунт привязан</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="212"/>
+        <source>Google account unlinked</source>
+        <translation>Google-аккаунт отвязан</translation>
     </message>
 </context>
 <context>
@@ -662,52 +682,108 @@
 <context>
     <name>SettingsPage</name>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="23"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="11"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="215"/>
+        <source>Unlink</source>
+        <translation>Отвязать</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="29"/>
         <source>Settings</source>
         <translation>Настройки</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="36"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="42"/>
         <source>Appearance</source>
         <translation>Внешний вид</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="40"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="46"/>
         <source>Language</source>
         <translation>Язык</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="74"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="80"/>
         <source>Window opacity</source>
         <translation>Непрозрачность окна</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="108"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="114"/>
         <source>Blur the background behind the window</source>
         <translation>Размывать фон под окном</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="146"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="152"/>
         <source>Account</source>
         <translation>Аккаунт</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="154"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="160"/>
         <source>Not signed in</source>
         <translation>Вход не выполнен</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="157"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="163"/>
         <source>Sign out</source>
         <translation>Выйти</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="172"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="185"/>
+        <source>Google account</source>
+        <translation>Google-аккаунт</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="188"/>
+        <source>Continue in the browser window…</source>
+        <translation>Продолжите вход в окне браузера…</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="189"/>
+        <source>Linked — you can sign in with Google</source>
+        <translation>Привязан — можно входить через Google</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="190"/>
+        <source>Google sign-in is not configured</source>
+        <translation>Вход через Google не настроен</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="191"/>
+        <source>Not linked</source>
+        <translation>Не привязан</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="201"/>
+        <source>Cancel</source>
+        <translation>Отмена</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="208"/>
+        <source>Link</source>
+        <translation>Привязать</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="216"/>
+        <source>Unlink Google account?</source>
+        <translation>Отвязать Google-аккаунт?</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="217"/>
+        <source>You will still be able to sign in with your nickname or email and password.</source>
+        <translation>Вы по-прежнему сможете входить по нику или почте и паролю.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="223"/>
+        <source>This account has no password, so Google cannot be unlinked.</source>
+        <translation>У этого аккаунта нет пароля, поэтому Google нельзя отвязать.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="241"/>
         <source>About</source>
         <translation>О программе</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="176"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="245"/>
         <source>Chats, skills and materials are stored in PostgreSQL (Docker). API keys are stored in the system credential store.</source>
         <translation>Чаты, скилы и материалы хранятся в PostgreSQL (Docker). API-ключи — в системном хранилище учётных данных.</translation>
     </message>

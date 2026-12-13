@@ -28,10 +28,18 @@ class UserInfo:
     id: int
     nickname: str
     email: str
+    google_linked: bool = False
+    has_password: bool = False
 
 
 def _info(user: User) -> UserInfo:
-    return UserInfo(id=user.id, nickname=user.nickname, email=user.email)
+    return UserInfo(
+        id=user.id,
+        nickname=user.nickname,
+        email=user.email,
+        google_linked=bool(user.google_sub),
+        has_password=bool(user.password_hash),
+    )
 
 
 def register(nickname: str, email: str, password: str) -> UserInfo:
@@ -130,6 +138,31 @@ def login_google(profile: GoogleProfile) -> UserInfo:
         )
         s.add(user)
         s.flush()
+        return _info(user)
+
+
+def link_google(user_id: int, profile: GoogleProfile) -> UserInfo:
+    """Attach a Google account to the signed-in user (the Google email may differ)."""
+    with session_scope() as s:
+        owner = s.scalar(select(User).where(User.google_sub == profile.sub))
+        if owner is not None and owner.id != user_id:
+            raise ServiceError("google_already_linked")
+        user = s.get(User, user_id)
+        if user is None:
+            raise ServiceError("not_found")
+        user.google_sub = profile.sub
+        s.flush()
+        return _info(user)
+
+
+def unlink_google(user_id: int) -> UserInfo:
+    with session_scope() as s:
+        user = s.get(User, user_id)
+        if user is None:
+            raise ServiceError("not_found")
+        if not user.password_hash:
+            raise ServiceError("unlink_needs_password")
+        user.google_sub = None
         return _info(user)
 
 

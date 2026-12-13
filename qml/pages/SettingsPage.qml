@@ -6,6 +6,12 @@ import "../components"
 Item {
     id: page
 
+    ConfirmDialog {
+        id: confirmUnlink
+        confirmText: qsTr("Unlink")
+        onConfirmed: auth.unlinkGoogle()
+    }
+
     ScrollView {
         anchors.fill: parent
         contentWidth: availableWidth
@@ -155,6 +161,69 @@ Item {
                             Text { visible: auth.loggedIn; text: auth.email; color: Theme.textMuted; font.pixelSize: Theme.fontSmall + 1 }
                         }
                         BFButton { visible: auth.loggedIn; iconName: "logout"; text: qsTr("Sign out"); onClicked: auth.logout() }
+                    }
+
+                    Rectangle { visible: auth.loggedIn; Layout.fillWidth: true; Layout.preferredHeight: 1; color: Theme.border }
+
+                    // ---- Google account link ----
+                    RowLayout {
+                        visible: auth.loggedIn
+                        Layout.fillWidth: true
+                        spacing: 12
+                        Rectangle {
+                            width: 44
+                            height: 44
+                            radius: 22
+                            color: Qt.rgba(1, 1, 1, 0.9)
+                            border.width: 1
+                            border.color: Theme.border
+                            Icon { anchors.centerIn: parent; name: "google"; width: 20; height: 20 }
+                        }
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 2
+                            Text { text: qsTr("Google account"); font.weight: Font.DemiBold; color: Theme.text }
+                            Text {
+                                Layout.fillWidth: true
+                                text: auth.googleBusy ? qsTr("Continue in the browser window…")
+                                    : auth.googleLinkedState ? qsTr("Linked — you can sign in with Google")
+                                    : !auth.googleAvailable ? qsTr("Google sign-in is not configured")
+                                    : qsTr("Not linked")
+                                color: auth.googleLinkedState ? Theme.success : Theme.textMuted
+                                font.pixelSize: Theme.fontSmall + 1
+                                wrapMode: Text.Wrap
+                            }
+                        }
+                        Spinner { running: auth.googleBusy }
+                        BFButton {
+                            visible: auth.googleBusy
+                            kind: "ghost"
+                            text: qsTr("Cancel")
+                            onClicked: auth.cancelGoogle()
+                        }
+                        BFButton {
+                            visible: !auth.googleBusy && !auth.googleLinkedState
+                            enabled: auth.googleAvailable
+                            kind: "primary"
+                            text: qsTr("Link")
+                            onClicked: auth.linkGoogle()
+                        }
+                        BFButton {
+                            visible: !auth.googleBusy && auth.googleLinkedState
+                            enabled: auth.hasPassword
+                            kind: "danger"
+                            text: qsTr("Unlink")
+                            onClicked: confirmUnlink.ask(qsTr("Unlink Google account?"),
+                                                         qsTr("You will still be able to sign in with your nickname or email and password."))
+                        }
+                    }
+                    Text {
+                        visible: auth.loggedIn && auth.googleLinkedState && !auth.hasPassword
+                        Layout.fillWidth: true
+                        text: qsTr("This account has no password, so Google cannot be unlinked.")
+                        color: Theme.textFaint
+                        font.pixelSize: Theme.fontSmall
+                        wrapMode: Text.Wrap
                     }
                 }
             }

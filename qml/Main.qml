@@ -204,6 +204,13 @@ ApplicationWindow {
     Connections { target: skills; function onErrorOccurred(code, detail) { win.showError(code, detail) } }
     Connections { target: materials; function onErrorOccurred(code, detail) { win.showError(code, detail) } }
     Connections { target: agent; function onErrorOccurred(code) { win.showError(code, "") } }
+    Connections {
+        target: auth
+        // While the login dialog is open it shows errors itself
+        function onErrorOccurred(code) { if (!authDialog.opened) win.showError(code, "") }
+        function onGoogleLinked() { win.notify(qsTr("Google account linked"), "success") }
+        function onGoogleUnlinked() { win.notify(qsTr("Google account unlinked"), "success") }
+    }
 
     Component.onCompleted: if (appState.dbOk && !auth.loggedIn) authDialog.open()
     Connections {
