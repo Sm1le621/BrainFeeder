@@ -225,14 +225,50 @@ Rectangle {
 
                 Menu {
                     id: speedMenu
+                    objectName: "speedMenu"
                     y: -implicitHeight - 8
+                    width: 290
                     Repeater {
                         model: ["fast", "balanced", "deep"]
+                        // Two-line item: name on top, description below, check mark on the right
                         delegate: MenuItem {
+                            id: speedItem
                             required property string modelData
-                            text: (agent.speed === modelData ? "✓  " : "     ") + Theme.speedLabel(modelData)
-                            hint: Theme.speedHint(modelData)
+                            readonly property bool active: agent.speed === modelData
+                            text: Theme.speedLabel(modelData)
+                            topPadding: 8
+                            bottomPadding: 8
                             onTriggered: agent.setSpeed(modelData)
+
+                            contentItem: RowLayout {
+                                spacing: 10
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 2
+                                    Text {
+                                        Layout.fillWidth: true
+                                        text: speedItem.text
+                                        color: Theme.text
+                                        font.pixelSize: 13
+                                        font.weight: speedItem.active ? Font.DemiBold : Font.Normal
+                                        elide: Text.ElideRight
+                                    }
+                                    Text {
+                                        Layout.fillWidth: true
+                                        text: Theme.speedHint(speedItem.modelData)
+                                        color: Theme.textMuted
+                                        font.pixelSize: 11
+                                        wrapMode: Text.Wrap
+                                    }
+                                }
+                                Icon {
+                                    Layout.alignment: Qt.AlignVCenter
+                                    name: "check"
+                                    width: 16
+                                    height: 16
+                                    opacity: speedItem.active ? 1 : 0
+                                }
+                            }
                         }
                     }
                 }
