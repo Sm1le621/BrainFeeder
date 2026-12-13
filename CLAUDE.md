@@ -50,5 +50,11 @@ docker compose up -d                               # поднять Postgres
 .\.venv\Scripts\python.exe -m alembic upgrade head # миграции
 .\.venv\Scripts\python.exe -m brainfeeder         # запуск приложения
 .\.venv\Scripts\python.exe -m pytest               # тесты
-.\.venv\Scripts\pyside6-lrelease.exe i18n\brainfeeder_en.ts -qm i18n\brainfeeder_en.qm  # сборка перевода
+.\.venv\Scripts\python.exe tools\update_translations.py  # обновить i18n/*.ts из QML и собрать .qm
 ```
+
+## Интерфейс и переводы
+
+- Исходные строки в QML пишутся на английском внутри `qsTr()`. Русский перевод лежит в `i18n/brainfeeder_ru.ts`; скомпилированный `.qm` тоже коммитится.
+- После добавления строк запусти `tools/update_translations.py`, переведи новые записи в `.ts` и запусти скрипт ещё раз.
+- Коды ошибок из Python (`ServiceError.code`, `ProviderError.code`) переводятся в текст в `qml/components/Errors.qml`.

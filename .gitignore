@@ -8,8 +8,6 @@ __pycache__/
 # Secrets / local config
 .env
 
-# Build artifacts
-*.qm
 build/
 dist/
 
