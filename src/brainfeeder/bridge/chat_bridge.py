@@ -1,0 +1,296 @@
+"""Chat list, messages and streaming generation for QML."""
+
+from __future__ import annotations
+
+import threading
+
+from PySide6.QtCore import Property, QObject, Signal, Slot
+
+from brainfeeder.bridge import log
+from brainfeeder.bridge.agent_bridge import AgentBridge
+from brainfeeder.bridge.auth_bridge import AuthBridge
+from brainfeeder.bridge.library_bridges import MaterialsBridge, SkillsBridge
+from brainfeeder.bridge.listmodel import DictListModel
+from brainfeeder.providers import ProviderError, make_provider
+from brainfeeder.services import ServiceError, chat
+from brainfeeder.services.prompt_builder import (
+    CHARS_PER_TOKEN,
+    CONTEXT_WARN_TOKENS,
+    build_system_prompt,
+)
+
+
+class ChatBridge(QObject):
+    chatChanged = Signal()
+    generatingChanged = Signal()
+    contextChanged = Signal()
+    errorOccurred = Signal(str, str)  # code, detail
+
+    _chunk = Signal(str)
+    _done = Signal(int, str, str, str)  # chat id, full text, error code, detail
+
+    def __init__(
+        self,
+        auth_bridge: AuthBridge,
+        agent_bridge: AgentBridge,
+        skills_bridge: SkillsBridge,
+        materials_bridge: MaterialsBridge,
+        parent=None,
+    ) -> None:
+        super().__init__(parent)
+        self._auth = auth_bridge
+        self._agent = agent_bridge
+        self._skills = skills_bridge
+        self._materials = materials_bridge
+        self._chats = DictListModel(["chatId", "title"], self)
+        self._messages = DictListModel(["role", "content", "streaming"], self)
+        self._chat_id = 0
+        self._skill_ids: list[int] = []
+        self._material_ids: list[int] = []
+        self._generating = False
+        self._stop: threading.Event | None = None
+        self._run_provider = ""
+        self._run_model = ""
+
+        self._chunk.connect(self._on_chunk)
+        self._done.connect(self._on_done)
+        auth_bridge.userChanged.connect(self.reload)
+        skills_bridge.changed.connect(self._prune_selection)
+        materials_bridge.changed.connect(self._prune_selection)
+        agent_bridge.settingsChanged.connect(self.contextChanged)
+
+    # --- properties --------------------------------------------------------------
+    chats = Property(QObject, lambda self: self._chats, constant=True)
+    messages = Property(QObject, lambda self: self._messages, constant=True)
+    currentChatId = Property(int, lambda self: self._chat_id, notify=chatChanged)
+    generating = Property(bool, lambda self: self._generating, notify=generatingChanged)
+    activeSkillIds = Property("QVariantList", lambda self: list(self._skill_ids), notify=contextChanged)
+    activeMaterialIds = Property(
+        "QVariantList", lambda self: list(self._material_ids), notify=contextChanged
+    )
+
+    def _current_title(self) -> str:
+        row = self._chats.find("chatId", self._chat_id)
+        return self._chats.items[row]["title"] if row >= 0 else ""
+
+    currentTitle = Property(str, _current_title, notify=chatChanged)
+
+    def _context_tokens(self) -> int:
+        chars = len(self._agent.config.rules_text)
+        for sid in self._skill_ids:
+            s = self._skills.by_id(sid)
+            chars += len(s["content"]) if s else 0
+        for mid in self._material_ids:
+            m = self._materials.by_id(mid)
+            chars += m["charCount"] if m else 0
+        return chars // CHARS_PER_TOKEN
+
+    contextTokens = Property(int, _context_tokens, notify=contextChanged)
+    contextWarnTokens = Property(int, lambda self: CONTEXT_WARN_TOKENS, constant=True)
+
+    # --- loading ---------------------------------------------------------------------
+    def _uid(self) -> int | None:
+        return self._auth.user.id if self._auth.user else None
+
+    def _fail(self, exc: Exception) -> None:
+        if isinstance(exc, ServiceError):
+            self.errorOccurred.emit(exc.code, exc.detail)
+        else:
+            log.exception("chat operation failed", exc_info=exc)
+            self.errorOccurred.emit("db_error", str(exc))
+
+    def _reload_chats(self) -> None:
+        uid = self._uid()
+        items = []
+        if uid is not None:
+            try:
+                items = [{"chatId": c.id, "title": c.title} for c in chat.list_chats(uid)]
+            except Exception as exc:  # noqa: BLE001
+                self._fail(exc)
+        self._chats.reset(items)
+
+    @Slot()
+    def reload(self) -> None:
+        self.stop()
+        self._reload_chats()
+        self._open(0)
+
+    def _open(self, chat_id: int) -> None:
+        uid = self._uid()
+        self._chat_id = 0
+        self._skill_ids, self._material_ids = [], []
+        messages = []
+        if uid is not None and chat_id:
+            try:
+                info = chat.get_chat(uid, chat_id)
+                messages = [
+                    {"role": m.role, "content": m.content, "streaming": False}
+                    for m in chat.get_messages(uid, chat_id)
+                ]
+                self._chat_id = info.id
+                self._skill_ids, self._material_ids = info.skill_ids, info.material_ids
+            except Exception as exc:  # noqa: BLE001
+                self._fail(exc)
+        self._messages.reset(messages)
+        self.chatChanged.emit()
+        self.contextChanged.emit()
+
+    @Slot()
+    def newChat(self) -> None:
+        if self._generating:
+            return
+        self._open(0)
+
+    @Slot(int)
+    def selectChat(self, chat_id: int) -> None:
+        if self._generating or chat_id == self._chat_id:
+            return
+        self._open(chat_id)
+
+    @Slot(int)
+    def deleteChat(self, chat_id: int) -> None:
+        uid = self._uid()
+        if uid is None or (self._generating and chat_id == self._chat_id):
+            return
+        try:
+            chat.delete_chat(uid, chat_id)
+        except Exception as exc:  # noqa: BLE001
+            self._fail(exc)
+        self._reload_chats()
+        if chat_id == self._chat_id:
+            self._open(0)
+
+    @Slot(int, str)
+    def renameChat(self, chat_id: int, title: str) -> None:
+        uid = self._uid()
+        if uid is None or not title.strip():
+            return
+        try:
+            chat.rename_chat(uid, chat_id, title)
+        except Exception as exc:  # noqa: BLE001
+            self._fail(exc)
+        self._reload_chats()
+        self.chatChanged.emit()
+
+    # --- context selection ------------------------------------------------------------
+    def _persist_selection(self) -> None:
+        uid = self._uid()
+        if uid is None or not self._chat_id:
+            return
+        try:
+            chat.set_chat_skills(uid, self._chat_id, self._skill_ids)
+            chat.set_chat_materials(uid, self._chat_id, self._material_ids)
+        except Exception as exc:  # noqa: BLE001
+            self._fail(exc)
+
+    @Slot(int)
+    def toggleSkill(self, skill_id: int) -> None:
+        ids = self._skill_ids
+        ids.remove(skill_id) if skill_id in ids else ids.append(skill_id)
+        self._persist_selection()
+        self.contextChanged.emit()
+
+    @Slot(int)
+    def toggleMaterial(self, material_id: int) -> None:
+        ids = self._material_ids
+        ids.remove(material_id) if material_id in ids else ids.append(material_id)
+        self._persist_selection()
+        self.contextChanged.emit()
+
+    @Slot()
+    def _prune_selection(self) -> None:
+        """Drop ids of skills/materials that were deleted."""
+        self._skill_ids = [i for i in self._skill_ids if self._skills.by_id(i)]
+        self._material_ids = [i for i in self._material_ids if self._materials.by_id(i)]
+        self.contextChanged.emit()
+
+    # --- generation -------------------------------------------------------------------
+    @Slot(str)
+    def send(self, text: str) -> None:
+        text = text.strip()
+        uid = self._uid()
+        if not text or uid is None or self._generating:
+            return
+        cfg = self._agent.config
+        if not cfg.model:
+            self.errorOccurred.emit("no_model", "")
+            return
+        api_key = self._agent.api_key(cfg.provider)
+        if not api_key:
+            self.errorOccurred.emit("no_api_key", self._agent.providerName(cfg.provider))
+            return
+
+        try:
+            if not self._chat_id:
+                self._chat_id = chat.create_chat(uid).id
+                self._persist_selection()
+            chat.add_message(uid, self._chat_id, "user", text)
+        except Exception as exc:  # noqa: BLE001
+            self._fail(exc)
+            return
+
+        self._reload_chats()
+        self.chatChanged.emit()
+        self._messages.append({"role": "user", "content": text, "streaming": False})
+        self._messages.append({"role": "assistant", "content": "", "streaming": True})
+
+        self._stop = threading.Event()
+        self._run_provider, self._run_model = cfg.provider, cfg.model
+        self._generating = True
+        self.generatingChanged.emit()
+
+        chat_id, stop, rules = self._chat_id, self._stop, cfg.rules_text
+        provider_id, model = cfg.provider, cfg.model
+
+        def work() -> None:
+            parts: list[str] = []
+            try:
+                skills_ctx, materials_ctx = chat.get_context(uid, chat_id)
+                system = build_system_prompt(rules, skills_ctx, materials_ctx)
+                history = [{"role": m.role, "content": m.content} for m in chat.get_messages(uid, chat_id)]
+                provider = make_provider(provider_id, api_key)
+                for piece in provider.stream(system, history, model, stop):
+                    parts.append(piece)
+                    self._chunk.emit(piece)
+                self._done.emit(chat_id, "".join(parts), "", "")
+            except ProviderError as exc:
+                self._done.emit(chat_id, "".join(parts), exc.code, exc.detail)
+            except Exception as exc:  # noqa: BLE001
+                log.exception("generation failed")
+                self._done.emit(chat_id, "".join(parts), "unknown", str(exc))
+
+        threading.Thread(target=work, daemon=True).start()
+
+    @Slot(str)
+    def _on_chunk(self, piece: str) -> None:
+        last = self._messages.count - 1
+        if last >= 0 and self._messages.items[last].get("streaming"):
+            content = self._messages.items[last]["content"] + piece
+            self._messages.update_row(last, content=content)
+
+    @Slot(int, str, str, str)
+    def _on_done(self, chat_id: int, text: str, code: str, detail: str) -> None:
+        uid = self._uid()
+        if text and uid is not None:
+            try:
+                chat.add_message(uid, chat_id, "assistant", text, self._run_provider, self._run_model)
+            except Exception as exc:  # noqa: BLE001
+                self._fail(exc)
+        if chat_id == self._chat_id:
+            last = self._messages.count - 1
+            if last >= 0 and self._messages.items[last].get("streaming"):
+                if text:
+                    self._messages.update_row(last, content=text, streaming=False)
+                else:
+                    self._messages.remove_row(last)
+        self._generating = False
+        self._stop = None
+        self.generatingChanged.emit()
+        self._reload_chats()
+        if code:
+            self.errorOccurred.emit(code, detail)
+
+    @Slot()
+    def stop(self) -> None:
+        if self._stop is not None:
+            self._stop.set()
