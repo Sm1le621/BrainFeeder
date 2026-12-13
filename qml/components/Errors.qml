@@ -1,0 +1,33 @@
+pragma Singleton
+import QtQuick
+
+QtObject {
+    function message(code, detail) {
+        switch (code) {
+        case "invalid_nickname": return qsTr("Nickname must be 3–32 characters: letters, digits, '.', '_' or '-'.")
+        case "invalid_email": return qsTr("Please enter a valid email address.")
+        case "weak_password": return qsTr("Password must be at least 8 characters long.")
+        case "nickname_taken": return qsTr("This nickname is already taken.")
+        case "email_taken": return qsTr("An account with this email already exists.")
+        case "invalid_credentials": return qsTr("Wrong login or password.")
+        case "password_mismatch": return qsTr("Passwords do not match.")
+        case "db_error": return qsTr("Database error. Is the Docker container running?")
+        case "keyring_error": return qsTr("Could not access the system credential store.")
+        case "no_api_key": return qsTr("Add an API key for %1 on the Agent page.").arg(detail || qsTr("this provider"))
+        case "no_model": return qsTr("Choose a model on the Agent page.")
+        case "auth": return qsTr("The API key was rejected by the provider.")
+        case "rate_limit": return qsTr("Rate limit or quota exceeded. Try again later.")
+        case "model_not_found": return qsTr("Model not found. Check the model name on the Agent page.")
+        case "bad_request": return qsTr("The provider rejected the request: %1").arg(detail)
+        case "connection": return qsTr("Network error. Check your internet connection.")
+        case "server": return qsTr("The provider is temporarily unavailable. Try again later.")
+        case "refusal": return qsTr("The model declined to answer this request.")
+        case "unsupported_type": return qsTr("Unsupported file type: %1").arg(detail)
+        case "unreadable_file": return qsTr("Could not read the file: %1").arg(detail)
+        case "empty_text": return qsTr("No text found in %1 (a scanned PDF needs OCR).").arg(detail)
+        case "empty_skill": return qsTr("Skill text cannot be empty.")
+        case "not_found": return qsTr("Item not found.")
+        default: return detail ? qsTr("Error: %1").arg(detail) : qsTr("Something went wrong.")
+        }
+    }
+}

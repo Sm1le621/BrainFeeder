@@ -1,0 +1,312 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import "../components"
+
+Rectangle {
+    id: root
+    signal openAgentPage()
+
+    function focusInput() { input.forceActiveFocus() }
+    function send() {
+        if (chat.generating || input.text.trim() === "")
+            return
+        chat.send(input.text)
+        input.text = ""
+    }
+
+    readonly property bool overBudget: chat.contextTokens > chat.contextWarnTokens
+
+    implicitHeight: layout.implicitHeight + 20
+    radius: 18
+    color: Qt.rgba(1, 1, 1, 0.96)
+    border.width: 1
+    border.color: input.activeFocus ? Qt.rgba(0.42, 0.36, 0.9, 0.45) : Theme.borderStrong
+    Behavior on border.color { ColorAnimation { duration: Theme.animMs } }
+
+    ColumnLayout {
+        id: layout
+        anchors.fill: parent
+        anchors.margins: 10
+        spacing: 6
+
+        // Attached context chips
+        Flow {
+            Layout.fillWidth: true
+            spacing: 6
+            visible: chipRepeater.count > 0
+
+            Repeater {
+                id: chipRepeater
+                model: {
+                    skills.model.count; materials.model.count  // dependencies
+                    const out = []
+                    for (const id of chat.activeSkillIds) {
+                        for (let i = 0; i < skills.model.count; ++i) {
+                            const s = skills.model.get(i)
+                            if (s.skillId === id) out.push({ kind: "skill", id: id, label: s.name })
+                        }
+                    }
+                    for (const id of chat.activeMaterialIds) {
+                        for (let i = 0; i < materials.model.count; ++i) {
+                            const m = materials.model.get(i)
+                            if (m.materialId === id) out.push({ kind: "material", id: id, label: m.filename })
+                        }
+                    }
+                    return out
+                }
+                delegate: Rectangle {
+                    required property var modelData
+                    height: 28
+                    width: chipRow.implicitWidth + 16
+                    radius: 14
+                    color: modelData.kind === "skill" ? Theme.accentSoft : "#E8F4FB"
+                    Row {
+                        id: chipRow
+                        anchors.centerIn: parent
+                        spacing: 6
+                        Icon {
+                            name: modelData.kind === "skill" ? "skills" : "materials"
+                            width: 14
+                            height: 14
+                            anchors.verticalCenter: parent.verticalCenter
+                        }
+                        Text {
+                            text: modelData.label
+                            font.pixelSize: Theme.fontSmall
+                            color: Theme.text
+                            elide: Text.ElideMiddle
+                            width: Math.min(implicitWidth, 200)
+                            anchors.verticalCenter: parent.verticalCenter
+                        }
+                        Text {
+                            text: "×"
+                            font.pixelSize: 15
+                            color: Theme.textMuted
+                            anchors.verticalCenter: parent.verticalCenter
+                            MouseArea {
+                                anchors.fill: parent
+                                anchors.margins: -4
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: modelData.kind === "skill" ? chat.toggleSkill(modelData.id) : chat.toggleMaterial(modelData.id)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        ScrollView {
+            Layout.fillWidth: true
+            Layout.preferredHeight: Math.min(Math.max(input.implicitHeight, 44), 200)
+            clip: true
+
+            TextArea {
+                id: input
+                placeholderText: qsTr("Ask anything… (Enter to send, Shift+Enter for a new line)")
+                placeholderTextColor: Theme.textFaint
+                wrapMode: TextArea.Wrap
+                color: Theme.text
+                font.pixelSize: Theme.fontBody + 1
+                selectByMouse: true
+                selectionColor: Theme.accentSoft
+                selectedTextColor: Theme.text
+                background: null
+                leftPadding: 6
+                rightPadding: 6
+                Keys.onPressed: event => {
+                    if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && !(event.modifiers & Qt.ShiftModifier)) {
+                        root.send()
+                        event.accepted = true
+                    }
+                }
+            }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 6
+
+            IconButton {
+                icon: "clip"
+                tooltip: qsTr("Attach skills and materials")
+                onClicked: contextPopup.open()
+            }
+
+            Rectangle {
+                implicitWidth: modelLabel.implicitWidth + 20
+                implicitHeight: 28
+                radius: 14
+                color: modelArea.containsMouse ? Theme.hover : "transparent"
+                Text {
+                    id: modelLabel
+                    anchors.centerIn: parent
+                    text: agent.providerName(agent.provider) + " · " + (agent.model || qsTr("no model"))
+                    color: Theme.textMuted
+                    font.pixelSize: Theme.fontSmall
+                }
+                MouseArea {
+                    id: modelArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.openAgentPage()
+                }
+            }
+
+            Text {
+                visible: chat.contextTokens > 0
+                text: qsTr("context ≈ %1k tokens").arg(Math.round(chat.contextTokens / 100) / 10)
+                color: root.overBudget ? Theme.warning : Theme.textFaint
+                font.pixelSize: Theme.fontSmall
+                ToolTip.visible: root.overBudget && warnHover.hovered
+                ToolTip.text: qsTr("Large context: answers will be slower and more expensive, and the model may not fit it all.")
+                HoverHandler { id: warnHover }
+            }
+
+            Item { Layout.fillWidth: true }
+
+            Rectangle {
+                width: 34
+                height: 34
+                radius: 17
+                readonly property bool canSend: input.text.trim() !== ""
+                color: chat.generating ? Theme.text : canSend ? Theme.accent : Qt.rgba(0, 0, 0, 0.12)
+                Behavior on color { ColorAnimation { duration: Theme.animMs } }
+
+                Rectangle {
+                    visible: chat.generating
+                    anchors.centerIn: parent
+                    width: 11
+                    height: 11
+                    radius: 2.5
+                    color: "white"
+                }
+                Text {
+                    visible: !chat.generating
+                    anchors.centerIn: parent
+                    anchors.verticalCenterOffset: -1
+                    text: "↑"
+                    color: "white"
+                    font.pixelSize: 18
+                    font.weight: Font.Bold
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: chat.generating ? chat.stop() : root.send()
+                }
+                ToolTip.visible: sendHover.hovered
+                ToolTip.text: chat.generating ? qsTr("Stop") : qsTr("Send")
+                ToolTip.delay: 500
+                HoverHandler { id: sendHover }
+            }
+        }
+    }
+
+    // Skills / materials picker
+    Popup {
+        id: contextPopup
+        y: -height - 8
+        width: 360
+        height: Math.min(440, pickerColumn.implicitHeight + 24)
+        padding: 12
+        background: Rectangle {
+            radius: 14
+            color: Qt.rgba(1, 1, 1, 0.98)
+            border.width: 1
+            border.color: Theme.border
+        }
+
+        ScrollView {
+            anchors.fill: parent
+            clip: true
+            contentWidth: availableWidth
+
+            ColumnLayout {
+                id: pickerColumn
+                width: parent.width
+                spacing: 4
+
+                component PickerRow: Rectangle {
+                    id: pickerRow
+                    property string label
+                    property string sublabel
+                    property bool checked
+                    signal toggled()
+                    Layout.fillWidth: true
+                    height: 40
+                    radius: Theme.radiusSmall
+                    color: rowArea.containsMouse ? Theme.hover : "transparent"
+                    Rectangle {
+                        id: box
+                        width: 18
+                        height: 18
+                        radius: 5
+                        x: 8
+                        anchors.verticalCenter: parent.verticalCenter
+                        color: pickerRow.checked ? Theme.accent : "white"
+                        border.width: pickerRow.checked ? 0 : 1.5
+                        border.color: Theme.borderStrong
+                        Icon { anchors.centerIn: parent; name: "check"; width: 12; height: 12; visible: pickerRow.checked }
+                    }
+                    Column {
+                        anchors.left: box.right
+                        anchors.leftMargin: 10
+                        anchors.right: parent.right
+                        anchors.rightMargin: 8
+                        anchors.verticalCenter: parent.verticalCenter
+                        Text { width: parent.width; text: pickerRow.label; color: Theme.text; font.pixelSize: Theme.fontBody - 1; elide: Text.ElideRight }
+                        Text { width: parent.width; visible: text !== ""; text: pickerRow.sublabel; color: Theme.textFaint; font.pixelSize: Theme.fontSmall - 1; elide: Text.ElideRight }
+                    }
+                    MouseArea { id: rowArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: pickerRow.toggled() }
+                }
+
+                Text { text: qsTr("Skills"); font.weight: Font.DemiBold; color: Theme.textMuted; font.pixelSize: Theme.fontSmall; Layout.leftMargin: 8 }
+                Text {
+                    visible: skills.model.count === 0
+                    text: qsTr("No skills yet — add them on the Skills page.")
+                    color: Theme.textFaint
+                    font.pixelSize: Theme.fontSmall
+                    Layout.leftMargin: 8
+                }
+                Repeater {
+                    model: skills.model
+                    delegate: PickerRow {
+                        required property int skillId
+                        required property string name
+                        required property string description
+                        label: name
+                        sublabel: description
+                        checked: chat.activeSkillIds.indexOf(skillId) >= 0
+                        onToggled: chat.toggleSkill(skillId)
+                    }
+                }
+
+                Item { Layout.preferredHeight: 6 }
+                Text { text: qsTr("Additional Materials"); font.weight: Font.DemiBold; color: Theme.textMuted; font.pixelSize: Theme.fontSmall; Layout.leftMargin: 8 }
+                Text {
+                    visible: materials.model.count === 0
+                    text: qsTr("No materials yet — upload them on the Additional Materials page.")
+                    color: Theme.textFaint
+                    font.pixelSize: Theme.fontSmall
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
+                    Layout.leftMargin: 8
+                }
+                Repeater {
+                    model: materials.model
+                    delegate: PickerRow {
+                        required property int materialId
+                        required property string filename
+                        required property int charCount
+                        label: filename
+                        sublabel: qsTr("≈ %1k tokens").arg(Math.round(charCount / 300) / 10)
+                        checked: chat.activeMaterialIds.indexOf(materialId) >= 0
+                        onToggled: chat.toggleMaterial(materialId)
+                    }
+                }
+            }
+        }
+    }
+}
