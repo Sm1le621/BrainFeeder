@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import keyring
 import pytest
+from PySide6.QtGui import QGuiApplication
 from keyring.backend import KeyringBackend
 from keyring.errors import PasswordDeleteError
 from sqlalchemy import text
@@ -9,6 +10,13 @@ from sqlalchemy import text
 from brainfeeder import config
 from brainfeeder.db import session as db_session
 from brainfeeder.db.models import Base
+
+
+@pytest.fixture(scope="session", autouse=True)
+def qt_app():
+    """One GUI application for the whole run: icon rendering needs QGuiApplication, and Qt allows
+    only one application object per process (a bare QCoreApplication would make QPixmap crash)."""
+    return QGuiApplication.instance() or QGuiApplication([])
 
 
 class MemoryKeyring(KeyringBackend):

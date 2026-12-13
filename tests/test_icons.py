@@ -1,5 +1,4 @@
 from PySide6.QtCore import QSize
-from PySide6.QtGui import QGuiApplication
 
 from brainfeeder.bridge.icon_provider import IconProvider, recolour
 
@@ -11,9 +10,10 @@ def test_recolour_replaces_only_base_colours():
 
 
 def test_provider_renders_requested_size():
-    app = QGuiApplication.instance() or QGuiApplication([])
     pixmap = IconProvider().requestPixmap("chat/DCDCE6", QSize(), QSize(32, 32))
     assert (pixmap.width(), pixmap.height()) == (32, 32)
-    assert not pixmap.toImage().allGray() or pixmap.toImage().pixelColor(16, 16).alpha() >= 0
+    img = pixmap.toImage()
+    painted = [img.pixelColor(x, y) for x in range(32) for y in range(32) if img.pixelColor(x, y).alpha() > 0]
+    assert painted and all(abs(c.red() - 0xDC) < 40 for c in painted)  # recoloured strokes
     missing = IconProvider().requestPixmap("no-such-icon/000000", QSize(), QSize(16, 16))
     assert missing.width() == 16
