@@ -1,0 +1,62 @@
+"""Anthropic Claude via the official SDK."""
+
+from __future__ import annotations
+
+import threading
+from collections.abc import Iterator
+
+import anthropic
+
+from brainfeeder.providers.base import ChatMessage, Provider, ProviderError, map_openai_style_error
+
+# Models that support server-side refusal fallbacks (beta). When the primary model
+# declines a request, the API transparently continues on a fallback model.
+_FALLBACK_MODELS = {"claude-fable-5-2", "claude-fable-5-1", "claude-opus-5-5", "claude-opus-5", "claude-sonnet-5-5"}
+_FALLBACK_BETA = "server-side-fallback-2026-07-01"
+
+
+class AnthropicProvider(Provider):
+    id = "anthropic"
+    display_name = "Anthropic Claude"
+    default_models = ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "claude-fable-5-2"]
+    key_url = "https://platform.claude.com/settings/keys"
+
+    def __init__(self, api_key: str) -> None:
+        super().__init__(api_key)
+        self.client = anthropic.Anthropic(api_key=api_key)
+
+    def stream(
+        self, system: str, messages: list[ChatMessage], model: str, stop: threading.Event
+    ) -> Iterator[str]:
+        params = dict(
+            model=model,
+            max_tokens=64000,
+            system=system,
+            messages=[{"role": m["role"], "content": m["content"]} for m in messages],
+            # Cache the (possibly large) system prompt with materials between turns.
+            cache_control={"type": "ephemeral"},
+        )
+        try:
+            if model in _FALLBACK_MODELS:
+                ctx = self.client.beta.messages.stream(
+                    **params, betas=[_FALLBACK_BETA], fallbacks="default"
+                )
+            else:
+                ctx = self.client.messages.stream(**params)
+            with ctx as stream:
+                for text in stream.text_stream:
+                    if stop.is_set():
+                        return
+                    yield text
+                final = stream.get_final_message()
+        except anthropic.AnthropicError as exc:
+            raise map_openai_style_error(anthropic, exc) from exc
+        if final.stop_reason == "refusal":
+            details = getattr(final, "stop_details", None)
+            raise ProviderError("refusal", getattr(details, "explanation", "") or "")
+
+    def list_models(self) -> list[str]:
+        try:
+            return [m.id for m in self.client.models.list()]
+        except anthropic.AnthropicError as exc:
+            raise map_openai_style_error(anthropic, exc) from exc
