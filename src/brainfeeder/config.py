@@ -1,26 +1,54 @@
-"""Application configuration: .env values and filesystem paths."""
+"""Application configuration: .env values and filesystem paths.
+
+Works both from source (python -m brainfeeder) and from the PyInstaller build (BrainFeeder.exe):
+- resources (qml/, i18n/, migrations/) live next to the sources, or inside the bundle when frozen;
+- settings come from %APPDATA%/BrainFeeder/.env, and in development also from the project's .env.
+"""
 
 from __future__ import annotations
 
 import os
+import sys
 from pathlib import Path
 
 from dotenv import load_dotenv
 
 APP_NAME = "BrainFeeder"
 ORG_NAME = "BrainFeeder"
+VERSION = "0.1.0"
 
+FROZEN = bool(getattr(sys, "frozen", False))
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-QML_DIR = PROJECT_ROOT / "qml"
-I18N_DIR = PROJECT_ROOT / "i18n"
+# PyInstaller unpacks data files into sys._MEIPASS (the _internal folder of the onedir build)
+RESOURCE_ROOT = Path(getattr(sys, "_MEIPASS", PROJECT_ROOT)) if FROZEN else PROJECT_ROOT
+QML_DIR = RESOURCE_ROOT / "qml"
+I18N_DIR = RESOURCE_ROOT / "i18n"
+MIGRATIONS_DIR = RESOURCE_ROOT / "migrations"
 
-load_dotenv(PROJECT_ROOT / ".env")
+
+def data_dir() -> Path:
+    """Per-user writable directory for app data (.env, logs, copied materials)."""
+    base = Path(os.environ.get("APPDATA") or Path.home() / ".local" / "share")
+    path = base / APP_NAME
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def user_env_file() -> Path:
+    return data_dir() / ".env"
+
+
+# Development: the project's .env wins; the per-user file fills in anything missing.
+# Build: only the per-user file exists, so the .exe itself carries no secrets.
+if not FROZEN:
+    load_dotenv(PROJECT_ROOT / ".env")
+load_dotenv(user_env_file())
 
 
 def database_url() -> str:
     url = os.environ.get("DATABASE_URL", "").strip()
     if not url:
-        raise RuntimeError("DATABASE_URL is not set. Copy .env.example to .env.")
+        raise RuntimeError(f"DATABASE_URL is not set. Put it into {user_env_file()} (see .env.example).")
     return url
 
 
@@ -34,11 +62,3 @@ def google_client() -> tuple[str, str]:
         os.environ.get("GOOGLE_CLIENT_ID", "").strip(),
         os.environ.get("GOOGLE_CLIENT_SECRET", "").strip(),
     )
-
-
-def data_dir() -> Path:
-    """Per-user writable directory for app data (copied materials etc.)."""
-    base = Path(os.environ.get("APPDATA") or Path.home() / ".local" / "share")
-    path = base / APP_NAME
-    path.mkdir(parents=True, exist_ok=True)
-    return path

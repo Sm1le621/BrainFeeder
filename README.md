@@ -33,6 +33,15 @@ python -m venv .venv
 
 Настройка OAuth-клиента описана в [docs/google-oauth.md](docs/google-oauth.md). Без него работает обычная регистрация по нику, почте и паролю.
 
+## Сборка (.exe)
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-build.txt
+.\.venv\Scripts\python.exe tools\build.py
+```
+
+Результат: `dist\BrainFeeder\BrainFeeder.exe` и архив `dist\BrainFeeder-<версия>-win64.zip`. В сборке нет секретов: собранное приложение читает настройки из `%APPDATA%\BrainFeeder\.env` (скопируйте туда `.env` по образцу `.env.example`). Docker с PostgreSQL по-прежнему нужен; схема базы обновляется автоматически при запуске.
+
 ## Тесты
 
 ```powershell

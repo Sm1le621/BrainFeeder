@@ -28,9 +28,10 @@ def setup_logging() -> None:
     fmt = logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s")
     root = logging.getLogger()
     root.setLevel(logging.INFO)
-    console = logging.StreamHandler()
-    console.setFormatter(fmt)
-    root.addHandler(console)
+    if sys.stderr is not None:  # the windowed .exe has no console
+        console = logging.StreamHandler()
+        console.setFormatter(fmt)
+        root.addHandler(console)
     log_dir = config.data_dir() / "logs"
     log_dir.mkdir(parents=True, exist_ok=True)
     file_handler = RotatingFileHandler(log_dir / "brainfeeder.log", maxBytes=1_000_000, backupCount=3, encoding="utf-8")
@@ -43,6 +44,12 @@ def setup_logging() -> None:
 
 def main() -> int:
     setup_logging()
+    import keyring
+
+    logging.getLogger("brainfeeder").info(
+        "BrainFeeder %s starting (frozen=%s, keyring=%s)",
+        config.VERSION, config.FROZEN, type(keyring.get_keyring()).__name__,
+    )
     QGuiApplication.setHighDpiScaleFactorRoundingPolicy(
         Qt.HighDpiScaleFactorRoundingPolicy.PassThrough
     )

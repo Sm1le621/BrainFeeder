@@ -52,7 +52,15 @@ docker compose up -d                               # поднять Postgres
 .\.venv\Scripts\python.exe -m brainfeeder         # запуск приложения
 .\.venv\Scripts\python.exe -m pytest               # тесты
 .\.venv\Scripts\python.exe tools\update_translations.py  # обновить i18n/*.ts из QML и собрать .qm
+.\.venv\Scripts\python.exe tools\build.py                # сборка dist\BrainFeeder\BrainFeeder.exe + zip (PyInstaller)
 ```
+
+## Сборка
+
+- `packaging/BrainFeeder.spec` — onedir-сборка PyInstaller (зависимости: `requirements-build.txt`); в неё входят `qml/`, `i18n/`, `migrations/`. Модули, которые импортируют только файлы миграций, перечисляются в `hiddenimports`.
+- Пути к ресурсам — только через `config.QML_DIR` / `I18N_DIR` / `MIGRATIONS_DIR` (в exe они лежат в `sys._MEIPASS`).
+- Собранное приложение читает `.env` из `%APPDATA%\BrainFeeder\.env`; миграции применяются при старте (`db/migrate.py`).
+- Проект лежит в OneDrive: промежуточные файлы сборки уходят во временную папку, старая `dist\BrainFeeder` удаляется с повторами.
 
 ## Диагностика
 
