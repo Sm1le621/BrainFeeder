@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Window
 
@@ -23,13 +24,14 @@ Rectangle {
         // Header: logo, app name, collapse toggle. Also a drag area for the window.
         Item {
             Layout.fillWidth: true
-            Layout.preferredHeight: root.collapsed ? 84 : 44
+            Layout.preferredHeight: 44
 
             DragHandler {
                 target: null
                 onActiveChanged: if (active) root.Window.window.startSystemMove()
             }
 
+            // Expanded: logo + name on the left, collapse button on the right
             Row {
                 visible: !root.collapsed
                 anchors.verticalCenter: parent.verticalCenter
@@ -51,24 +53,57 @@ Rectangle {
                 }
             }
 
-            Image {
-                visible: root.collapsed
-                source: Qt.resolvedUrl("../icons/app.svg")
-                sourceSize: Qt.size(56, 56)
-                width: 28
-                height: 28
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: 6
+            IconButton {
+                visible: !root.collapsed
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                icon: "sidebar"
+                tooltip: qsTr("Collapse sidebar")
+                onClicked: root.collapsed = true
             }
 
-            IconButton {
-                icon: "sidebar"
-                tooltip: root.collapsed ? qsTr("Expand sidebar") : qsTr("Collapse sidebar")
-                anchors.right: root.collapsed ? undefined : parent.right
-                anchors.horizontalCenter: root.collapsed ? parent.horizontalCenter : undefined
-                anchors.verticalCenter: root.collapsed ? undefined : parent.verticalCenter
-                y: root.collapsed ? 44 : 0
-                onClicked: root.collapsed = !root.collapsed
+            // Collapsed: a single button — shows the logo, turns into "expand" on hover
+            Rectangle {
+                id: expandBtn
+                visible: root.collapsed
+                anchors.centerIn: parent
+                width: 40
+                height: 40
+                radius: Theme.radiusMedium
+                color: expandArea.pressed ? Theme.pressed : expandArea.containsMouse ? Theme.hover : "transparent"
+                Behavior on color { ColorAnimation { duration: Theme.animMs } }
+
+                Image {
+                    anchors.centerIn: parent
+                    source: Qt.resolvedUrl("../icons/app.svg")
+                    sourceSize: Qt.size(56, 56)
+                    width: 28
+                    height: 28
+                    opacity: expandArea.containsMouse ? 0 : 1
+                    scale: expandArea.containsMouse ? 0.8 : 1
+                    Behavior on opacity { NumberAnimation { duration: 140 } }
+                    Behavior on scale { NumberAnimation { duration: 140 } }
+                }
+                Icon {
+                    anchors.centerIn: parent
+                    name: "sidebar"
+                    width: 20
+                    height: 20
+                    opacity: expandArea.containsMouse ? 1 : 0
+                    scale: expandArea.containsMouse ? 1 : 0.8
+                    Behavior on opacity { NumberAnimation { duration: 140 } }
+                    Behavior on scale { NumberAnimation { duration: 140 } }
+                }
+                MouseArea {
+                    id: expandArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.collapsed = false
+                }
+                ToolTip.visible: expandArea.containsMouse
+                ToolTip.text: qsTr("Expand sidebar")
+                ToolTip.delay: 400
             }
         }
 

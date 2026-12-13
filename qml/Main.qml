@@ -66,6 +66,7 @@ ApplicationWindow {
 
             Sidebar {
                 id: sidebar
+                objectName: "sidebar"
                 Layout.fillHeight: true
                 Layout.preferredWidth: collapsed ? 64 : 236
                 surfaceAlpha: Math.min(1, win.bgAlpha + 0.22)
