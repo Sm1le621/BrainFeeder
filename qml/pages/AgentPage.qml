@@ -8,6 +8,7 @@ Item {
 
     property string selProvider: agent.provider
     property string selModel: agent.model
+    readonly property bool isLocal: selProvider === "local"
     property string statusText: ""
     property bool statusOk: false
     readonly property var providerInfo: {
@@ -73,7 +74,7 @@ Item {
             Text { text: qsTr("Provider"); font.weight: Font.DemiBold; color: Theme.text }
             GridLayout {
                 Layout.fillWidth: true
-                columns: page.width > 760 ? 4 : 2
+                columns: page.width > 820 ? 5 : 3
                 columnSpacing: 10
                 rowSpacing: 10
                 Repeater {
@@ -94,11 +95,24 @@ Item {
                             anchors.leftMargin: 14
                             anchors.verticalCenter: parent.verticalCenter
                             spacing: 4
-                            Text { text: provCard.modelData.name; font.weight: Font.DemiBold; color: Theme.text }
+                            Text {
+                                width: provCard.width - 24
+                                text: provCard.modelData.id === "local" ? qsTr("Local models") : provCard.modelData.name
+                                font.weight: Font.DemiBold
+                                color: Theme.text
+                                elide: Text.ElideRight
+                            }
                             Row {
                                 spacing: 6
-                                Rectangle { width: 7; height: 7; radius: 3.5; anchors.verticalCenter: parent.verticalCenter; color: provCard.hasKey ? Theme.success : Theme.textFaint }
-                                Text { text: provCard.hasKey ? qsTr("key saved") : qsTr("no key"); font.pixelSize: Theme.fontSmall; color: Theme.textMuted }
+                                Rectangle { width: 7; height: 7; radius: 3.5; anchors.verticalCenter: parent.verticalCenter; color: (provCard.modelData.id === "local" ? (localModels.ollamaRunning || localModels.lmstudioRunning) : provCard.hasKey) ? Theme.success : Theme.textFaint }
+                                Text {
+                                    text: provCard.modelData.id !== "local" ? (provCard.hasKey ? qsTr("key saved") : qsTr("no key"))
+                                        : !localModels.checked ? "Ollama / LM Studio"
+                                        : (localModels.ollamaRunning || localModels.lmstudioRunning) ? qsTr("models: %1").arg(localModels.models.count)
+                                        : qsTr("not running")
+                                    font.pixelSize: Theme.fontSmall
+                                    color: Theme.textMuted
+                                }
                             }
                         }
                         MouseArea { id: provArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: page.selProvider = provCard.modelData.id }
@@ -106,9 +120,16 @@ Item {
                 }
             }
 
+            // ---- Local models (instead of an API key) ----
+            LocalModelsCard {
+                Layout.fillWidth: true
+                visible: page.isLocal
+            }
+
             // ---- API key ----
             Card {
                 Layout.fillWidth: true
+                visible: !page.isLocal
                 implicitHeight: keyCol.implicitHeight + 32
                 ColumnLayout {
                     id: keyCol
@@ -250,16 +271,17 @@ Item {
             }
             Text {
                 Layout.fillWidth: true
-                visible: { agent.modelsVersion; return agent.modelsFor(page.selProvider).length === 0 }
+                visible: { agent.modelsVersion; return !page.isLocal && agent.modelsFor(page.selProvider).length === 0 }
                 text: qsTr("Save an API key and press ⟳ to load the available models, or type a model name in the search field.")
                 color: Theme.textMuted
                 font.pixelSize: Theme.fontSmall
                 wrapMode: Text.Wrap
             }
 
-            // ---- Speed ----
-            Text { text: qsTr("Response speed"); font.weight: Font.DemiBold; color: Theme.text }
+            // ---- Speed (cloud models only) ----
+            Text { visible: !page.isLocal; text: qsTr("Response speed"); font.weight: Font.DemiBold; color: Theme.text }
             Rectangle {
+                visible: !page.isLocal
                 Layout.fillWidth: true
                 implicitHeight: 58
                 radius: Theme.radiusMedium

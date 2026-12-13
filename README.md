@@ -25,6 +25,10 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m brainfeeder
 ```
 
+## Локальные модели
+
+Провайдер «Локальные модели» работает без API-ключа через [Ollama](https://ollama.com) или [LM Studio](https://lmstudio.ai). Модели с Hugging Face (GGUF) можно скачать прямо со страницы «Агент», там же есть краткая инструкция.
+
 ## Вход через Google
 
 Настройка OAuth-клиента описана в [docs/google-oauth.md](docs/google-oauth.md). Без него работает обычная регистрация по нику, почте и паролю.

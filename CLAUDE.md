@@ -20,6 +20,7 @@
 - **argon2-cffi**: хеширование паролей
 - **anthropic / openai / google-genai**: SDK провайдеров (OpenRouter работает через `openai` с другим `base_url`)
 - **pypdf**: извлечение текста из PDF
+- **Ollama / LM Studio** (необязательно, ставит пользователь): локальные модели. Ollama — через её API на `127.0.0.1:11434` (`/api/chat` с `num_ctx`, `/api/pull`, `/api/delete`), LM Studio — OpenAI-совместимый сервер на `127.0.0.1:1234`. Адреса можно переопределить через `BRAINFEEDER_OLLAMA_URL` / `BRAINFEEDER_LMSTUDIO_URL`.
 - **python-dotenv**: конфигурация из `.env`
 - **pytest**: тесты
 - **git + GitHub**: публичный репозиторий

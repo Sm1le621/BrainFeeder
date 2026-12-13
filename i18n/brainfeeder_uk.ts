@@ -4,137 +4,152 @@
 <context>
     <name>AgentPage</name>
     <message>
-        <location filename="../qml/pages/AgentPage.qml" line="36"/>
+        <location filename="../qml/pages/AgentPage.qml" line="37"/>
         <source>Connected. %1 models available.</source>
         <translation>Підключено. Доступно моделей: %1.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentPage.qml" line="68"/>
+        <location filename="../qml/pages/AgentPage.qml" line="69"/>
         <source>Agent</source>
         <translation>Агент</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentPage.qml" line="69"/>
+        <location filename="../qml/pages/AgentPage.qml" line="70"/>
         <source>Choose the AI provider and model, add your API key and describe how the agent should behave.</source>
         <translation>Оберіть провайдера та модель, додайте API-ключ і опишіть, як має поводитися агент.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentPage.qml" line="73"/>
+        <location filename="../qml/pages/AgentPage.qml" line="74"/>
         <source>Provider</source>
         <translation>Провайдер</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentPage.qml" line="101"/>
+        <location filename="../qml/pages/AgentPage.qml" line="100"/>
+        <source>Local models</source>
+        <translation>Локальні моделі</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AgentPage.qml" line="109"/>
         <source>key saved</source>
         <translation>ключ збережено</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentPage.qml" line="101"/>
+        <location filename="../qml/pages/AgentPage.qml" line="109"/>
         <source>no key</source>
         <translation>немає ключа</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentPage.qml" line="121"/>
+        <location filename="../qml/pages/AgentPage.qml" line="111"/>
+        <source>models: %1</source>
+        <translation>моделей: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AgentPage.qml" line="112"/>
+        <source>not running</source>
+        <translation>не запущено</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AgentPage.qml" line="142"/>
         <source>API key — %1</source>
         <translation>API-ключ — %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentPage.qml" line="133"/>
+        <location filename="../qml/pages/AgentPage.qml" line="154"/>
         <source>Get a key</source>
         <translation>Отримати ключ</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentPage.qml" line="146"/>
+        <location filename="../qml/pages/AgentPage.qml" line="167"/>
         <source>Keys are stored only in the system credential store (Windows Credential Manager), never in the database.</source>
         <translation>Ключі зберігаються лише в системному сховищі (Диспетчер облікових даних Windows) і ніколи — в базі даних.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentPage.qml" line="157"/>
+        <location filename="../qml/pages/AgentPage.qml" line="178"/>
         <source>•••••••• saved — paste a new key to replace</source>
         <translation>•••••••• збережено — вставте новий ключ для заміни</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentPage.qml" line="157"/>
+        <location filename="../qml/pages/AgentPage.qml" line="178"/>
         <source>Paste your API key</source>
         <translation>Вставте API-ключ</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentPage.qml" line="166"/>
+        <location filename="../qml/pages/AgentPage.qml" line="187"/>
         <source>Save key</source>
         <translation>Зберегти ключ</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentPage.qml" line="171"/>
+        <location filename="../qml/pages/AgentPage.qml" line="192"/>
         <source>Key saved to keyring</source>
         <translation>Ключ збережено в keyring</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentPage.qml" line="175"/>
+        <location filename="../qml/pages/AgentPage.qml" line="196"/>
         <source>Test connection</source>
         <translation>Перевірити підключення</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentPage.qml" line="176"/>
+        <location filename="../qml/pages/AgentPage.qml" line="197"/>
         <source>Delete key</source>
         <translation>Видалити ключ</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentPage.qml" line="191"/>
+        <location filename="../qml/pages/AgentPage.qml" line="212"/>
         <source>Model</source>
         <translation>Модель</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentPage.qml" line="213"/>
+        <location filename="../qml/pages/AgentPage.qml" line="234"/>
         <source>Choose a model</source>
         <translation>Оберіть модель</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentPage.qml" line="246"/>
+        <location filename="../qml/pages/AgentPage.qml" line="267"/>
         <source>Load the model list from the provider</source>
         <translation>Завантажити список моделей у провайдера</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentPage.qml" line="254"/>
+        <location filename="../qml/pages/AgentPage.qml" line="275"/>
         <source>Save an API key and press ⟳ to load the available models, or type a model name in the search field.</source>
         <translation>Збережіть API-ключ і натисніть ⟳, щоб завантажити доступні моделі, або введіть назву моделі в пошуку.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentPage.qml" line="261"/>
+        <location filename="../qml/pages/AgentPage.qml" line="282"/>
         <source>Response speed</source>
         <translation>Швидкість відповіді</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentPage.qml" line="305"/>
+        <location filename="../qml/pages/AgentPage.qml" line="327"/>
         <source>Agent rules</source>
         <translation>Правила агента</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentPage.qml" line="306"/>
+        <location filename="../qml/pages/AgentPage.qml" line="328"/>
         <source>Insert default rules</source>
         <translation>Вставити правила за замовчуванням</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentPage.qml" line="316"/>
+        <location filename="../qml/pages/AgentPage.qml" line="338"/>
         <source>System instructions sent with every message. If empty, the default rules shown above are used.</source>
         <translation>Системні інструкції, що надсилаються з кожним повідомленням. Якщо поле порожнє, використовуються правила за замовчуванням, показані вище.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentPage.qml" line="327"/>
+        <location filename="../qml/pages/AgentPage.qml" line="349"/>
         <source>Unsaved changes</source>
         <translation>Є незбережені зміни</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentPage.qml" line="332"/>
+        <location filename="../qml/pages/AgentPage.qml" line="354"/>
         <source>Reset</source>
         <translation>Скинути</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentPage.qml" line="335"/>
+        <location filename="../qml/pages/AgentPage.qml" line="357"/>
         <source>Save settings</source>
         <translation>Зберегти налаштування</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentPage.qml" line="339"/>
+        <location filename="../qml/pages/AgentPage.qml" line="361"/>
         <source>Agent settings saved</source>
         <translation>Налаштування агента збережено</translation>
     </message>
@@ -545,71 +560,76 @@
     </message>
     <message>
         <location filename="../qml/components/Errors.qml" line="33"/>
+        <source>Local model is unavailable: start Ollama or turn on the server in LM Studio (Developer → Start server).</source>
+        <translation>Локальна модель недоступна: запустіть Ollama або увімкніть сервер у LM Studio (Developer → Start server).</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Errors.qml" line="34"/>
         <source>Not enough credits on the provider&apos;s API balance. Top it up in the provider&apos;s Billing settings (API access is paid separately from Claude/ChatGPT subscriptions) or choose a model with a free tier, e.g. Gemini.</source>
         <translation>На API-балансі провайдера недостатньо коштів. Поповніть його в розділі Billing у провайдера (API оплачується окремо від підписок Claude/ChatGPT) або оберіть модель із безкоштовним тарифом, наприклад Gemini.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="34"/>
+        <location filename="../qml/components/Errors.qml" line="35"/>
         <source>Rate limit or quota exceeded. Try again later.</source>
         <translation>Перевищено ліміт запитів або квоту. Спробуйте пізніше.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="35"/>
+        <location filename="../qml/components/Errors.qml" line="36"/>
         <source>Model not found. Check the model name on the Agent page.</source>
         <translation>Модель не знайдено. Перевірте назву моделі на сторінці «Агент».</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="36"/>
+        <location filename="../qml/components/Errors.qml" line="37"/>
         <source>The provider rejected the request: %1</source>
         <translation>Провайдер відхилив запит: %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="37"/>
+        <location filename="../qml/components/Errors.qml" line="38"/>
         <source>Network error: the connection to the provider was interrupted. Try again or choose the “Fast” mode.</source>
         <translation>Помилка мережі: з&apos;єднання з провайдером перервалося. Спробуйте ще раз або оберіть режим «Швидко».</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="38"/>
+        <location filename="../qml/components/Errors.qml" line="39"/>
         <source>The provider is temporarily unavailable. Try again later.</source>
         <translation>Провайдер тимчасово недоступний. Спробуйте пізніше.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="39"/>
+        <location filename="../qml/components/Errors.qml" line="40"/>
         <source>The model declined to answer this request.</source>
         <translation>Модель відмовилася відповідати на цей запит.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="40"/>
+        <location filename="../qml/components/Errors.qml" line="41"/>
         <source>Unsupported file type: %1</source>
         <translation>Непідтримуваний тип файлу: %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="41"/>
+        <location filename="../qml/components/Errors.qml" line="42"/>
         <source>Could not read the file: %1</source>
         <translation>Не вдалося прочитати файл: %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="42"/>
+        <location filename="../qml/components/Errors.qml" line="43"/>
         <source>No text found in %1 (a scanned PDF needs OCR).</source>
         <translation>У %1 не знайдено тексту (для сканованого PDF потрібне розпізнавання).</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="43"/>
+        <location filename="../qml/components/Errors.qml" line="44"/>
         <source>Skill text cannot be empty.</source>
         <translation>Текст скіла не може бути порожнім.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="44"/>
+        <location filename="../qml/components/Errors.qml" line="45"/>
         <source>Item not found.</source>
         <translation>Елемент не знайдено.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="45"/>
+        <location filename="../qml/components/Errors.qml" line="46"/>
         <source>Error: %1</source>
         <translation>Помилка: %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="45"/>
+        <location filename="../qml/components/Errors.qml" line="46"/>
         <source>Something went wrong.</source>
         <translation>Щось пішло не так.</translation>
     </message>
@@ -746,70 +766,203 @@
     </message>
 </context>
 <context>
+    <name>LocalModelsCard</name>
+    <message>
+        <location filename="../qml/pages/LocalModelsCard.qml" line="17"/>
+        <source>%1 GB</source>
+        <translation>%1 ГБ</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/LocalModelsCard.qml" line="18"/>
+        <source>%1 MB</source>
+        <translation>%1 МБ</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/LocalModelsCard.qml" line="41"/>
+        <source>Models on this computer</source>
+        <translation>Моделі на цьому комп&apos;ютері</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/LocalModelsCard.qml" line="43"/>
+        <source>Refresh</source>
+        <translation>Оновити</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/LocalModelsCard.qml" line="69"/>
+        <source>running</source>
+        <translation>запущено</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/LocalModelsCard.qml" line="69"/>
+        <source>not found</source>
+        <translation>не знайдено</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/LocalModelsCard.qml" line="95"/>
+        <source>How to download a model</source>
+        <translation>Як завантажити модель</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/LocalModelsCard.qml" line="128"/>
+        <source>Install Ollama from %1 (or run &lt;code&gt;winget install Ollama.Ollama&lt;/code&gt;). It runs in the background.</source>
+        <translation>Встановіть Ollama з %1 (або виконайте &lt;code&gt;winget install Ollama.Ollama&lt;/code&gt;). Вона працює у фоні.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/LocalModelsCard.qml" line="129"/>
+        <source>Find a model on %1: add “GGUF” to the search (e.g. &lt;i&gt;Qwen2.5-7B-Instruct-GGUF&lt;/i&gt;). With 8–16 GB of RAM pick 3–8B models in Q4_K_M quantization.</source>
+        <translation>Знайдіть модель на %1: додайте в пошук «GGUF» (наприклад, &lt;i&gt;Qwen2.5-7B-Instruct-GGUF&lt;/i&gt;). За 8–16 ГБ ОЗП обирайте моделі на 3–8B у квантуванні Q4_K_M.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/LocalModelsCard.qml" line="130"/>
+        <source>Paste the repository link below — optionally with a quantization, e.g. &lt;code&gt;hf.co/bartowski/Qwen2.5-7B-Instruct-GGUF:Q4_K_M&lt;/code&gt; — or a name from the Ollama library (&lt;code&gt;llama3.2&lt;/code&gt;, &lt;code&gt;qwen2.5:7b&lt;/code&gt;) and press “Download”.</source>
+        <translation>Вставте нижче посилання на репозиторій — можна з квантуванням, наприклад &lt;code&gt;hf.co/bartowski/Qwen2.5-7B-Instruct-GGUF:Q4_K_M&lt;/code&gt; — або назву з каталогу Ollama (&lt;code&gt;llama3.2&lt;/code&gt;, &lt;code&gt;qwen2.5:7b&lt;/code&gt;) і натисніть «Завантажити».</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/LocalModelsCard.qml" line="132"/>
+        <source>Install LM Studio from %1.</source>
+        <translation>Встановіть LM Studio з %1.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/LocalModelsCard.qml" line="133"/>
+        <source>Open the Discover tab, search for a model (it searches Hugging Face) and press Download.</source>
+        <translation>Відкрийте вкладку Discover, знайдіть модель (пошук іде по Hugging Face) і натисніть Download.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/LocalModelsCard.qml" line="134"/>
+        <source>Open the Developer tab and turn on “Start server” (port 1234). Downloaded models will appear in the list below.</source>
+        <translation>Відкрийте вкладку Developer і увімкніть «Start server» (порт 1234). Завантажені моделі з&apos;являться у списку нижче.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/LocalModelsCard.qml" line="171"/>
+        <source>hf.co/… link or Ollama model name</source>
+        <translation>Посилання hf.co/… або назва моделі Ollama</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/LocalModelsCard.qml" line="178"/>
+        <source>Download</source>
+        <translation>Завантажити</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/LocalModelsCard.qml" line="186"/>
+        <source>Downloading from here needs Ollama running. Models from LM Studio are downloaded inside LM Studio.</source>
+        <translation>Щоб завантажувати звідси, має бути запущена Ollama. Моделі для LM Studio завантажуються всередині LM Studio.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/LocalModelsCard.qml" line="201"/>
+        <source>Downloading %1…</source>
+        <translation>Завантаження %1…</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/LocalModelsCard.qml" line="210"/>
+        <source>Cancel</source>
+        <translation>Скасувати</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/LocalModelsCard.qml" line="245"/>
+        <source>Downloaded models</source>
+        <translation>Завантажені моделі</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/LocalModelsCard.qml" line="249"/>
+        <source>Checking…</source>
+        <translation>Перевірка…</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/LocalModelsCard.qml" line="250"/>
+        <source>No models yet — download one using the steps above.</source>
+        <translation>Моделей поки немає — завантажте модель за кроками вище.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/LocalModelsCard.qml" line="251"/>
+        <source>Ollama and LM Studio were not found. Install one of them using the steps above.</source>
+        <translation>Ollama і LM Studio не знайдено. Встановіть одну з них за кроками вище.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/LocalModelsCard.qml" line="295"/>
+        <source>Delete from disk</source>
+        <translation>Видалити з диска</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/LocalModelsCard.qml" line="298"/>
+        <source>Delete model?</source>
+        <translation>Видалити модель?</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/LocalModelsCard.qml" line="298"/>
+        <source>“%1” will be deleted from this computer.</source>
+        <translation>«%1» буде видалено з цього комп&apos;ютера.</translation>
+    </message>
+</context>
+<context>
     <name>Main</name>
     <message>
-        <location filename="../qml/Main.qml" line="55"/>
+        <location filename="../qml/Main.qml" line="120"/>
         <source>New chat</source>
         <translation>Новий чат</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="55"/>
+        <location filename="../qml/Main.qml" line="120"/>
         <source>Skills</source>
         <translation>Скіли</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="55"/>
+        <location filename="../qml/Main.qml" line="120"/>
         <source>Additional Materials</source>
         <translation>Дод. матеріали</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="55"/>
+        <location filename="../qml/Main.qml" line="120"/>
         <source>Agent</source>
         <translation>Агент</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="55"/>
-        <location filename="../qml/Main.qml" line="133"/>
+        <location filename="../qml/Main.qml" line="120"/>
+        <location filename="../qml/Main.qml" line="199"/>
         <source>Settings</source>
         <translation>Налаштування</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="134"/>
+        <location filename="../qml/Main.qml" line="200"/>
         <source>Sign out</source>
         <translation>Вийти</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="161"/>
+        <location filename="../qml/Main.qml" line="227"/>
         <source>No connection to the database</source>
         <translation>Немає підключення до бази даних</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="168"/>
+        <location filename="../qml/Main.qml" line="234"/>
         <source>Start Docker Desktop and run this command in the project folder:</source>
         <translation>Запустіть Docker Desktop і виконайте цю команду в теці проєкту:</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="195"/>
+        <location filename="../qml/Main.qml" line="261"/>
         <source>Retry</source>
         <translation>Повторити</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="198"/>
+        <location filename="../qml/Main.qml" line="264"/>
         <source>Quit</source>
         <translation>Вихід</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="229"/>
+        <location filename="../qml/Main.qml" line="294"/>
+        <source>Model downloaded: %1</source>
+        <translation>Модель завантажено: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="300"/>
         <source>Google account linked</source>
         <translation>Google-акаунт прив&apos;язано</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="230"/>
+        <location filename="../qml/Main.qml" line="301"/>
         <source>Google account unlinked</source>
         <translation>Google-акаунт відв&apos;язано</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="231"/>
+        <location filename="../qml/Main.qml" line="302"/>
         <source>Account deleted</source>
         <translation>Обліковий запис видалено</translation>
     </message>
@@ -1224,37 +1377,37 @@
 <context>
     <name>Sidebar</name>
     <message>
-        <location filename="../qml/components/Sidebar.qml" line="61"/>
+        <location filename="../qml/components/Sidebar.qml" line="62"/>
         <source>Collapse sidebar</source>
         <translation>Згорнути панель</translation>
     </message>
     <message>
-        <location filename="../qml/components/Sidebar.qml" line="105"/>
+        <location filename="../qml/components/Sidebar.qml" line="106"/>
         <source>Expand sidebar</source>
         <translation>Розгорнути панель</translation>
     </message>
     <message>
-        <location filename="../qml/components/Sidebar.qml" line="115"/>
+        <location filename="../qml/components/Sidebar.qml" line="116"/>
         <source>Chat</source>
         <translation>Чат</translation>
     </message>
     <message>
-        <location filename="../qml/components/Sidebar.qml" line="123"/>
+        <location filename="../qml/components/Sidebar.qml" line="124"/>
         <source>Skills</source>
         <translation>Скіли</translation>
     </message>
     <message>
-        <location filename="../qml/components/Sidebar.qml" line="131"/>
+        <location filename="../qml/components/Sidebar.qml" line="132"/>
         <source>Additional Materials</source>
         <translation>Дод. матеріали</translation>
     </message>
     <message>
-        <location filename="../qml/components/Sidebar.qml" line="139"/>
+        <location filename="../qml/components/Sidebar.qml" line="140"/>
         <source>Agent</source>
         <translation>Агент</translation>
     </message>
     <message>
-        <location filename="../qml/components/Sidebar.qml" line="157"/>
+        <location filename="../qml/components/Sidebar.qml" line="159"/>
         <source>Settings</source>
         <translation>Налаштування</translation>
     </message>
@@ -1379,22 +1532,22 @@
 <context>
     <name>TitleBar</name>
     <message>
-        <location filename="../qml/components/TitleBar.qml" line="44"/>
+        <location filename="../qml/components/TitleBar.qml" line="45"/>
         <source>Minimize</source>
         <translation>Згорнути</translation>
     </message>
     <message>
-        <location filename="../qml/components/TitleBar.qml" line="50"/>
+        <location filename="../qml/components/TitleBar.qml" line="51"/>
         <source>Restore</source>
         <translation>Відновити</translation>
     </message>
     <message>
-        <location filename="../qml/components/TitleBar.qml" line="50"/>
+        <location filename="../qml/components/TitleBar.qml" line="51"/>
         <source>Maximize</source>
         <translation>Розгорнути</translation>
     </message>
     <message>
-        <location filename="../qml/components/TitleBar.qml" line="56"/>
+        <location filename="../qml/components/TitleBar.qml" line="57"/>
         <source>Close</source>
         <translation>Закрити</translation>
     </message>

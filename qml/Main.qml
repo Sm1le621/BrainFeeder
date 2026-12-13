@@ -183,7 +183,7 @@ ApplicationWindow {
                         ChatPage { onOpenAgentPage: win.currentPage = 3 }
                         SkillsPage {}
                         MaterialsPage {}
-                        AgentPage {}
+                        AgentPage { objectName: "agentPage" }
                         SettingsPage {}
                     }
                 }
@@ -288,6 +288,11 @@ ApplicationWindow {
     Connections { target: skills; function onErrorOccurred(code, detail) { win.showError(code, detail) } }
     Connections { target: materials; function onErrorOccurred(code, detail) { win.showError(code, detail) } }
     Connections { target: agent; function onErrorOccurred(code) { win.showError(code, "") } }
+    Connections {
+        target: localModels
+        function onErrorOccurred(code, detail) { win.showError(code, detail) }
+        function onPulled(name) { win.notify(qsTr("Model downloaded: %1").arg(name), "success") }
+    }
     Connections {
         target: auth
         // While the login dialog is open it shows errors itself

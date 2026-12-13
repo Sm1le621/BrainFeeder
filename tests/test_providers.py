@@ -42,7 +42,7 @@ def _anthropic_with(stream, calls):
 
 
 def test_registry_has_all_providers():
-    assert set(PROVIDERS) == {"anthropic", "openai", "gemini", "openrouter"}
+    assert set(PROVIDERS) == {"anthropic", "openai", "gemini", "openrouter", "local"}
 
 
 def test_missing_key_rejected():
@@ -221,3 +221,142 @@ def test_no_credits_is_detected_and_not_retryable():
     payment = openai.APIStatusError("Insufficient credits", response=httpx.Response(402, request=req), body=None)
     assert map_openai_style_error(openai, payment).code == "no_credits"
     assert "no_credits" not in RETRYABLE_CODES
+
+
+# ---------------- local models (Ollama / LM Studio) ----------------
+import json as _json
+import threading as _threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+
+class _FakeOllama(BaseHTTPRequestHandler):
+    seen: dict = {}
+
+    def log_message(self, *a):
+        pass
+
+    def _json(self, code, obj):
+        body = _json.dumps(obj).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        if self.path == "/api/tags":
+            self._json(200, {"models": [{"name": "qwen2.5:7b", "size": 4_700_000_000}]})
+        else:
+            self._json(404, {"error": "not found"})
+
+    def _body(self):
+        return _json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+
+    def do_POST(self):
+        body = self._body()
+        _FakeOllama.seen[self.path] = body
+        if self.path == "/api/chat":
+            if body["model"] == "missing":
+                return self._json(404, {"error": "model 'missing' not found"})
+            lines = [{"message": {"content": "При"}}, {"message": {"content": "вет"}}, {"done": True}]
+        elif self.path == "/api/pull":
+            lines = [{"status": "pulling manifest"}, {"status": "pulling abc", "total": 100, "completed": 50},
+                     {"status": "pulling abc", "total": 100, "completed": 100}, {"status": "success"}]
+        else:
+            return self._json(404, {"error": "?"})
+        self.send_response(200)
+        self.send_header("Content-Type", "application/x-ndjson")
+        self.end_headers()
+        for line in lines:
+            self.wfile.write((_json.dumps(line) + "\n").encode())
+
+    def do_DELETE(self):
+        _FakeOllama.seen["delete"] = self._body()
+        self._json(200, {})
+
+
+@pytest.fixture
+def fake_ollama(monkeypatch):
+    from brainfeeder.providers import local_provider
+
+    server = HTTPServer(("127.0.0.1", 0), _FakeOllama)
+    _threading.Thread(target=server.serve_forever, daemon=True).start()
+    monkeypatch.setattr(local_provider, "OLLAMA_URL", f"http://127.0.0.1:{server.server_address[1]}")
+    monkeypatch.setattr(local_provider, "LMSTUDIO_URL", "http://127.0.0.1:9")  # nothing listens there
+    _FakeOllama.seen = {}
+    yield local_provider
+    server.shutdown()
+
+
+def test_local_lists_models_and_streams(fake_ollama):
+    p = make_provider("local", "")
+    assert p.list_models() == ["ollama/qwen2.5:7b"]
+    out = "".join(p.stream("SYS", MSGS, "ollama/qwen2.5:7b", threading.Event()))
+    assert out == "Привет"
+    sent = _FakeOllama.seen["/api/chat"]
+    assert sent["messages"][0] == {"role": "system", "content": "SYS"}
+    assert sent["options"]["num_ctx"] >= 8192
+    with pytest.raises(ProviderError) as err:
+        list(p.stream("S", MSGS, "ollama/missing", threading.Event()))
+    assert err.value.code == "model_not_found"
+
+
+def test_local_not_running(monkeypatch):
+    from brainfeeder.providers import local_provider
+
+    monkeypatch.setattr(local_provider, "OLLAMA_URL", "http://127.0.0.1:9")
+    monkeypatch.setattr(local_provider, "LMSTUDIO_URL", "http://127.0.0.1:9")
+    with pytest.raises(ProviderError) as err:
+        make_provider("local", "").list_models()
+    assert err.value.code == "local_not_running"
+    with pytest.raises(ProviderError) as err:
+        list(make_provider("local", "").stream("S", MSGS, "ollama/x", threading.Event()))
+    assert err.value.code == "local_not_running"
+
+
+def test_local_pull_and_delete(fake_ollama):
+    progress = []
+    fake_ollama.ollama_pull("hf.co/a/b-GGUF:Q4_K_M", threading.Event(), lambda s, c, t: progress.append((s, c, t)))
+    assert _FakeOllama.seen["/api/pull"]["model"] == "hf.co/a/b-GGUF:Q4_K_M"
+    assert progress[-1][0] == "success" and ("pulling abc", 50, 100) in progress
+    fake_ollama.ollama_delete("qwen2.5:7b")
+    assert _FakeOllama.seen["delete"] == {"model": "qwen2.5:7b"}
+
+
+def test_pull_name_normalization_and_context():
+    from brainfeeder.providers.local_provider import context_size, normalize_pull_name
+
+    assert normalize_pull_name("https://huggingface.co/bartowski/Qwen2.5-7B-Instruct-GGUF/") == "hf.co/bartowski/Qwen2.5-7B-Instruct-GGUF"
+    assert normalize_pull_name("  llama3.2 ") == "llama3.2"
+    assert context_size("s", [{"role": "user", "content": "hi"}]) == 8192
+    assert context_size("x" * 60_000, []) == 32768
+    assert context_size("x" * 1_000_000, []) == 32768  # capped
+
+
+def test_local_bridge_refresh_and_pull(fake_ollama, qt_app):
+    import time as _time
+
+    from brainfeeder.bridge.agent_bridge import AgentBridge
+    from brainfeeder.bridge.auth_bridge import AuthBridge
+    from brainfeeder.bridge.local_bridge import LocalBridge
+
+    agent = AgentBridge(AuthBridge())
+    bridge = LocalBridge(agent)
+
+    def wait(cond, timeout=5):
+        end = _time.time() + timeout
+        while _time.time() < end and not cond():
+            qt_app.processEvents()
+            _time.sleep(0.01)
+        return cond()
+
+    bridge.refresh()
+    assert wait(lambda: bridge.checked)
+    assert bridge.ollamaRunning and not bridge.lmstudioRunning
+    assert agent.modelsFor("local") == ["ollama/qwen2.5:7b"]  # visible in the model picker
+    assert agent.hasKey("local") is False  # no user signed in
+    pulled = []
+    bridge.pulled.connect(pulled.append)
+    bridge.pull("https://huggingface.co/a/b-GGUF")
+    assert wait(lambda: pulled)
+    assert pulled == ["hf.co/a/b-GGUF"] and not bridge.pulling

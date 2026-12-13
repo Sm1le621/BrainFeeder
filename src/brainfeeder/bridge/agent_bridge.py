@@ -146,13 +146,30 @@ class AgentBridge(QObject):
 
     # --- API keys --------------------------------------------------------------
     @Slot(str, result=bool)
+    def needsKey(self, provider: str) -> bool:
+        cls = PROVIDERS.get(provider)
+        return bool(cls and cls.needs_key)
+
+    @Slot(str, result=bool)
     def hasKey(self, provider: str) -> bool:
+        """True when the provider can be used: a stored key, or no key needed (local models)."""
         user = self._auth.user
-        return bool(user and keystore.has_api_key(user.id, provider))
+        if user is None:
+            return False
+        return not self.needsKey(provider) or keystore.has_api_key(user.id, provider)
 
     def api_key(self, provider: str) -> str | None:
         user = self._auth.user
-        return keystore.get_api_key(user.id, provider) if user else None
+        if user is None:
+            return None
+        if not self.needsKey(provider):
+            return "local"
+        return keystore.get_api_key(user.id, provider)
+
+    def set_models(self, provider: str, models: list[str]) -> None:
+        """Used by the local-models bridge after refreshing / downloading."""
+        self._models[provider] = list(models)
+        self._bump_models()
 
     @Slot(str, str)
     def saveKey(self, provider: str, key: str) -> None:

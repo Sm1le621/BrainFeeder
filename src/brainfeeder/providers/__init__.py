@@ -5,10 +5,12 @@ from __future__ import annotations
 from brainfeeder.providers.anthropic_provider import AnthropicProvider
 from brainfeeder.providers.base import ChatMessage, Provider, ProviderError
 from brainfeeder.providers.gemini_provider import GeminiProvider
+from brainfeeder.providers.local_provider import LocalProvider
 from brainfeeder.providers.openai_provider import OpenAIProvider, OpenRouterProvider
 
 PROVIDERS: dict[str, type[Provider]] = {
-    cls.id: cls for cls in (AnthropicProvider, OpenAIProvider, GeminiProvider, OpenRouterProvider)
+    cls.id: cls
+    for cls in (AnthropicProvider, OpenAIProvider, GeminiProvider, OpenRouterProvider, LocalProvider)
 }
 
 

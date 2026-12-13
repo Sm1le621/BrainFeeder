@@ -19,7 +19,8 @@ RETRYABLE_CODES = {"connection", "rate_limit", "server"}
 
 
 class ProviderError(Exception):
-    """codes: auth, no_credits, rate_limit, model_not_found, bad_request, connection, server, refusal, unknown"""
+    """codes: auth, no_credits, rate_limit, model_not_found, bad_request, connection, server, refusal,
+    local_not_running, unknown"""
 
     def __init__(self, code: str, detail: str = "") -> None:
         super().__init__(f"{code}: {detail}" if detail else code)
@@ -35,6 +36,7 @@ class Provider(ABC):
     recommended: list[tuple[str, str]] = []
     # True: recommend only models present in the fetched list (ids we could not verify)
     recommend_only_if_listed: bool = False
+    needs_key: bool = True   # False for local runtimes (Ollama / LM Studio)
     key_url: str = ""
 
     def __init__(self, api_key: str) -> None:

@@ -19,6 +19,7 @@ from brainfeeder.bridge.auth_bridge import AuthBridge
 from brainfeeder.bridge.chat_bridge import ChatBridge
 from brainfeeder.bridge.icon_provider import IconProvider
 from brainfeeder.bridge.library_bridges import MaterialsBridge, SkillsBridge
+from brainfeeder.bridge.local_bridge import LocalBridge
 from brainfeeder.bridge.settings_bridge import SettingsBridge
 
 
@@ -65,6 +66,7 @@ def main() -> int:
     skills = SkillsBridge(auth)
     materials = MaterialsBridge(auth)
     chat = ChatBridge(auth, agent, skills, materials)
+    local_models = LocalBridge(agent)
 
     ctx = engine.rootContext()
     for name, obj in {
@@ -75,6 +77,7 @@ def main() -> int:
         "skills": skills,
         "materials": materials,
         "chat": chat,
+        "localModels": local_models,
     }.items():
         ctx.setContextProperty(name, obj)
 
