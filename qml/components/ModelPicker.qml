@@ -98,7 +98,9 @@ Popup {
     implicitHeight: topPadding + bottomPadding + search.height + 8 + rowHeight * visibleRows
     modal: false
     focus: true
-    closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+    // Pressing the button that opened the picker must not count as "outside": otherwise the press
+    // closes it and the click re-opens it. The button toggles it instead.
+    closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent
 
     onOpened: { search.forceActiveFocus(); list.currentIndex = rows.findIndex(r => r.kind !== "header" && r.provider === currentProvider && r.model === currentModel); list.positionViewAtIndex(Math.max(0, list.currentIndex), ListView.Contain) }
     onRowsChanged: if (opened && search.text !== "") list.currentIndex = rows.findIndex(r => r.kind !== "header")

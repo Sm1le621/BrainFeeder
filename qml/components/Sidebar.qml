@@ -169,6 +169,7 @@ Rectangle {
         }
 
         ProfileCard {
+            objectName: "profileCard"
             Layout.fillWidth: true
             collapsed: root.collapsed
             onClicked: root.profileClicked()

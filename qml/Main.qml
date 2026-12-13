@@ -72,7 +72,12 @@ ApplicationWindow {
                 surfaceAlpha: Math.min(1, win.bgAlpha + 0.22)
                 currentIndex: win.currentPage
                 onSelected: index => win.currentPage = index
-                onProfileClicked: auth.loggedIn ? profileMenu.popup() : authDialog.open()
+                onProfileClicked: {
+                    if (!auth.loggedIn) { authDialog.open(); return }
+                    // The press that closed the menu is followed by this click: don't reopen it
+                    if (profileMenu.opened || Date.now() - profileMenu.closedAt < 250) { profileMenu.close(); return }
+                    profileMenu.popup()
+                }
                 Behavior on Layout.preferredWidth { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
             }
 
@@ -113,6 +118,9 @@ ApplicationWindow {
 
     Menu {
         id: profileMenu
+        objectName: "profileMenu"
+        property real closedAt: 0
+        onClosed: closedAt = Date.now()
         MenuItem { text: qsTr("Settings"); onTriggered: win.currentPage = 4 }
         MenuItem { text: qsTr("Sign out"); onTriggered: auth.logout() }
     }

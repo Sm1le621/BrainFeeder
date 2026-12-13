@@ -189,6 +189,7 @@ Rectangle {
 
             Rectangle {
                 id: speedChip
+                objectName: "speedChip"
                 implicitWidth: speedLabel.implicitWidth + 34
                 implicitHeight: 28
                 radius: 14
@@ -226,6 +227,7 @@ Rectangle {
                 Menu {
                     id: speedMenu
                     objectName: "speedMenu"
+                    closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent  // the chip toggles it
                     y: -implicitHeight - 8
                     width: 290
                     Repeater {

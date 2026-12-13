@@ -195,6 +195,7 @@ Item {
                 // Model selector: looks like a field, opens the compact ModelPicker
                 Rectangle {
                     id: modelField
+                    objectName: "modelField"
                     Layout.fillWidth: true
                     implicitHeight: 40
                     radius: Theme.radiusMedium
