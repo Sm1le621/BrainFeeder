@@ -18,7 +18,7 @@ Rectangle {
 
         Avatar {
             id: avatar
-            name: auth.nickname
+            name: auth.isGuest ? "" : auth.nickname
             anchors.verticalCenter: parent.verticalCenter
         }
 
@@ -29,7 +29,7 @@ Rectangle {
             spacing: 1
             Text {
                 width: parent.width
-                text: auth.loggedIn ? auth.nickname : qsTr("Sign in")
+                text: auth.isGuest ? qsTr("Guest") : auth.loggedIn ? auth.nickname : qsTr("Sign in")
                 color: Theme.text
                 font.pixelSize: Theme.fontBody
                 font.weight: Font.DemiBold
@@ -37,7 +37,7 @@ Rectangle {
             }
             Text {
                 width: parent.width
-                text: auth.loggedIn ? auth.email : qsTr("or create an account")
+                text: auth.isGuest ? qsTr("Offline, on this device") : auth.loggedIn ? auth.email : qsTr("or create an account")
                 color: Theme.textMuted
                 font.pixelSize: Theme.fontSmall
                 elide: Text.ElideRight
@@ -54,5 +54,5 @@ Rectangle {
     }
 
     ToolTip.visible: collapsed && area.containsMouse
-    ToolTip.text: auth.loggedIn ? auth.nickname : qsTr("Sign in")
+    ToolTip.text: auth.isGuest ? qsTr("Guest") : auth.loggedIn ? auth.nickname : qsTr("Sign in")
 }

@@ -26,6 +26,7 @@ QtObject {
         case "unlink_needs_password": return qsTr("This account has no password, so Google cannot be unlinked.")
         case "google_failed": return detail ? qsTr("Google sign-in failed: %1").arg(detail) : qsTr("Google sign-in failed. Please try again.")
         case "db_error": return qsTr("Database error. Is the Docker container running?")
+        case "guest_unavailable": return qsTr("Could not open the local guest profile.")
         case "server_unreachable": return withDetail(qsTr("No connection to the server. Check the address and your internet connection."), detail)
         case "server_error": return withDetail(qsTr("The server returned an error. Try again later."), detail)
         case "unauthorized": return qsTr("Your session has expired. Please sign in again.")

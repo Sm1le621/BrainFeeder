@@ -214,7 +214,7 @@ ApplicationWindow {
     Rectangle {
         anchors.fill: parent
         radius: frame.radius
-        visible: appState.serverChecked && !appState.serverOk
+        visible: appState.serverChecked && !appState.serverOk && !auth.isGuest
         color: Theme.alpha(Theme.windowTint, 0.97)
         z: 900
         MouseArea { anchors.fill: parent }
@@ -288,6 +288,13 @@ ApplicationWindow {
                 wrapMode: Text.Wrap
                 horizontalAlignment: Text.AlignHCenter
             }
+            BFButton {
+                Layout.alignment: Qt.AlignHCenter
+                Layout.topMargin: 4
+                iconName: "user"
+                text: qsTr("Continue as guest (offline)")
+                onClicked: auth.continueAsGuest(true)
+            }
             RowLayout {
                 Layout.alignment: Qt.AlignHCenter
                 spacing: 8
@@ -342,7 +349,7 @@ ApplicationWindow {
     Connections {
         target: appState
         function onServerStatusChanged() {
-            if (!appState.serverOk || auth.loggedIn) return
+            if (!appState.serverOk || auth.loggedIn || auth.isGuest) return
             auth.restore()   // the server came back: resume the remembered session if possible
             if (!auth.loggedIn) authDialog.open()
         }

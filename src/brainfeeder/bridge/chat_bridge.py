@@ -57,7 +57,7 @@ class ChatBridge(QObject):
     ) -> None:
         super().__init__(parent)
         self._auth = auth_bridge
-        self._api = auth_bridge._api  # chats live on the server; generation runs on this device
+        self._api = auth_bridge._backend  # chats live on the server; generation runs on this device
         self._agent = agent_bridge
         self._skills = skills_bridge
         self._materials = materials_bridge

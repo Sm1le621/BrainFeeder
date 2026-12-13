@@ -114,3 +114,14 @@ def app_state(db, live_server):
     state = AppBridge(ApiClient(live_server), load_saved=False)
     assert state.checkServer()
     return state
+
+
+@pytest.fixture(autouse=True)
+def isolated_session_settings(tmp_path, monkeypatch):
+    """Tests never read or write the user's real app settings (e.g. the remembered guest mode)."""
+    from PySide6.QtCore import QSettings
+
+    from brainfeeder.bridge.auth_bridge import AuthBridge
+
+    path = str(tmp_path / "session-settings.ini")
+    monkeypatch.setattr(AuthBridge, "_settings", staticmethod(lambda: QSettings(path, QSettings.Format.IniFormat)))

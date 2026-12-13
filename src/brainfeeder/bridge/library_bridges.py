@@ -19,7 +19,7 @@ class SkillsBridge(QObject):
     def __init__(self, auth_bridge: AuthBridge, parent=None) -> None:
         super().__init__(parent)
         self._auth = auth_bridge
-        self._api = auth_bridge._api
+        self._api = auth_bridge._backend
         self._model = DictListModel(["skillId", "name", "description", "content"], self)
         auth_bridge.userChanged.connect(self.reload)
 
@@ -104,7 +104,7 @@ class MaterialsBridge(QObject):
     def __init__(self, auth_bridge: AuthBridge, parent=None) -> None:
         super().__init__(parent)
         self._auth = auth_bridge
-        self._api = auth_bridge._api
+        self._api = auth_bridge._backend
         self._model = DictListModel(["materialId", "filename", "mime", "charCount", "preview"], self)
         self._pending = 0
         self._imported.connect(self._on_imported)

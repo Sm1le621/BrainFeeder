@@ -10,6 +10,7 @@ from PySide6.QtCore import Property, QObject, QSettings, Signal, Slot
 from brainfeeder import config
 from brainfeeder.api_client import DEFAULT_SERVER_URL, ApiClient, normalize_server_url
 from brainfeeder.bridge import log
+from brainfeeder.local_backend import Backend
 from brainfeeder.services import ServiceError
 
 
@@ -20,7 +21,8 @@ class AppBridge(QObject):
 
     def __init__(self, api: ApiClient, load_saved: bool = True, parent=None) -> None:
         super().__init__(parent)
-        self._api = api
+        self._api = api                 # the server
+        self._backend = Backend(api)    # what data bridges use: server, or local DB in guest mode
         if load_saved:
             saved = QSettings(config.ORG_NAME, config.APP_NAME).value("server/url", "")
             api.base_url = os.environ.get("BRAINFEEDER_SERVER_URL") or str(saved or "") or DEFAULT_SERVER_URL
@@ -32,7 +34,12 @@ class AppBridge(QObject):
         self._checked.connect(self._on_checked)
 
     @property
-    def api(self) -> ApiClient:
+    def api(self) -> Backend:
+        """Data backend for the bridges (server or, in guest mode, the local database)."""
+        return self._backend
+
+    @property
+    def remote(self) -> ApiClient:
         return self._api
 
     def _probe(self) -> tuple[bool, str, dict]:

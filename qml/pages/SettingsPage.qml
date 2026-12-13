@@ -363,17 +363,25 @@ Item {
                     RowLayout {
                         Layout.fillWidth: true
                         spacing: 12
-                        Avatar { name: auth.nickname; size: 44 }
+                        Avatar { name: auth.isGuest ? "" : auth.nickname; size: 44 }
                         ColumnLayout {
                             Layout.fillWidth: true
                             spacing: 2
-                            Text { text: auth.loggedIn ? auth.nickname : qsTr("Not signed in"); font.weight: Font.DemiBold; color: Theme.text }
-                            Text { visible: auth.loggedIn; text: auth.email; color: Theme.textMuted; font.pixelSize: Theme.fontSmall + 1 }
+                            Text { text: auth.isGuest ? qsTr("Guest") : auth.loggedIn ? auth.nickname : qsTr("Not signed in"); font.weight: Font.DemiBold; color: Theme.text }
+                            Text { visible: auth.loggedIn; text: auth.isGuest ? qsTr("Offline, on this device") : auth.email; color: Theme.textMuted; font.pixelSize: Theme.fontSmall + 1 }
                         }
-                        BFButton { visible: auth.loggedIn; iconName: "logout"; text: qsTr("Sign out"); onClicked: auth.logout() }
+                        BFButton { visible: auth.loggedIn; iconName: "logout"; text: auth.isGuest ? qsTr("Leave guest mode") : qsTr("Sign out"); onClicked: auth.logout() }
                     }
                     Text {
-                        visible: auth.loggedIn
+                        visible: auth.isGuest
+                        Layout.fillWidth: true
+                        text: qsTr("Guest mode: chats, skills and materials are stored only on this computer (no server or internet needed). Cloud models still need internet; local models work fully offline.")
+                        color: Theme.textFaint
+                        font.pixelSize: Theme.fontSmall
+                        wrapMode: Text.Wrap
+                    }
+                    Text {
+                        visible: auth.loggedIn && !auth.isGuest
                         Layout.fillWidth: true
                         text: qsTr("Server: %1 — to switch servers, sign out and change it in the sign-in window.").arg(appState.serverUrl)
                         color: Theme.textFaint
@@ -381,11 +389,11 @@ Item {
                         wrapMode: Text.Wrap
                     }
 
-                    Rectangle { visible: auth.loggedIn; Layout.fillWidth: true; Layout.preferredHeight: 1; color: Theme.border }
+                    Rectangle { visible: auth.loggedIn && !auth.isGuest; Layout.fillWidth: true; Layout.preferredHeight: 1; color: Theme.border }
 
                     // ---- Google account link ----
                     RowLayout {
-                        visible: auth.loggedIn
+                        visible: auth.loggedIn && !auth.isGuest
                         Layout.fillWidth: true
                         spacing: 12
                         Rectangle {
@@ -444,11 +452,11 @@ Item {
                         wrapMode: Text.Wrap
                     }
 
-                    Rectangle { visible: auth.loggedIn; Layout.fillWidth: true; Layout.preferredHeight: 1; color: Theme.border }
+                    Rectangle { visible: auth.loggedIn && !auth.isGuest; Layout.fillWidth: true; Layout.preferredHeight: 1; color: Theme.border }
 
                     // ---- Danger zone ----
                     RowLayout {
-                        visible: auth.loggedIn
+                        visible: auth.loggedIn && !auth.isGuest
                         Layout.fillWidth: true
                         spacing: 12
                         ColumnLayout {

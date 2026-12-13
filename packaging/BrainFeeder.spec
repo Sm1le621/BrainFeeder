@@ -17,7 +17,7 @@ hiddenimports = (
     collect_submodules("brainfeeder")
     + collect_submodules("google.genai")
     + [
-        "sqlalchemy.dialects.postgresql.psycopg",   # chosen at runtime from DATABASE_URL
+        "sqlalchemy.dialects.sqlite.pysqlite", "sqlite3",  # guest mode: local SQLite database
         "keyring.backends.Windows",                 # Windows Credential Manager backend
         "PySide6.QtSvg",                            # icon provider
     ]

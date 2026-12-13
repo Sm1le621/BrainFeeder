@@ -54,7 +54,7 @@ def test_session_restore_and_expiry(app_state, memory_keyring, qt_app):
     assert first.loggedIn and token
 
     # a new app start resumes the session from keyring
-    second = AuthBridge(AppBridge(type(app_state.api)(app_state.api.base_url), load_saved=False))
+    second = AuthBridge(AppBridge(ApiClient(app_state.remote.base_url), load_saved=False))
     second.restore()
     assert second.loggedIn and second.nickname == "ann"
 

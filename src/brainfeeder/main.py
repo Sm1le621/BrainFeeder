@@ -90,7 +90,10 @@ def main() -> int:
     }.items():
         ctx.setContextProperty(name, obj)
 
-    if app_state.checkServer():
+    if AuthBridge.guest_remembered():
+        auth.restore()          # guest mode: local database, no server needed
+        app_state.recheck()     # check the server in the background
+    elif app_state.checkServer():
         auth.restore()
 
     engine.load(str(config.QML_DIR / "Main.qml"))

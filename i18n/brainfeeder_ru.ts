@@ -238,17 +238,27 @@
         <translation>Отмена</translation>
     </message>
     <message>
-        <location filename="../qml/components/AuthDialog.qml" line="249"/>
+        <location filename="../qml/components/AuthDialog.qml" line="248"/>
+        <source>Continue as guest</source>
+        <translation>Продолжить как гость</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/AuthDialog.qml" line="254"/>
+        <source>No account and no internet needed — data stays on this computer.</source>
+        <translation>Без аккаунта и интернета — данные остаются на этом компьютере.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/AuthDialog.qml" line="269"/>
         <source>Server: %1</source>
         <translation>Сервер: %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/AuthDialog.qml" line="255"/>
+        <location filename="../qml/components/AuthDialog.qml" line="275"/>
         <source>Change</source>
         <translation>Изменить</translation>
     </message>
     <message>
-        <location filename="../qml/components/AuthDialog.qml" line="280"/>
+        <location filename="../qml/components/AuthDialog.qml" line="300"/>
         <source>Save</source>
         <translation>Сохранить</translation>
     </message>
@@ -550,131 +560,136 @@
     </message>
     <message>
         <location filename="../qml/components/Errors.qml" line="29"/>
+        <source>Could not open the local guest profile.</source>
+        <translation>Не удалось открыть локальный гостевой профиль.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Errors.qml" line="30"/>
         <source>No connection to the server. Check the address and your internet connection.</source>
         <translation>Нет связи с сервером. Проверьте адрес и подключение к интернету.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="30"/>
+        <location filename="../qml/components/Errors.qml" line="31"/>
         <source>The server returned an error. Try again later.</source>
         <translation>Сервер вернул ошибку. Попробуйте позже.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="31"/>
+        <location filename="../qml/components/Errors.qml" line="32"/>
         <source>Your session has expired. Please sign in again.</source>
         <translation>Сессия истекла. Войдите снова.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="32"/>
+        <location filename="../qml/components/Errors.qml" line="33"/>
         <source>The server did not accept the data.</source>
         <translation>Сервер не принял данные.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="33"/>
+        <location filename="../qml/components/Errors.qml" line="34"/>
         <source>The file is too large (limit: %1).</source>
         <translation>Файл слишком большой (лимит: %1).</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="34"/>
+        <location filename="../qml/components/Errors.qml" line="35"/>
         <source>The confirmation does not match.</source>
         <translation>Подтверждение не совпадает.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="35"/>
+        <location filename="../qml/components/Errors.qml" line="36"/>
         <source>Could not access the system credential store.</source>
         <translation>Нет доступа к системному хранилищу учётных данных.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="36"/>
+        <location filename="../qml/components/Errors.qml" line="37"/>
         <source>Add an API key for %1 on the Agent page.</source>
         <translation>Добавьте API-ключ для %1 на странице «Агент».</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="36"/>
+        <location filename="../qml/components/Errors.qml" line="37"/>
         <source>this provider</source>
         <translation>этого провайдера</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="37"/>
+        <location filename="../qml/components/Errors.qml" line="38"/>
         <source>Choose a model on the Agent page.</source>
         <translation>Выберите модель на странице «Агент».</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="38"/>
+        <location filename="../qml/components/Errors.qml" line="39"/>
         <source>The API key was rejected by the provider.</source>
         <translation>Провайдер отклонил API-ключ.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="39"/>
+        <location filename="../qml/components/Errors.qml" line="40"/>
         <source>Local model is unavailable: start Ollama or turn on the server in LM Studio (Developer → Start server).</source>
         <translation>Локальная модель недоступна: запустите Ollama или включите сервер в LM Studio (Developer → Start server).</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="40"/>
+        <location filename="../qml/components/Errors.qml" line="41"/>
         <source>Not enough credits on the provider&apos;s API balance. Top it up in the provider&apos;s Billing settings (API access is paid separately from Claude/ChatGPT subscriptions) or choose a model with a free tier, e.g. Gemini.</source>
         <translation>На API-балансе провайдера недостаточно средств. Пополните его в разделе Billing у провайдера (API оплачивается отдельно от подписок Claude/ChatGPT) или выберите модель с бесплатным тарифом, например Gemini.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="41"/>
+        <location filename="../qml/components/Errors.qml" line="42"/>
         <source>Rate limit or quota exceeded. Try again later.</source>
         <translation>Превышен лимит запросов или квота. Попробуйте позже.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="42"/>
+        <location filename="../qml/components/Errors.qml" line="43"/>
         <source>Model not found. Check the model name on the Agent page.</source>
         <translation>Модель не найдена. Проверьте название модели на странице «Агент».</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="43"/>
+        <location filename="../qml/components/Errors.qml" line="44"/>
         <source>The provider rejected the request: %1</source>
         <translation>Провайдер отклонил запрос: %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="44"/>
+        <location filename="../qml/components/Errors.qml" line="45"/>
         <source>Network error: the connection to the provider was interrupted. Try again or choose the “Fast” mode.</source>
         <translation>Ошибка сети: соединение с провайдером прервалось. Попробуйте ещё раз или выберите режим «Быстро».</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="45"/>
+        <location filename="../qml/components/Errors.qml" line="46"/>
         <source>The provider is temporarily unavailable. Try again later.</source>
         <translation>Провайдер временно недоступен. Попробуйте позже.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="46"/>
+        <location filename="../qml/components/Errors.qml" line="47"/>
         <source>The model declined to answer this request.</source>
         <translation>Модель отказалась отвечать на этот запрос.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="47"/>
+        <location filename="../qml/components/Errors.qml" line="48"/>
         <source>Unsupported file type: %1</source>
         <translation>Неподдерживаемый тип файла: %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="48"/>
+        <location filename="../qml/components/Errors.qml" line="49"/>
         <source>Could not read the file: %1</source>
         <translation>Не удалось прочитать файл: %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="49"/>
+        <location filename="../qml/components/Errors.qml" line="50"/>
         <source>No text found in %1 (a scanned PDF needs OCR).</source>
         <translation>В %1 не найден текст (для сканированного PDF нужно распознавание).</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="50"/>
+        <location filename="../qml/components/Errors.qml" line="51"/>
         <source>Skill text cannot be empty.</source>
         <translation>Текст скила не может быть пустым.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="51"/>
+        <location filename="../qml/components/Errors.qml" line="52"/>
         <source>Item not found.</source>
         <translation>Элемент не найден.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="52"/>
+        <location filename="../qml/components/Errors.qml" line="53"/>
         <source>Error: %1</source>
         <translation>Ошибка: %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="52"/>
+        <location filename="../qml/components/Errors.qml" line="53"/>
         <source>Something went wrong.</source>
         <translation>Что-то пошло не так.</translation>
     </message>
@@ -997,37 +1012,42 @@
         <translation>Свой сервер? Запустите его в папке проекта командой &lt;code&gt;docker compose up -d&lt;/code&gt;.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="340"/>
+        <location filename="../qml/Main.qml" line="295"/>
+        <source>Continue as guest (offline)</source>
+        <translation>Продолжить как гость (офлайн)</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="347"/>
         <source>Your session has expired. Please sign in again.</source>
         <translation>Сессия истекла. Войдите снова.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="294"/>
+        <location filename="../qml/Main.qml" line="301"/>
         <source>Retry</source>
         <translation>Повторить</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="295"/>
+        <location filename="../qml/Main.qml" line="302"/>
         <source>Quit</source>
         <translation>Выход</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="325"/>
+        <location filename="../qml/Main.qml" line="332"/>
         <source>Model downloaded: %1</source>
         <translation>Модель скачана: %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="331"/>
+        <location filename="../qml/Main.qml" line="338"/>
         <source>Google account linked</source>
         <translation>Google-аккаунт привязан</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="332"/>
+        <location filename="../qml/Main.qml" line="339"/>
         <source>Google account unlinked</source>
         <translation>Google-аккаунт отвязан</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="333"/>
+        <location filename="../qml/Main.qml" line="340"/>
         <source>Account deleted</source>
         <translation>Аккаунт удалён</translation>
     </message>
@@ -1228,16 +1248,27 @@
         <translation>Войти</translation>
     </message>
     <message>
+        <location filename="../qml/components/ProfileCard.qml" line="32"/>
+        <location filename="../qml/components/ProfileCard.qml" line="57"/>
+        <source>Guest</source>
+        <translation>Гость</translation>
+    </message>
+    <message>
         <location filename="../qml/components/ProfileCard.qml" line="40"/>
         <source>or create an account</source>
         <translation>или создать аккаунт</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/ProfileCard.qml" line="40"/>
+        <source>Offline, on this device</source>
+        <translation>Офлайн, на этом устройстве</translation>
     </message>
 </context>
 <context>
     <name>SettingsPage</name>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="135"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="433"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="441"/>
         <source>Unlink</source>
         <translation>Отвязать</translation>
     </message>
@@ -1277,33 +1308,33 @@
         <translation>Выйти</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="403"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="411"/>
         <source>Google account</source>
         <translation>Google-аккаунт</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="406"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="414"/>
         <source>Continue in the browser window…</source>
         <translation>Продолжите вход в окне браузера…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="407"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="415"/>
         <source>Linked — you can sign in with Google</source>
         <translation>Привязан — можно входить через Google</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="408"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="416"/>
         <source>Google sign-in is not configured</source>
         <translation>Вход через Google не настроен</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="409"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="417"/>
         <source>Not linked</source>
         <translation>Не привязан</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="121"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="419"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="427"/>
         <source>Cancel</source>
         <translation>Отмена</translation>
     </message>
@@ -1398,48 +1429,68 @@
         <translation>Уровень прозрачности</translation>
     </message>
     <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="370"/>
+        <source>Guest</source>
+        <translation>Гость</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="371"/>
+        <source>Offline, on this device</source>
+        <translation>Офлайн, на этом устройстве</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="373"/>
+        <source>Leave guest mode</source>
+        <translation>Выйти из гостевого режима</translation>
+    </message>
+    <message>
         <location filename="../qml/pages/SettingsPage.qml" line="378"/>
+        <source>Guest mode: chats, skills and materials are stored only on this computer (no server or internet needed). Cloud models still need internet; local models work fully offline.</source>
+        <translation>Гостевой режим: чаты, скилы и материалы хранятся только на этом компьютере (сервер и интернет не нужны). Облачным моделям интернет всё равно нужен, локальные работают полностью офлайн.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="386"/>
         <source>Server: %1 — to switch servers, sign out and change it in the sign-in window.</source>
         <translation>Сервер: %1 — чтобы сменить сервер, выйдите из аккаунта и измените адрес в окне входа.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="426"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="434"/>
         <source>Link</source>
         <translation>Привязать</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="434"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="442"/>
         <source>Unlink Google account?</source>
         <translation>Отвязать Google-аккаунт?</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="435"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="443"/>
         <source>You will still be able to sign in with your nickname or email and password.</source>
         <translation>Вы по-прежнему сможете входить по нику или почте и паролю.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="441"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="449"/>
         <source>This account has no password, so Google cannot be unlinked.</source>
         <translation>У этого аккаунта нет пароля, поэтому Google нельзя отвязать.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="457"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="469"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="465"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="477"/>
         <source>Delete account</source>
         <translation>Удалить аккаунт</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="460"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="468"/>
         <source>Permanently deletes your chats, skills, materials and saved API keys.</source>
         <translation>Безвозвратно удаляет ваши чаты, скилы, материалы и сохранённые API-ключи.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="486"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="494"/>
         <source>About</source>
         <translation>О программе</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="490"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="498"/>
         <source>Chats, skills and materials are stored in PostgreSQL (Docker). API keys are stored in the system credential store.</source>
         <translation>Чаты, скилы и материалы хранятся в PostgreSQL (Docker). API-ключи — в системном хранилище учётных данных.</translation>
     </message>

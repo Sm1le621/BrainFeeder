@@ -27,7 +27,7 @@ class AgentBridge(QObject):
     def __init__(self, auth_bridge: AuthBridge, parent=None) -> None:
         super().__init__(parent)
         self._auth = auth_bridge
-        self._api = auth_bridge._api  # settings live on the server; API keys stay in local keyring
+        self._api = auth_bridge._backend  # settings live on the server; API keys stay in local keyring
         self._config = agent.AgentConfig(agent.DEFAULT_PROVIDER, agent.DEFAULT_MODEL, "")
         self._models: dict[str, list[str]] = {}
         self._busy: set[str] = set()

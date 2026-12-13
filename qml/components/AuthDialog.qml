@@ -238,6 +238,26 @@ Popup {
             }
         }
 
+        // Offline / no account
+        BFButton {
+            objectName: "guestButton"
+            Layout.fillWidth: true
+            Layout.preferredHeight: 40
+            kind: "ghost"
+            iconName: "user"
+            text: qsTr("Continue as guest")
+            onClicked: auth.continueAsGuest(remember.checked)
+        }
+        Text {
+            Layout.fillWidth: true
+            Layout.topMargin: -8
+            text: qsTr("No account and no internet needed — data stays on this computer.")
+            color: Theme.textFaint
+            font.pixelSize: Theme.fontSmall
+            wrapMode: Text.Wrap
+            horizontalAlignment: Text.AlignHCenter
+        }
+
         // Which server this account lives on
         Rectangle { Layout.fillWidth: true; Layout.topMargin: 2; height: 1; color: Theme.border }
         RowLayout {

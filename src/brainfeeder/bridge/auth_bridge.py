@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import threading
 
-from PySide6.QtCore import Property, QObject, Signal, Slot
+from PySide6.QtCore import Property, QObject, QSettings, Signal, Slot
 
 from brainfeeder.api_client import ApiClient
 from brainfeeder.bridge import log
+from brainfeeder import config
 from brainfeeder.bridge.app_bridge import AppBridge
+from brainfeeder.local_backend import LocalApi
 from brainfeeder.providers import PROVIDERS
 from brainfeeder.services import ServiceError, google_oauth, keystore
 from brainfeeder.services.auth import UserInfo
@@ -31,7 +33,9 @@ class AuthBridge(QObject):
     def __init__(self, app_state: AppBridge, parent=None) -> None:
         super().__init__(parent)
         self._app = app_state
-        self._api: ApiClient = app_state.api
+        self._api: ApiClient = app_state.remote   # accounts always live on the server
+        self._backend = app_state.api             # data: server or local guest database
+        self._guest = False
         self._user: UserInfo | None = None
         self._google_cancel: threading.Event | None = None
         self._google_remember = True
@@ -52,6 +56,8 @@ class AuthBridge(QObject):
         self.profileChanged.emit()
 
     def _start_session(self, token: str, user: UserInfo, remember: bool) -> None:
+        if self._guest:
+            self._leave_guest()
         self._api.token = token
         if remember:
             keystore.set_session_token(token)
@@ -76,10 +82,42 @@ class AuthBridge(QObject):
         self._set_user(None)
         self.sessionExpired.emit()
 
+    # --- guest mode (local, no server) ---------------------------------------------------------
+    @staticmethod
+    def _settings() -> QSettings:
+        return QSettings(config.ORG_NAME, config.APP_NAME)
+
+    @staticmethod
+    def guest_remembered() -> bool:
+        return str(AuthBridge._settings().value("session/guest", "false")).lower() == "true"
+
+    @Slot(bool)
+    def continueAsGuest(self, remember: bool) -> None:
+        """Work offline with a local profile: data stays in %APPDATA%/BrainFeeder/guest.db."""
+        try:
+            local = LocalApi()
+        except Exception:  # noqa: BLE001
+            log.exception("cannot open the local guest database")
+            self.errorOccurred.emit("guest_unavailable")
+            return
+        self._backend.use_local(local)
+        self._guest = True
+        self._settings().setValue("session/guest", "true" if remember else "false")
+        log.info("guest mode (local database)")
+        self._set_user(local.user)
+
+    def _leave_guest(self) -> None:
+        self._backend.use_remote()
+        self._guest = False
+        self._settings().setValue("session/guest", "false")
+
     @Slot()
     def restore(self) -> None:
-        """Resume the remembered session (token in keyring) if the server still accepts it."""
+        """Resume the remembered session: guest mode, or a server token from keyring."""
         if self._user is not None:
+            return
+        if self.guest_remembered():
+            self.continueAsGuest(True)
             return
         token = keystore.get_session_token()
         if not token:
@@ -214,6 +252,10 @@ class AuthBridge(QObject):
 
     @Slot()
     def logout(self) -> None:
+        if self._guest:
+            self._leave_guest()
+            self._set_user(None)
+            return
         if self._api.token:
             try:
                 self._api.logout()
@@ -224,6 +266,7 @@ class AuthBridge(QObject):
         self._set_user(None)
 
     loggedIn = Property(bool, lambda self: self._user is not None, notify=userChanged)
+    isGuest = Property(bool, lambda self: self._guest, notify=userChanged)
     userId = Property(int, lambda self: self._user.id if self._user else 0, notify=userChanged)
     nickname = Property(str, lambda self: self._user.nickname if self._user else "", notify=userChanged)
     email = Property(str, lambda self: self._user.email if self._user else "", notify=userChanged)
