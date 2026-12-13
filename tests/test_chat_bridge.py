@@ -54,7 +54,7 @@ def qapp():
 
 
 @pytest.fixture
-def bridges(db, qapp, monkeypatch):
+def bridges(app_state, qapp, monkeypatch):
     monkeypatch.setitem(providers.PROVIDERS, "fake", FakeProvider)
     FakeProvider.error = None
     FakeProvider.gate = None
@@ -64,7 +64,7 @@ def bridges(db, qapp, monkeypatch):
     monkeypatch.setattr(chat_bridge, "RETRY_DELAYS", (0.01, 0.01))
     monkeypatch.setattr(chat_bridge, "RATE_LIMIT_DELAYS", (0.01, 0.01))
     user = auth.register("streamer", "s@example.com", "password123")
-    a = AuthBridge()
+    a = AuthBridge(app_state)
     ag = AgentBridge(a)
     sk = SkillsBridge(a)
     ma = MaterialsBridge(a)

@@ -39,6 +39,14 @@ h1{{font-size:22px;margin:0 0 10px}}p{{color:#6e6e7c;margin:0}}</style></head>
 
 
 @dataclass(frozen=True)
+class AuthCode:
+    """What the desktop app hands to the API server, which exchanges it (the secret stays there)."""
+    code: str
+    verifier: str
+    redirect_uri: str
+
+
+@dataclass(frozen=True)
 class GoogleProfile:
     sub: str
     email: str
@@ -131,17 +139,17 @@ def fetch_profile(access_token: str) -> GoogleProfile:
     )
 
 
-def sign_in(
+def authorize(
     client_id: str,
-    client_secret: str,
     cancel: threading.Event,
     timeout: float = 180,
     open_browser: Callable[[str], object] = webbrowser.open,
-    exchange: Callable[..., str] = exchange_code,
-    profile: Callable[[str], GoogleProfile] = fetch_profile,
-) -> GoogleProfile:
-    """Run the whole flow. Blocks until the browser redirects back, `cancel` is set or timeout."""
-    if not client_id or not client_secret:
+) -> AuthCode:
+    """Open the browser and wait for Google to redirect back with an authorization code.
+
+    Needs only the (public) client id. Blocks until the redirect, `cancel` or timeout.
+    """
+    if not client_id:
         raise ServiceError("google_not_configured")
 
     verifier, challenge = make_pkce()
@@ -192,5 +200,21 @@ def sign_in(
 
     if "error" in result:
         raise result["error"]  # type: ignore[misc]
-    access_token = exchange(client_id, client_secret, str(result["code"]), verifier, redirect_uri)
+    return AuthCode(str(result["code"]), verifier, redirect_uri)
+
+
+def sign_in(
+    client_id: str,
+    client_secret: str,
+    cancel: threading.Event,
+    timeout: float = 180,
+    open_browser: Callable[[str], object] = webbrowser.open,
+    exchange: Callable[..., str] = exchange_code,
+    profile: Callable[[str], GoogleProfile] = fetch_profile,
+) -> GoogleProfile:
+    """Whole flow in one process (authorize + exchange). Used when no server is involved."""
+    if not client_id or not client_secret:
+        raise ServiceError("google_not_configured")
+    auth_code = authorize(client_id, cancel, timeout, open_browser)
+    access_token = exchange(client_id, client_secret, auth_code.code, auth_code.verifier, auth_code.redirect_uri)
     return profile(access_token)

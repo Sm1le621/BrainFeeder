@@ -13,6 +13,7 @@ from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtQuickControls2 import QQuickStyle
 
 from brainfeeder import config
+from brainfeeder.api_client import ApiClient
 from brainfeeder.bridge.agent_bridge import AgentBridge
 from brainfeeder.bridge.app_bridge import AppBridge
 from brainfeeder.bridge.auth_bridge import AuthBridge
@@ -67,8 +68,9 @@ def main() -> int:
     icon_provider = IconProvider()  # keep a reference: the engine does not own Python providers
     engine.addImageProvider("icon", icon_provider)
     settings = SettingsBridge(app, engine)
-    app_state = AppBridge()
-    auth = AuthBridge()
+    api = ApiClient()  # address from settings / BRAINFEEDER_SERVER_URL (AppBridge)
+    app_state = AppBridge(api)
+    auth = AuthBridge(app_state)
     agent = AgentBridge(auth)
     skills = SkillsBridge(auth)
     materials = MaterialsBridge(auth)
@@ -88,7 +90,7 @@ def main() -> int:
     }.items():
         ctx.setContextProperty(name, obj)
 
-    if app_state.checkDb():
+    if app_state.checkServer():
         auth.restore()
 
     engine.load(str(config.QML_DIR / "Main.qml"))

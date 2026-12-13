@@ -9,7 +9,7 @@ from PySide6.QtCore import Property, QObject, Signal, Slot
 from brainfeeder.bridge import log
 from brainfeeder.bridge.auth_bridge import AuthBridge
 from brainfeeder.providers import PROVIDERS, ProviderError, make_provider
-from brainfeeder.services import agent, keystore
+from brainfeeder.services import ServiceError, agent, keystore
 from brainfeeder.services.prompt_builder import DEFAULT_RULES
 
 
@@ -27,6 +27,7 @@ class AgentBridge(QObject):
     def __init__(self, auth_bridge: AuthBridge, parent=None) -> None:
         super().__init__(parent)
         self._auth = auth_bridge
+        self._api = auth_bridge._api  # settings live on the server; API keys stay in local keyring
         self._config = agent.AgentConfig(agent.DEFAULT_PROVIDER, agent.DEFAULT_MODEL, "")
         self._models: dict[str, list[str]] = {}
         self._busy: set[str] = set()
@@ -49,10 +50,12 @@ class AgentBridge(QObject):
             self._config = agent.AgentConfig(agent.DEFAULT_PROVIDER, agent.DEFAULT_MODEL, "")
         else:
             try:
-                self._config = agent.get_settings(user.id)
+                self._config = self._api.get_agent()
+            except ServiceError as exc:
+                self.errorOccurred.emit(exc.code)
             except Exception:  # noqa: BLE001
                 log.exception("load agent settings failed")
-                self.errorOccurred.emit("db_error")
+                self.errorOccurred.emit("unknown")
         self._models.clear()
         self.settingsChanged.emit()
         self._bump_keys()
@@ -124,10 +127,13 @@ class AgentBridge(QObject):
         if user is None:
             return
         try:
-            self._config = agent.save_settings(user.id, provider, model, rules)
+            self._config = self._api.save_agent(provider, model, rules)
+        except ServiceError as exc:
+            self.errorOccurred.emit(exc.code)
+            return
         except Exception:  # noqa: BLE001
             log.exception("save agent settings failed")
-            self.errorOccurred.emit("db_error")
+            self.errorOccurred.emit("unknown")
             return
         self.settingsChanged.emit()
 
@@ -137,10 +143,13 @@ class AgentBridge(QObject):
         if user is None or speed == self._config.speed:
             return
         try:
-            self._config = agent.set_speed(user.id, speed)
+            self._config = self._api.set_speed(speed)
+        except ServiceError as exc:
+            self.errorOccurred.emit(exc.code)
+            return
         except Exception:  # noqa: BLE001
             log.exception("save speed failed")
-            self.errorOccurred.emit("db_error")
+            self.errorOccurred.emit("unknown")
             return
         self.settingsChanged.emit()
 

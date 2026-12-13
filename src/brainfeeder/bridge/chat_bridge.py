@@ -14,7 +14,7 @@ from brainfeeder.bridge.library_bridges import MaterialsBridge, SkillsBridge
 from brainfeeder.bridge.listmodel import DictListModel
 from brainfeeder.providers import ProviderError, make_provider
 from brainfeeder.providers.base import RETRYABLE_CODES
-from brainfeeder.services import ServiceError, chat
+from brainfeeder.services import ServiceError
 from brainfeeder.services.prompt_builder import (
     CHARS_PER_TOKEN,
     CONTEXT_WARN_TOKENS,
@@ -57,6 +57,7 @@ class ChatBridge(QObject):
     ) -> None:
         super().__init__(parent)
         self._auth = auth_bridge
+        self._api = auth_bridge._api  # chats live on the server; generation runs on this device
         self._agent = agent_bridge
         self._skills = skills_bridge
         self._materials = materials_bridge
@@ -127,14 +128,14 @@ class ChatBridge(QObject):
             self.errorOccurred.emit(exc.code, exc.detail)
         else:
             log.exception("chat operation failed", exc_info=exc)
-            self.errorOccurred.emit("db_error", str(exc))
+            self.errorOccurred.emit("unknown", str(exc))
 
     def _reload_chats(self) -> None:
         uid = self._uid()
         items = []
         if uid is not None:
             try:
-                items = [{"chatId": c.id, "title": c.title} for c in chat.list_chats(uid)]
+                items = [{"chatId": c.id, "title": c.title} for c in self._api.list_chats()]
             except Exception as exc:  # noqa: BLE001
                 self._fail(exc)
         self._chats.reset(items)
@@ -152,11 +153,11 @@ class ChatBridge(QObject):
         messages = []
         if uid is not None and chat_id:
             try:
-                info = chat.get_chat(uid, chat_id)
+                info = self._api.get_chat(chat_id)
                 messages = [
                     {"role": m.role, "content": m.content, "streaming": False,
                      "model": m.model or "", "durationMs": m.duration_ms or 0}
-                    for m in chat.get_messages(uid, chat_id)
+                    for m in self._api.get_messages(chat_id)
                 ]
                 self._chat_id = info.id
                 self._skill_ids, self._material_ids = info.skill_ids, info.material_ids
@@ -184,7 +185,7 @@ class ChatBridge(QObject):
         if uid is None or (self._generating and chat_id == self._chat_id):
             return
         try:
-            chat.delete_chat(uid, chat_id)
+            self._api.delete_chat(chat_id)
         except Exception as exc:  # noqa: BLE001
             self._fail(exc)
         self._reload_chats()
@@ -197,7 +198,7 @@ class ChatBridge(QObject):
         if uid is None or not title.strip():
             return
         try:
-            chat.rename_chat(uid, chat_id, title)
+            self._api.rename_chat(chat_id, title)
         except Exception as exc:  # noqa: BLE001
             self._fail(exc)
         self._reload_chats()
@@ -209,8 +210,8 @@ class ChatBridge(QObject):
         if uid is None or not self._chat_id:
             return
         try:
-            chat.set_chat_skills(uid, self._chat_id, self._skill_ids)
-            chat.set_chat_materials(uid, self._chat_id, self._material_ids)
+            self._api.set_chat_skills(self._chat_id, self._skill_ids)
+            self._api.set_chat_materials(self._chat_id, self._material_ids)
         except Exception as exc:  # noqa: BLE001
             self._fail(exc)
 
@@ -259,9 +260,9 @@ class ChatBridge(QObject):
             return
         try:
             if not self._chat_id:
-                self._chat_id = chat.create_chat(uid).id
+                self._chat_id = self._api.create_chat().id
                 self._persist_selection()
-            chat.add_message(uid, self._chat_id, "user", text)
+            self._api.add_message(self._chat_id, "user", text)
         except Exception as exc:  # noqa: BLE001
             self._fail(exc)
             return
@@ -301,9 +302,9 @@ class ChatBridge(QObject):
             code, detail = "", ""
             used = model
             try:
-                skills_ctx, materials_ctx = chat.get_context(uid, chat_id)
+                skills_ctx, materials_ctx = self._api.get_context(chat_id)
                 system = build_system_prompt(rules, skills_ctx, materials_ctx)
-                history = [{"role": m.role, "content": m.content} for m in chat.get_messages(uid, chat_id)]
+                history = [{"role": m.role, "content": m.content} for m in self._api.get_messages(chat_id)]
                 provider = make_provider(provider_id, api_key)
                 for attempt in range(1, MAX_ATTEMPTS + 1):
                     # Last attempt after overload / rate limit: switch to the lighter sibling model
@@ -334,7 +335,7 @@ class ChatBridge(QObject):
                         log.warning("%s/%s failed: %s %s", provider_id, used, code, detail)
                         if code not in RETRYABLE_CODES or stop.is_set():
                             break
-            except ProviderError as exc:
+            except (ProviderError, ServiceError) as exc:
                 code, detail = exc.code, exc.detail
             except Exception as exc:  # noqa: BLE001
                 log.exception("generation failed")
@@ -342,9 +343,16 @@ class ChatBridge(QObject):
             if stop.is_set():
                 code, detail = "", ""  # the user pressed Stop: not an error
             duration = int((time.monotonic() - started) * 1000)
+            text = "".join(parts)
             if not code:
-                log.info("%s/%s answered in %.1fs, %d chars", provider_id, used, duration / 1000, sum(map(len, parts)))
-            self._done.emit(chat_id, "".join(parts), code, detail, duration, used)
+                log.info("%s/%s answered in %.1fs, %d chars", provider_id, used, duration / 1000, len(text))
+            if text:  # save on the server from this thread, so the UI never waits for the network
+                try:
+                    self._api.add_message(chat_id, "assistant", text, provider_id, used, duration)
+                except ServiceError as exc:
+                    log.warning("could not save the answer: %s %s", exc.code, exc.detail)
+                    code, detail = code or exc.code, detail or exc.detail
+            self._done.emit(chat_id, text, code, detail, duration, used)
 
         threading.Thread(target=work, daemon=True).start()
 
@@ -373,12 +381,6 @@ class ChatBridge(QObject):
 
     @Slot(int, str, str, str, int, str)
     def _on_done(self, chat_id: int, text: str, code: str, detail: str, duration_ms: int, used_model: str) -> None:
-        uid = self._uid()
-        if text and uid is not None:
-            try:
-                chat.add_message(uid, chat_id, "assistant", text, self._run_provider, used_model, duration_ms)
-            except Exception as exc:  # noqa: BLE001
-                self._fail(exc)
         if chat_id == self._chat_id:
             last = self._messages.count - 1
             if last >= 0 and self._messages.items[last].get("streaming"):

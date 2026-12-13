@@ -6,6 +6,7 @@ Popup {
     id: root
     property bool registerMode: false
     property string errorText: ""
+    property bool editingServer: false
 
     modal: true
     anchors.centerIn: Overlay.overlay
@@ -234,6 +235,50 @@ Popup {
                     elide: Text.ElideRight
                 }
                 BFButton { kind: "ghost"; text: qsTr("Cancel"); implicitHeight: 32; onClicked: auth.cancelGoogle() }
+            }
+        }
+
+        // Which server this account lives on
+        Rectangle { Layout.fillWidth: true; Layout.topMargin: 2; height: 1; color: Theme.border }
+        RowLayout {
+            visible: !root.editingServer
+            Layout.fillWidth: true
+            spacing: 6
+            Text {
+                Layout.fillWidth: true
+                text: qsTr("Server: %1").arg(appState.serverUrl.replace(/^https?:\/\//, ""))
+                color: Theme.textFaint
+                font.pixelSize: Theme.fontSmall
+                elide: Text.ElideMiddle
+            }
+            Text {
+                text: qsTr("Change")
+                color: Theme.accent
+                font.pixelSize: Theme.fontSmall
+                MouseArea {
+                    anchors.fill: parent
+                    anchors.margins: -4
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: { serverEdit.text = appState.serverUrl; root.editingServer = true; serverEdit.forceActiveFocus() }
+                }
+            }
+        }
+        RowLayout {
+            visible: root.editingServer
+            Layout.fillWidth: true
+            spacing: 6
+            BFTextField {
+                id: serverEdit
+                Layout.fillWidth: true
+                implicitHeight: 34
+                placeholderText: "https://brainfeeder.example.com"
+                onAccepted: saveServer.clicked()
+            }
+            BFButton {
+                id: saveServer
+                implicitHeight: 34
+                text: qsTr("Save")
+                onClicked: { appState.setServerUrl(serverEdit.text); root.editingServer = false }
             }
         }
     }

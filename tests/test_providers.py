@@ -336,11 +336,13 @@ def test_pull_name_normalization_and_context():
 def test_local_bridge_refresh_and_pull(fake_ollama, qt_app):
     import time as _time
 
+    from brainfeeder.api_client import ApiClient
     from brainfeeder.bridge.agent_bridge import AgentBridge
+    from brainfeeder.bridge.app_bridge import AppBridge
     from brainfeeder.bridge.auth_bridge import AuthBridge
     from brainfeeder.bridge.local_bridge import LocalBridge
 
-    agent = AgentBridge(AuthBridge())
+    agent = AgentBridge(AuthBridge(AppBridge(ApiClient("http://127.0.0.1:9"), load_saved=False)))
     bridge = LocalBridge(agent)
 
     def wait(cond, timeout=5):

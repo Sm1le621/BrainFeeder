@@ -19,6 +19,7 @@ class SkillsBridge(QObject):
     def __init__(self, auth_bridge: AuthBridge, parent=None) -> None:
         super().__init__(parent)
         self._auth = auth_bridge
+        self._api = auth_bridge._api
         self._model = DictListModel(["skillId", "name", "description", "content"], self)
         auth_bridge.userChanged.connect(self.reload)
 
@@ -36,20 +37,21 @@ class SkillsBridge(QObject):
             try:
                 items = [
                     {"skillId": s.id, "name": s.name, "description": s.description, "content": s.content}
-                    for s in skills.list_skills(user.id)
+                    for s in self._api.list_skills()
                 ]
+            except ServiceError as exc:
+                self.errorOccurred.emit(exc.code, exc.detail)
             except Exception:  # noqa: BLE001
                 log.exception("load skills failed")
-                self.errorOccurred.emit("db_error", "")
+                self.errorOccurred.emit("unknown", "")
         self._model.reset(items)
         self.changed.emit()
 
     def _guard(self, fn, *args) -> bool:
-        user = self._auth.user
-        if user is None:
+        if self._auth.user is None:
             return False
         try:
-            fn(user.id, *args)
+            fn(*args)
         except ServiceError as exc:
             self.errorOccurred.emit(exc.code, exc.detail)
             return False
@@ -62,20 +64,29 @@ class SkillsBridge(QObject):
 
     @Slot(str, str, str, result=bool)
     def create(self, name: str, description: str, content: str) -> bool:
-        return self._guard(skills.create_skill, name, description, content)
+        return self._guard(self._api.create_skill, name, description, content)
 
     @Slot(int, str, str, str, result=bool)
     def update(self, skill_id: int, name: str, description: str, content: str) -> bool:
-        return self._guard(skills.update_skill, skill_id, name, description, content)
+        return self._guard(self._api.update_skill, skill_id, name, description, content)
 
     @Slot("QVariantList")
     def importFiles(self, urls: list) -> None:
         for url in urls:
-            self._guard(skills.import_skill_file, url_to_path(url))
+            path = url_to_path(url)
+            if path.suffix.lower() not in (".md", ".markdown", ".txt"):
+                self.errorOccurred.emit("unsupported_type", path.suffix)
+                continue
+            try:
+                text = path.read_text(encoding="utf-8-sig")
+            except (OSError, UnicodeDecodeError) as exc:
+                self.errorOccurred.emit("unreadable_file", str(exc))
+                continue
+            self._guard(self._api.import_skill, path.name, text, path.parent.name)
 
     @Slot(int)
     def remove(self, skill_id: int) -> None:
-        self._guard(skills.delete_skill, skill_id)
+        self._guard(self._api.delete_skill, skill_id)
 
     @Slot(str, result="QVariantMap")
     def parseMarkdown(self, text: str) -> dict:
@@ -93,6 +104,7 @@ class MaterialsBridge(QObject):
     def __init__(self, auth_bridge: AuthBridge, parent=None) -> None:
         super().__init__(parent)
         self._auth = auth_bridge
+        self._api = auth_bridge._api
         self._model = DictListModel(["materialId", "filename", "mime", "charCount", "preview"], self)
         self._pending = 0
         self._imported.connect(self._on_imported)
@@ -119,11 +131,13 @@ class MaterialsBridge(QObject):
                         "charCount": m.char_count,
                         "preview": m.preview,
                     }
-                    for m in materials.list_materials(user.id)
+                    for m in self._api.list_materials()
                 ]
+            except ServiceError as exc:
+                self.errorOccurred.emit(exc.code, exc.detail)
             except Exception:  # noqa: BLE001
                 log.exception("load materials failed")
-                self.errorOccurred.emit("db_error", "")
+                self.errorOccurred.emit("unknown", "")
         self._model.reset(items)
         self.changed.emit()
 
@@ -139,7 +153,9 @@ class MaterialsBridge(QObject):
         def work() -> None:
             for path in paths:
                 try:
-                    materials.add_material(user.id, path)
+                    if path.suffix.lower() not in materials.MIME_BY_SUFFIX:  # don't upload what the server rejects
+                        raise ServiceError("unsupported_type", path.suffix)
+                    self._api.upload_material(path)
                     self._imported.emit(path.name, "", "")
                 except ServiceError as exc:
                     self._imported.emit(path.name, exc.code, exc.detail)
@@ -163,10 +179,9 @@ class MaterialsBridge(QObject):
         if user is None:
             return
         try:
-            materials.delete_material(user.id, material_id)
-        except Exception as exc:  # noqa: BLE001
-            log.exception("delete material failed")
-            self.errorOccurred.emit("unknown", str(exc))
+            self._api.delete_material(material_id)
+        except ServiceError as exc:
+            self.errorOccurred.emit(exc.code, exc.detail)
         self.reload()
 
     @Slot(int, result=str)
@@ -175,6 +190,7 @@ class MaterialsBridge(QObject):
         if user is None:
             return ""
         try:
-            return materials.get_text(user.id, material_id)
-        except Exception:  # noqa: BLE001
+            return self._api.material_text(material_id)
+        except ServiceError as exc:
+            self.errorOccurred.emit(exc.code, exc.detail)
             return ""

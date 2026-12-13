@@ -1,18 +1,18 @@
-"""Login / registration state for QML."""
+"""Login / registration state for QML (accounts live on the API server)."""
 
 from __future__ import annotations
 
 import threading
-from pathlib import Path
 
 from PySide6.QtCore import Property, QObject, Signal, Slot
 
-from brainfeeder import config
+from brainfeeder.api_client import ApiClient
 from brainfeeder.bridge import log
+from brainfeeder.bridge.app_bridge import AppBridge
 from brainfeeder.providers import PROVIDERS
-from brainfeeder.services import ServiceError, auth, google_oauth, keystore
+from brainfeeder.services import ServiceError, google_oauth, keystore
 from brainfeeder.services.auth import UserInfo
-from brainfeeder.services.google_oauth import GoogleProfile
+from brainfeeder.services.google_oauth import AuthCode
 
 
 class AuthBridge(QObject):
@@ -20,19 +20,27 @@ class AuthBridge(QObject):
     profileChanged = Signal()   # same user, profile flags changed (e.g. Google linked)
     errorOccurred = Signal(str)  # error code
     googleBusyChanged = Signal()
-    googleLinked = Signal()    # Google account attached to the current user
+    googleLinked = Signal()     # Google account attached to the current user
     googleUnlinked = Signal()
     accountDeleted = Signal()
+    sessionExpired = Signal()   # the server no longer accepts our token
 
-    _googleDone = Signal(object, str, str)  # GoogleProfile | None, error code, detail
+    _googleDone = Signal(object, str, str)  # AuthCode | None, error code, detail
+    _unauthorized = Signal()
 
-    def __init__(self, parent=None) -> None:
+    def __init__(self, app_state: AppBridge, parent=None) -> None:
         super().__init__(parent)
+        self._app = app_state
+        self._api: ApiClient = app_state.api
         self._user: UserInfo | None = None
         self._google_cancel: threading.Event | None = None
         self._google_remember = True
         self._google_mode = "login"  # "login" | "link"
         self._googleDone.connect(self._on_google_done)
+        self._unauthorized.connect(self._on_unauthorized)
+        # may be called from worker threads → hop to the GUI thread via a queued signal
+        self._api.on_unauthorized = self._unauthorized.emit
+        app_state.serverStatusChanged.connect(self.googleAvailableChanged)
 
     @property
     def user(self) -> UserInfo | None:
@@ -43,56 +51,70 @@ class AuthBridge(QObject):
         self.userChanged.emit()
         self.profileChanged.emit()
 
-    def _remember(self, user: UserInfo, remember: bool) -> None:
+    def _start_session(self, token: str, user: UserInfo, remember: bool) -> None:
+        self._api.token = token
         if remember:
-            keystore.set_session_token(auth.create_remember_token(user.id))
+            keystore.set_session_token(token)
         else:
             keystore.delete_session_token()
+        self._set_user(user)
+
+    def _fail(self, exc: Exception, what: str) -> None:
+        if isinstance(exc, ServiceError):
+            self.errorOccurred.emit(exc.code)
+        else:
+            log.exception("%s failed", what)
+            self.errorOccurred.emit("unknown")
+
+    @Slot()
+    def _on_unauthorized(self) -> None:
+        if self._user is None:
+            return
+        log.info("session rejected by the server, signing out")
+        keystore.delete_session_token()
+        self._api.token = None
+        self._set_user(None)
+        self.sessionExpired.emit()
 
     @Slot()
     def restore(self) -> None:
+        """Resume the remembered session (token in keyring) if the server still accepts it."""
+        if self._user is not None:
+            return
         token = keystore.get_session_token()
         if not token:
             return
+        self._api.token = token
         try:
-            user = auth.user_from_token(token)
-        except Exception:  # noqa: BLE001
-            log.exception("restore session failed")
+            user = self._api.me()
+        except ServiceError as exc:
+            if exc.code == "unauthorized":
+                keystore.delete_session_token()
+            self._api.token = None
             return
-        if user is None:
-            keystore.delete_session_token()
-        else:
-            self._set_user(user)
+        self._set_user(user)
 
     @Slot(str, str, str, bool)
     def register(self, nickname: str, email: str, password: str, remember: bool) -> None:
         try:
-            user = auth.register(nickname, email, password)
-            self._remember(user, remember)
-        except ServiceError as exc:
-            self.errorOccurred.emit(exc.code)
+            token, user = self._api.register(nickname, email, password)
+        except Exception as exc:  # noqa: BLE001
+            self._fail(exc, "register")
             return
-        except Exception:  # noqa: BLE001
-            log.exception("register failed")
-            self.errorOccurred.emit("db_error")
-            return
-        self._set_user(user)
+        self._start_session(token, user, remember)
 
     @Slot(str, str, bool)
     def login(self, login_name: str, password: str, remember: bool) -> None:
         try:
-            user = auth.login(login_name, password)
-            self._remember(user, remember)
-        except ServiceError as exc:
-            self.errorOccurred.emit(exc.code)
+            token, user = self._api.login(login_name, password)
+        except Exception as exc:  # noqa: BLE001
+            self._fail(exc, "login")
             return
-        except Exception:  # noqa: BLE001
-            log.exception("login failed")
-            self.errorOccurred.emit("db_error")
-            return
-        self._set_user(user)
+        self._start_session(token, user, remember)
 
-    # --- Google ------------------------------------------------------------------
+    # --- Google ------------------------------------------------------------------------------
+    googleAvailableChanged = Signal()
+
     @Slot(bool)
     def signInWithGoogle(self, remember: bool) -> None:
         self._start_google("login", remember)
@@ -107,13 +129,9 @@ class AuthBridge(QObject):
         if self._user is None:
             return
         try:
-            self._user = auth.unlink_google(self._user.id)
-        except ServiceError as exc:
-            self.errorOccurred.emit(exc.code)
-            return
-        except Exception:  # noqa: BLE001
-            log.exception("unlink google failed")
-            self.errorOccurred.emit("db_error")
+            self._user = self._api.unlink_google()
+        except Exception as exc:  # noqa: BLE001
+            self._fail(exc, "unlink google")
             return
         self.profileChanged.emit()
         self.googleUnlinked.emit()
@@ -121,8 +139,8 @@ class AuthBridge(QObject):
     def _start_google(self, mode: str, remember: bool) -> None:
         if self._google_cancel is not None:
             return
-        client_id, client_secret = config.google_client()
-        if not client_id or not client_secret:
+        client_id = self._app.google_client_id
+        if not client_id:
             self.errorOccurred.emit("google_not_configured")
             return
         cancel = threading.Event()
@@ -133,8 +151,7 @@ class AuthBridge(QObject):
 
         def work() -> None:
             try:
-                profile = google_oauth.sign_in(client_id, client_secret, cancel)
-                self._googleDone.emit(profile, "", "")
+                self._googleDone.emit(google_oauth.authorize(client_id, cancel), "", "")
             except ServiceError as exc:
                 self._googleDone.emit(None, exc.code, exc.detail)
             except Exception as exc:  # noqa: BLE001
@@ -149,63 +166,47 @@ class AuthBridge(QObject):
             self._google_cancel.set()
 
     @Slot(object, str, str)
-    def _on_google_done(self, profile: GoogleProfile | None, code: str, detail: str) -> None:
+    def _on_google_done(self, code: AuthCode | None, error: str, detail: str) -> None:
         cancelled = self._google_cancel is not None and self._google_cancel.is_set()
         self._google_cancel = None
         self.googleBusyChanged.emit()
-        if profile is None:
-            if code and not (cancelled and code == "google_cancelled"):
-                log.warning("google sign-in error: %s %s", code, detail)
-                self.errorOccurred.emit(code)
+        if code is None:
+            if error and not (cancelled and error == "google_cancelled"):
+                log.warning("google sign-in error: %s %s", error, detail)
+                self.errorOccurred.emit(error)
             return
         try:
             if self._google_mode == "link":
                 if self._user is None:
                     return
-                user = auth.link_google(self._user.id, profile)
+                self._user = self._api.link_google(code)
+                self.profileChanged.emit()
+                self.googleLinked.emit()
             else:
-                user = auth.login_google(profile)
-                self._remember(user, self._google_remember)
-        except ServiceError as exc:
-            self.errorOccurred.emit(exc.code)
-            return
-        except Exception:  # noqa: BLE001
-            log.exception("google login failed")
-            self.errorOccurred.emit("db_error")
-            return
-        if self._google_mode == "link":
-            self._user = user  # same user, refreshed flags; don't reload the whole app
-            self.profileChanged.emit()
-            self.googleLinked.emit()
-        else:
-            self._set_user(user)
+                token, user = self._api.login_google(code)
+                self._start_session(token, user, self._google_remember)
+        except Exception as exc:  # noqa: BLE001
+            self._fail(exc, "google sign-in")
 
-    googleAvailable = Property(bool, lambda self: all(config.google_client()), constant=True)
+    googleAvailable = Property(bool, lambda self: self._app.googleAvailable, notify=googleAvailableChanged)
     googleBusy = Property(bool, lambda self: self._google_cancel is not None, notify=googleBusyChanged)
 
+    # --- account ------------------------------------------------------------------------------
     @Slot(str, result=bool)
     def deleteAccount(self, confirm_nickname: str) -> bool:
-        """Delete the signed-in account with all chats, skills, materials and API keys."""
+        """Delete the account on the server, then forget this device's keys for it."""
         user = self._user
         if user is None or confirm_nickname.strip() != user.nickname:
             return False
         try:
-            files = auth.delete_account(user.id)
-        except ServiceError as exc:
-            self.errorOccurred.emit(exc.code)
+            self._api.delete_account(confirm_nickname.strip())
+        except Exception as exc:  # noqa: BLE001
+            self._fail(exc, "delete account")
             return False
-        except Exception:  # noqa: BLE001
-            log.exception("delete account failed")
-            self.errorOccurred.emit("db_error")
-            return False
-        for path in files:
-            try:
-                Path(path).unlink(missing_ok=True)
-            except OSError:
-                log.warning("could not delete material file %s", path)
         for provider in PROVIDERS:
             keystore.delete_api_key(user.id, provider)
         keystore.delete_session_token()
+        self._api.token = None
         log.info("account %s deleted", user.id)
         self._set_user(None)
         self.accountDeleted.emit()
@@ -213,13 +214,13 @@ class AuthBridge(QObject):
 
     @Slot()
     def logout(self) -> None:
-        token = keystore.get_session_token()
-        if token:
+        if self._api.token:
             try:
-                auth.revoke_token(token)
-            except Exception:  # noqa: BLE001
-                log.exception("revoke token failed")
-            keystore.delete_session_token()
+                self._api.logout()
+            except ServiceError:
+                pass  # offline: the token is forgotten locally anyway
+        keystore.delete_session_token()
+        self._api.token = None
         self._set_user(None)
 
     loggedIn = Property(bool, lambda self: self._user is not None, notify=userChanged)

@@ -10,7 +10,6 @@ ROOT = Path(SPECPATH).parent
 datas = [
     (str(ROOT / "qml"), "qml"),            # QML UI, icons, BrainFeederStyle
     (str(ROOT / "i18n"), "i18n"),          # compiled translations (.qm)
-    (str(ROOT / "migrations"), "migrations"),  # Alembic scripts, applied at startup
     (str(ROOT / ".env.example"), "."),
 ]
 
@@ -21,8 +20,6 @@ hiddenimports = (
         "sqlalchemy.dialects.postgresql.psycopg",   # chosen at runtime from DATABASE_URL
         "keyring.backends.Windows",                 # Windows Credential Manager backend
         "PySide6.QtSvg",                            # icon provider
-        # imported by migrations/*.py, which ship as data files and are invisible to the analysis
-        "logging.config", "alembic.op", "alembic.context",
     ]
 )
 
@@ -44,7 +41,7 @@ a = Analysis(
     hiddenimports=hiddenimports,
     hookspath=[],
     runtime_hooks=[],
-    excludes=excludes,
+    excludes=excludes + ["brainfeeder_server", "fastapi", "uvicorn", "starlette"],
     noarchive=False,
 )
 

@@ -372,6 +372,14 @@ Item {
                         }
                         BFButton { visible: auth.loggedIn; iconName: "logout"; text: qsTr("Sign out"); onClicked: auth.logout() }
                     }
+                    Text {
+                        visible: auth.loggedIn
+                        Layout.fillWidth: true
+                        text: qsTr("Server: %1 — to switch servers, sign out and change it in the sign-in window.").arg(appState.serverUrl)
+                        color: Theme.textFaint
+                        font.pixelSize: Theme.fontSmall
+                        wrapMode: Text.Wrap
+                    }
 
                     Rectangle { visible: auth.loggedIn; Layout.fillWidth: true; Layout.preferredHeight: 1; color: Theme.border }
 

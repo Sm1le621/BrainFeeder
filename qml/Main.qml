@@ -210,58 +210,89 @@ ApplicationWindow {
         anchors.topMargin: 58
     }
 
-    // Database unavailable overlay
+    // Server unavailable overlay
     Rectangle {
         anchors.fill: parent
         radius: frame.radius
-        visible: !appState.dbOk
-        color: Theme.alpha(Theme.windowTint, 0.96)
+        visible: appState.serverChecked && !appState.serverOk
+        color: Theme.alpha(Theme.windowTint, 0.97)
         z: 900
         MouseArea { anchors.fill: parent }
 
         ColumnLayout {
             anchors.centerIn: parent
-            width: Math.min(parent.width - 80, 520)
+            width: Math.min(parent.width - 80, 480)
             spacing: 14
+            Image {
+                source: Qt.resolvedUrl("icons/app.svg")
+                sourceSize: Qt.size(96, 96)
+                Layout.preferredWidth: 48
+                Layout.preferredHeight: 48
+                Layout.alignment: Qt.AlignHCenter
+            }
             Text {
-                text: qsTr("No connection to the database")
+                text: qsTr("No connection to the server")
                 font.pixelSize: 20
                 font.weight: Font.DemiBold
                 color: Theme.text
                 Layout.alignment: Qt.AlignHCenter
             }
             Text {
-                text: qsTr("Start Docker Desktop and run this command in the project folder:")
+                text: qsTr("Check the server address and your internet connection.")
                 color: Theme.textMuted
                 wrapMode: Text.Wrap
                 horizontalAlignment: Text.AlignHCenter
                 Layout.fillWidth: true
             }
-            Rectangle {
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+                BFTextField {
+                    id: serverField
+                    objectName: "serverField"
+                    Layout.fillWidth: true
+                    text: appState.serverUrl
+                    placeholderText: "http://127.0.0.1:8000"
+                    onAccepted: appState.setServerUrl(text)
+                }
+                BFButton {
+                    kind: "primary"
+                    text: qsTr("Connect")
+                    enabled: !appState.checking
+                    onClicked: appState.setServerUrl(serverField.text)
+                }
+            }
+            RowLayout {
                 Layout.alignment: Qt.AlignHCenter
-                implicitWidth: cmd.implicitWidth + 32
-                implicitHeight: cmd.implicitHeight + 16
-                radius: Theme.radiusSmall
-                color: "#1E1E26"
-                Text { id: cmd; anchors.centerIn: parent; text: "docker compose up -d"; color: "white"; font.family: Theme.monoFamily }
+                spacing: 8
+                visible: appState.checking
+                Spinner { running: appState.checking; size: 18 }
+                Text { text: qsTr("Connecting…"); color: Theme.textMuted }
             }
             Text {
-                text: appState.dbError
+                visible: !appState.checking && appState.serverError !== ""
+                text: appState.serverError
                 color: Theme.textFaint
                 font.pixelSize: Theme.fontSmall
                 wrapMode: Text.Wrap
                 horizontalAlignment: Text.AlignHCenter
                 Layout.fillWidth: true
             }
+            Text {
+                Layout.fillWidth: true
+                Layout.topMargin: 6
+                text: qsTr("Running your own server? Start it in the project folder with <code>docker compose up -d</code>.")
+                textFormat: Text.RichText
+                color: Theme.textFaint
+                font.pixelSize: Theme.fontSmall
+                wrapMode: Text.Wrap
+                horizontalAlignment: Text.AlignHCenter
+            }
             RowLayout {
                 Layout.alignment: Qt.AlignHCenter
                 spacing: 8
-                BFButton {
-                    kind: "primary"
-                    text: qsTr("Retry")
-                    onClicked: if (appState.checkDb()) auth.restore()
-                }
-                BFButton { text: qsTr("Quit"); onClicked: Qt.quit() }
+                BFButton { kind: "ghost"; text: qsTr("Retry"); enabled: !appState.checking; onClicked: appState.recheck() }
+                BFButton { kind: "ghost"; text: qsTr("Quit"); onClicked: Qt.quit() }
             }
         }
     }
@@ -302,13 +333,18 @@ ApplicationWindow {
         function onAccountDeleted() { win.currentPage = 0; win.notify(qsTr("Account deleted"), "success") }
     }
 
-    Component.onCompleted: if (appState.dbOk && !auth.loggedIn) authDialog.open()
+    Component.onCompleted: if (appState.serverOk && !auth.loggedIn) authDialog.open()
     Connections {
         target: auth
-        function onUserChanged() { if (!auth.loggedIn && appState.dbOk) authDialog.open() }
+        function onUserChanged() { if (!auth.loggedIn && appState.serverOk) authDialog.open() }
+        function onSessionExpired() { win.notify(qsTr("Your session has expired. Please sign in again."), "info") }
     }
     Connections {
         target: appState
-        function onDbStatusChanged() { if (appState.dbOk && !auth.loggedIn) authDialog.open() }
+        function onServerStatusChanged() {
+            if (!appState.serverOk || auth.loggedIn) return
+            auth.restore()   // the server came back: resume the remembered session if possible
+            if (!auth.loggedIn) authDialog.open()
+        }
     }
 }

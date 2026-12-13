@@ -156,14 +156,21 @@ def test_unlink_google(db):
     assert err.value.code == "unlink_needs_password"
 
 
-def test_bridge_link_keeps_session(db, monkeypatch):
+def test_bridge_link_keeps_session(app_state, monkeypatch):
     from PySide6.QtCore import QCoreApplication
 
     from brainfeeder.bridge.auth_bridge import AuthBridge
+    from brainfeeder.services.google_oauth import AuthCode
 
-    app = QCoreApplication.instance() or QCoreApplication([])
+    # server side: Google configured, code exchange faked
+    monkeypatch.setenv("GOOGLE_CLIENT_ID", "cid")
+    monkeypatch.setenv("GOOGLE_CLIENT_SECRET", "secret")
+    monkeypatch.setattr(google_oauth, "exchange_code", lambda *a: "access")
+    monkeypatch.setattr(google_oauth, "fetch_profile", lambda t: GoogleProfile("sub-me", "other@gmail.com", True, "S"))
+
+    app = QCoreApplication.instance()
     auth.register("sm1le", "me@example.com", "password123")
-    bridge = AuthBridge()
+    bridge = AuthBridge(app_state)
     bridge.login("sm1le", "password123", False)
     events = []
     bridge.userChanged.connect(lambda: events.append("user"))
@@ -172,7 +179,7 @@ def test_bridge_link_keeps_session(db, monkeypatch):
 
     bridge._google_mode = "link"
     bridge._google_cancel = threading.Event()
-    bridge._on_google_done(GoogleProfile("sub-me", "other@gmail.com", True, "S"), "", "")
+    bridge._on_google_done(AuthCode("code", "v" * 43, "http://127.0.0.1:5000"), "", "")
     app.processEvents()
     assert events == ["profile", "linked"]  # no userChanged: chats/skills are not reloaded
     assert bridge.googleLinkedState and bridge.userId

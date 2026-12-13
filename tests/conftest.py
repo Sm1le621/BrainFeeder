@@ -77,3 +77,40 @@ def db(_test_engine):
     with _test_engine.begin() as conn:
         conn.execute(text(f"TRUNCATE {tables} RESTART IDENTITY CASCADE"))
     return _test_engine
+
+
+@pytest.fixture(scope="session")
+def live_server(_test_engine):
+    """The real API server on a random port (uvicorn in a background thread, test database)."""
+    import socket
+    import threading
+    import time
+
+    import uvicorn
+
+    from brainfeeder_server.app import create_app
+
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    server = uvicorn.Server(uvicorn.Config(create_app(run_migrations=False), host="127.0.0.1", port=port, log_level="warning"))
+    thread = threading.Thread(target=server.run, daemon=True)
+    thread.start()
+    for _ in range(200):
+        if server.started:
+            break
+        time.sleep(0.05)
+    yield f"http://127.0.0.1:{port}"
+    server.should_exit = True
+    thread.join(timeout=5)
+
+
+@pytest.fixture
+def app_state(db, live_server):
+    """AppBridge connected to the live server (saved user settings are not touched)."""
+    from brainfeeder.api_client import ApiClient
+    from brainfeeder.bridge.app_bridge import AppBridge
+
+    state = AppBridge(ApiClient(live_server), load_saved=False)
+    assert state.checkServer()
+    return state

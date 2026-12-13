@@ -1,29 +1,43 @@
 # BrainFeeder
 
-Обучающее десктоп-приложение с ИИ-агентами. Работает с Anthropic Claude, OpenAI, Google Gemini и OpenRouter через ваши API-ключи.
+Обучающее десктоп-приложение с ИИ-агентами. Работает с Anthropic Claude, OpenAI, Google Gemini, OpenRouter и локальными моделями (Ollama / LM Studio).
 
 - **Chat**: диалоги с агентом, ответ приходит стримингом
 - **Skills**: инструкции для агента из Markdown (например, socratic-tutor)
 - **Additional Materials**: книги и методички (PDF, TXT, MD), которые агент получает в контекст
 - **Agent**: провайдер, модель, правила агента и API-ключи (хранятся в системном keyring)
-- Интерфейс на русском и английском
+- Интерфейс на русском, украинском и английском; светлая и тёмная тема
 
-## Требования
+## Как устроено
 
-- Windows 10/11
-- Python 3.13
-- Docker Desktop
+```
+Сервер (Docker на одном компьютере)          Пользователи (BrainFeeder.exe)
+  API-сервер :8000  ◄──── HTTPS + токен ────►  интерфейс, чат, API-ключи в keyring,
+  PostgreSQL (наружу закрыт)                   локальные модели
+```
 
-## Запуск
+Сервер хранит аккаунты, чаты, скилы, материалы и настройки. Запросы к ИИ приложение делает само — API-ключи никогда не покидают устройство. Подробнее о сервере: [docs/server.md](docs/server.md).
+
+## Запуск сервера
+
+Нужен Docker Desktop.
 
 ```powershell
-copy .env.example .env
-docker compose up -d
+copy .env.example .env        # поменяйте пароль; при желании добавьте Google Client ID/secret
+docker compose up -d --build  # PostgreSQL + API-сервер на http://127.0.0.1:8000
+```
+
+## Запуск приложения
+
+Из исходников (Python 3.13):
+
+```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m alembic upgrade head
 .\.venv\Scripts\python.exe -m brainfeeder
 ```
+
+Или скачайте готовый `BrainFeeder-…-win64.zip` со страницы Releases / Actions. Приложению не нужны Docker и `.env`: адрес сервера указывается в окне входа («Сервер: … · Изменить»), по умолчанию `http://127.0.0.1:8000`.
 
 ## Локальные модели
 
@@ -31,7 +45,7 @@ python -m venv .venv
 
 ## Вход через Google
 
-Настройка OAuth-клиента описана в [docs/google-oauth.md](docs/google-oauth.md). Без него работает обычная регистрация по нику, почте и паролю.
+Настройка OAuth-клиента описана в [docs/google-oauth.md](docs/google-oauth.md). Client ID и secret указываются в `.env` **сервера**; приложение получает Client ID с сервера, а обмен кода на токен делает сервер.
 
 ## Сборка (.exe)
 
@@ -40,10 +54,14 @@ python -m venv .venv
 .\.venv\Scripts\python.exe tools\build.py
 ```
 
-Результат: `dist\BrainFeeder\BrainFeeder.exe` и архив `dist\BrainFeeder-<версия>-win64.zip`. В сборке нет секретов: собранное приложение читает настройки из `%APPDATA%\BrainFeeder\.env` (скопируйте туда `.env` по образцу `.env.example`). Docker с PostgreSQL по-прежнему нужен; схема базы обновляется автоматически при запуске.
+Результат: `dist\BrainFeeder\BrainFeeder.exe` и архив `dist\BrainFeeder-<версия>-win64.zip`. На GitHub сборка выполняется автоматически при каждом push (вкладка Actions), а тег `v*` публикует Release.
 
 ## Тесты
 
 ```powershell
+docker compose up -d db
+.\.venv\Scripts\python.exe -m pip install -r requirements-server.txt
 .\.venv\Scripts\python.exe -m pytest
 ```
+
+Тесты поднимают настоящий API-сервер на тестовой базе и проверяют приложение через него.

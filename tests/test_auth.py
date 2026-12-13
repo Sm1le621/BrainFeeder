@@ -72,7 +72,7 @@ def test_keystore_api_keys(memory_keyring):
     assert keystore.get_api_key(1, "anthropic") is None
 
 
-def test_delete_account_removes_everything(db, tmp_path, memory_keyring):
+def test_delete_account_removes_everything(app_state, tmp_path, memory_keyring):
     from sqlalchemy import func, select
 
     from brainfeeder.bridge.auth_bridge import AuthBridge
@@ -93,7 +93,7 @@ def test_delete_account_removes_everything(db, tmp_path, memory_keyring):
     keystore.set_api_key(other.id, "gemini", "k2")
     stored_files = list((tmp_path / "materials" / str(me.id)).iterdir())
 
-    bridge = AuthBridge()
+    bridge = AuthBridge(app_state)
     bridge.login("leaver", "password123", True)
     assert keystore.get_session_token()
     assert not bridge.deleteAccount("wrong-nick")  # confirmation must match
@@ -113,10 +113,12 @@ def test_delete_account_removes_everything(db, tmp_path, memory_keyring):
 
 
 def test_recommended_models_filtering():
+    from brainfeeder.api_client import ApiClient
     from brainfeeder.bridge.agent_bridge import AgentBridge
+    from brainfeeder.bridge.app_bridge import AppBridge
     from brainfeeder.bridge.auth_bridge import AuthBridge
 
-    ag = AgentBridge(AuthBridge())
+    ag = AgentBridge(AuthBridge(AppBridge(ApiClient("http://127.0.0.1:9"), load_saved=False)))
     assert [r["model"] for r in ag.recommendedFor("anthropic")] == ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"]
     assert ag.recommendedFor("openrouter") == []  # unverified ids need the fetched list
     ag._models["gemini"] = ["gemini-3.5-flash-lite", "gemini-3.8-flash"]
