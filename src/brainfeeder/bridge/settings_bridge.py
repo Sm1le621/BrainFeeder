@@ -9,7 +9,8 @@ from PySide6.QtQml import QQmlApplicationEngine
 from brainfeeder import config
 from brainfeeder.platform import windows_effects
 
-LANGUAGES = ("ru", "en")
+LANGUAGES = ("ru", "uk", "en")
+THEMES = ("light", "dark", "system")
 
 
 class SettingsBridge(QObject):
@@ -27,6 +28,9 @@ class SettingsBridge(QObject):
         self._language = lang if lang in LANGUAGES else "ru"
         self._opacity = float(self._settings.value("ui/opacity", 0.62))
         self._blur = str(self._settings.value("ui/blur", "true")).lower() == "true"
+        self._transparent = str(self._settings.value("ui/transparent", "true")).lower() == "true"
+        theme = str(self._settings.value("ui/theme", "light"))
+        self._theme = theme if theme in THEMES else "light"
         self._install_translator()
 
     # --- language ---------------------------------------------------------------
@@ -57,7 +61,7 @@ class SettingsBridge(QObject):
     # --- appearance -------------------------------------------------------------
     @Slot(float)
     def setOpacity(self, value: float) -> None:
-        self._opacity = max(0.3, min(1.0, value))
+        self._opacity = max(0.3, min(0.95, value))
         self._settings.setValue("ui/opacity", self._opacity)
         self.appearanceChanged.emit()
 
@@ -68,7 +72,24 @@ class SettingsBridge(QObject):
         self.apply_window_effects()
         self.appearanceChanged.emit()
 
+    @Slot(bool)
+    def setTransparent(self, enabled: bool) -> None:
+        self._transparent = enabled
+        self._settings.setValue("ui/transparent", "true" if enabled else "false")
+        self.apply_window_effects()
+        self.appearanceChanged.emit()
+
+    @Slot(str)
+    def setTheme(self, theme: str) -> None:
+        if theme not in THEMES:
+            return
+        self._theme = theme
+        self._settings.setValue("ui/theme", theme)
+        self.appearanceChanged.emit()
+
     opacity = Property(float, lambda self: self._opacity, notify=appearanceChanged)
+    transparent = Property(bool, lambda self: self._transparent, notify=appearanceChanged)
+    theme = Property(str, lambda self: self._theme, notify=appearanceChanged)
     blur = Property(bool, lambda self: self._blur, notify=appearanceChanged)
     blurSupported = Property(bool, lambda self: windows_effects.is_supported(), constant=True)
 
@@ -78,4 +99,5 @@ class SettingsBridge(QObject):
 
     def apply_window_effects(self) -> None:
         if self._window is not None:
-            windows_effects.apply(int(self._window.winId()), self._blur)
+            # Blur only makes sense behind a see-through window
+            windows_effects.apply(int(self._window.winId()), self._blur and self._transparent)

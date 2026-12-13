@@ -11,7 +11,7 @@ Rectangle {
 
     height: 40
     radius: Theme.radiusMedium
-    color: active ? Qt.rgba(1, 1, 1, 0.95) : area.pressed ? Theme.pressed : area.containsMouse ? Theme.hover : "transparent"
+    color: active ? Theme.surfaceRaised : area.pressed ? Theme.pressed : area.containsMouse ? Theme.hover : "transparent"
     border.width: active ? 1 : 0
     border.color: Theme.border
 

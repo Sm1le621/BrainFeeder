@@ -35,8 +35,8 @@ T.Menu {
     background: Rectangle {
         implicitWidth: 200
         radius: 12
-        color: "#FCFCFE"
+        color: control.palette.window
         border.width: 1
-        border.color: Qt.rgba(0, 0, 0, 0.09)
+        border.color: control.palette.dark
     }
 }

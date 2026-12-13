@@ -27,14 +27,14 @@ T.ToolTip {
     contentItem: Text {
         text: control.text
         font.pixelSize: 12
-        color: "#1E1E26"
+        color: control.palette.toolTipText
         wrapMode: Text.Wrap
     }
 
     background: Rectangle {
         radius: 8
-        color: "#FCFCFE"
+        color: control.palette.toolTipBase
         border.width: 1
-        border.color: Qt.rgba(0, 0, 0, 0.09)
+        border.color: control.palette.dark
     }
 }

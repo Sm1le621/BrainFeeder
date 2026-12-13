@@ -17,6 +17,7 @@ from brainfeeder.bridge.agent_bridge import AgentBridge
 from brainfeeder.bridge.app_bridge import AppBridge
 from brainfeeder.bridge.auth_bridge import AuthBridge
 from brainfeeder.bridge.chat_bridge import ChatBridge
+from brainfeeder.bridge.icon_provider import IconProvider
 from brainfeeder.bridge.library_bridges import MaterialsBridge, SkillsBridge
 from brainfeeder.bridge.settings_bridge import SettingsBridge
 
@@ -55,6 +56,8 @@ def main() -> int:
     # regardless of the Windows dark/light mode.
     engine.addImportPath(str(config.QML_DIR))
     QQuickStyle.setStyle("BrainFeederStyle")
+    icon_provider = IconProvider()  # keep a reference: the engine does not own Python providers
+    engine.addImageProvider("icon", icon_provider)
     settings = SettingsBridge(app, engine)
     app_state = AppBridge()
     auth = AuthBridge()

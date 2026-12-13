@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = Path(sys.executable).parent
-LANGS = ["ru"]
+LANGS = ["ru", "uk"]
 
 
 def main() -> None:

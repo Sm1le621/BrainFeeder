@@ -23,8 +23,8 @@ Popup {
     padding: 24
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
-    Overlay.modal: Rectangle { color: Qt.rgba(0.95, 0.95, 0.97, 0.55) }
-    background: Rectangle { radius: 18; color: Qt.rgba(1, 1, 1, 0.98); border.width: 1; border.color: Theme.border }
+    Overlay.modal: Rectangle { color: Theme.overlay }
+    background: Rectangle { radius: 18; color: Theme.surface; border.width: 1; border.color: Theme.border }
 
     enter: Transition {
         ParallelAnimation {

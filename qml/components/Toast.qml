@@ -27,7 +27,7 @@ Item {
         source: card
         anchors.fill: card
         shadowEnabled: true
-        shadowColor: Qt.rgba(0.2, 0.15, 0.45, 0.22)
+        shadowColor: Theme.shadow
         shadowBlur: 0.9
         shadowVerticalOffset: 6
     }
@@ -38,7 +38,7 @@ Item {
         implicitWidth: row.implicitWidth + 28
         implicitHeight: Math.max(row.implicitHeight + 22, 48)
         radius: 14
-        color: Qt.rgba(1, 1, 1, 0.98)
+        color: Theme.surface
         border.width: 1
         border.color: Qt.rgba(root.tone.r, root.tone.g, root.tone.b, 0.25)
 

@@ -67,8 +67,8 @@ Popup {
     padding: 24
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
-    Overlay.modal: Rectangle { color: Qt.rgba(0.95, 0.95, 0.97, 0.55) }
-    background: Rectangle { radius: 18; color: Qt.rgba(1, 1, 1, 0.98); border.width: 1; border.color: Theme.border }
+    Overlay.modal: Rectangle { color: Theme.overlay }
+    background: Rectangle { radius: 18; color: Theme.surface; border.width: 1; border.color: Theme.border }
     enter: Transition {
         ParallelAnimation {
             NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 160 }
@@ -113,7 +113,7 @@ Popup {
                         Layout.alignment: Qt.AlignTop
                         width: 24; height: 24; radius: 12
                         color: Theme.accent
-                        Text { anchors.centerIn: parent; text: index + 1; color: "white"; font.pixelSize: 12; font.bold: true }
+                        Text { anchors.centerIn: parent; text: index + 1; color: Theme.accentInk; font.pixelSize: 12; font.bold: true }
                     }
                     Text {
                         Layout.fillWidth: true
@@ -133,9 +133,9 @@ Popup {
             visible: root.guide.note !== ""
             implicitHeight: noteText.implicitHeight + 20
             radius: Theme.radiusMedium
-            color: "#F6F4FF"
+            color: Theme.note
             border.width: 1
-            border.color: Qt.rgba(0.42, 0.36, 0.9, 0.18)
+            border.color: Theme.alpha(Theme.accent, 0.2)
             Text {
                 id: noteText
                 anchors.fill: parent

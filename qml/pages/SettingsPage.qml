@@ -6,6 +6,32 @@ import "../components"
 Item {
     id: page
 
+    function languageName(code) {
+        return code === "uk" ? "Українська" : code === "en" ? "English" : "Русский"
+    }
+
+    component ThemedSwitch: Switch {
+        id: sw
+        indicator: Rectangle {
+            implicitWidth: 40
+            implicitHeight: 22
+            x: sw.leftPadding
+            y: (sw.height - height) / 2
+            radius: 11
+            color: sw.checked ? Theme.accent : Theme.pressed
+            Behavior on color { ColorAnimation { duration: Theme.animMs } }
+            Rectangle {
+                x: sw.checked ? parent.width - width - 3 : 3
+                y: 3
+                width: 16
+                height: 16
+                radius: 8
+                color: "white"
+                Behavior on x { NumberAnimation { duration: Theme.animMs } }
+            }
+        }
+    }
+
     Popup {
         id: deleteDialog
         objectName: "deleteAccountDialog"
@@ -16,8 +42,8 @@ Item {
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
         onOpened: { confirmField.text = ""; confirmField.forceActiveFocus() }
 
-        Overlay.modal: Rectangle { color: Qt.rgba(0.95, 0.95, 0.97, 0.55) }
-        background: Rectangle { radius: 18; color: Qt.rgba(1, 1, 1, 0.98); border.width: 1; border.color: Theme.border }
+        Overlay.modal: Rectangle { color: Theme.overlay }
+        background: Rectangle { radius: 18; color: Theme.surface; border.width: 1; border.color: Theme.border }
         enter: Transition {
             ParallelAnimation {
                 NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 160 }
@@ -138,103 +164,186 @@ Item {
                     id: appearance
                     anchors.fill: parent
                     anchors.margins: 16
-                    spacing: 14
+                    spacing: 16
 
                     Text { text: qsTr("Appearance"); font.weight: Font.DemiBold; color: Theme.text }
 
+                    // Language: field that opens a compact searchable chooser
                     RowLayout {
                         Layout.fillWidth: true
+                        spacing: 12
                         Text { text: qsTr("Language"); color: Theme.text; Layout.fillWidth: true }
                         Rectangle {
-                            implicitWidth: 220
-                            implicitHeight: 36
+                            id: langField
+                            objectName: "langField"
+                            implicitWidth: 240
+                            implicitHeight: 38
+                            radius: Theme.radiusMedium
+                            color: langArea.containsMouse ? Theme.fieldHover : Theme.field
+                            border.width: langPicker.opened ? 2 : 1
+                            border.color: langPicker.opened ? Theme.accent : Theme.border
+                            Behavior on color { ColorAnimation { duration: Theme.animMs } }
+                            Text {
+                                anchors.left: parent.left
+                                anchors.leftMargin: 12
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: page.languageName(settings.language)
+                                color: Theme.text
+                            }
+                            Icon {
+                                anchors.right: parent.right
+                                anchors.rightMargin: 12
+                                anchors.verticalCenter: parent.verticalCenter
+                                name: "chevron-down"
+                                color: Theme.textMuted
+                                width: 16
+                                height: 16
+                                rotation: langPicker.opened ? 180 : 0
+                                Behavior on rotation { NumberAnimation { duration: 160 } }
+                            }
+                            MouseArea {
+                                id: langArea
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: langPicker.opened ? langPicker.close() : langPicker.open()
+                            }
+                            OptionPicker {
+                                id: langPicker
+                                objectName: "langPicker"
+                                y: langField.height + 6
+                                width: langField.width
+                                current: settings.language
+                                options: [
+                                    { value: "ru", label: "Русский", sublabel: qsTr("Russian") },
+                                    { value: "uk", label: "Українська", sublabel: qsTr("Ukrainian") },
+                                    { value: "en", label: "English", sublabel: qsTr("English") }
+                                ]
+                                onPicked: value => settings.setLanguage(value)
+                            }
+                        }
+                    }
+
+                    // Theme
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 12
+                        Text { text: qsTr("Theme"); color: Theme.text; Layout.fillWidth: true }
+                        Rectangle {
+                            implicitWidth: 300
+                            implicitHeight: 38
                             radius: Theme.radiusMedium
                             color: Theme.hover
                             Row {
                                 anchors.fill: parent
                                 anchors.margins: 3
                                 Repeater {
-                                    model: [{ code: "ru", label: "Русский" }, { code: "en", label: "English" }]
+                                    model: [
+                                        { value: "light", label: qsTr("Light") },
+                                        { value: "dark", label: qsTr("Dark") },
+                                        { value: "system", label: qsTr("System") }
+                                    ]
                                     delegate: Rectangle {
                                         required property var modelData
-                                        readonly property bool active: settings.language === modelData.code
-                                        width: parent.width / 2
+                                        readonly property bool active: settings.theme === modelData.value
+                                        width: parent.width / 3
                                         height: parent.height
                                         radius: Theme.radiusSmall
-                                        color: active ? "white" : "transparent"
+                                        color: active ? Theme.surfaceRaised : themeOpt.containsMouse ? Theme.hover : "transparent"
+                                        Behavior on color { ColorAnimation { duration: Theme.animMs } }
                                         Text {
                                             anchors.centerIn: parent
                                             text: modelData.label
                                             color: Theme.text
                                             font.weight: parent.active ? Font.DemiBold : Font.Normal
                                         }
-                                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: settings.setLanguage(modelData.code) }
+                                        MouseArea { id: themeOpt; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: settings.setTheme(modelData.value) }
                                     }
                                 }
                             }
                         }
                     }
 
+                    // Transparency on/off
                     RowLayout {
                         Layout.fillWidth: true
                         spacing: 12
-                        Text { text: qsTr("Window opacity"); color: Theme.text; Layout.fillWidth: true }
-                        Slider {
-                            id: opacitySlider
-                            from: 0.3
-                            to: 1.0
-                            value: settings.opacity
-                            implicitWidth: 220
-                            onMoved: settings.setOpacity(value)
-                            background: Rectangle {
-                                x: opacitySlider.leftPadding
-                                y: opacitySlider.topPadding + opacitySlider.availableHeight / 2 - height / 2
-                                width: opacitySlider.availableWidth
-                                height: 4
-                                radius: 2
-                                color: Theme.pressed
-                                Rectangle { width: opacitySlider.visualPosition * parent.width; height: parent.height; radius: 2; color: Theme.accent }
-                            }
-                            handle: Rectangle {
-                                x: opacitySlider.leftPadding + opacitySlider.visualPosition * (opacitySlider.availableWidth - width)
-                                y: opacitySlider.topPadding + opacitySlider.availableHeight / 2 - height / 2
-                                width: 18
-                                height: 18
-                                radius: 9
-                                color: "white"
-                                border.width: 2
-                                border.color: Theme.accent
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 2
+                            Text { text: qsTr("Window transparency"); color: Theme.text }
+                            Text {
+                                Layout.fillWidth: true
+                                text: qsTr("See the desktop through the window background")
+                                color: Theme.textMuted
+                                font.pixelSize: Theme.fontSmall
+                                wrapMode: Text.Wrap
                             }
                         }
-                        Text { text: Math.round(opacitySlider.value * 100) + "%"; color: Theme.textMuted; Layout.preferredWidth: 40 }
+                        ThemedSwitch { checked: settings.transparent; onToggled: settings.setTransparent(checked) }
                     }
 
-                    RowLayout {
+                    // Transparency level + blur: only while transparency is on
+                    ColumnLayout {
                         Layout.fillWidth: true
-                        visible: settings.blurSupported
-                        Text { text: qsTr("Blur the background behind the window"); color: Theme.text; Layout.fillWidth: true }
-                        Switch {
-                            id: blurSwitch
-                            checked: settings.blur
-                            onToggled: settings.setBlur(checked)
-                            indicator: Rectangle {
-                                implicitWidth: 40
-                                implicitHeight: 22
-                                x: blurSwitch.leftPadding
-                                y: (blurSwitch.height - height) / 2
-                                radius: 11
-                                color: blurSwitch.checked ? Theme.accent : Theme.pressed
-                                Behavior on color { ColorAnimation { duration: Theme.animMs } }
-                                Rectangle {
-                                    x: blurSwitch.checked ? parent.width - width - 3 : 3
-                                    y: 3
-                                    width: 16
-                                    height: 16
-                                    radius: 8
-                                    color: "white"
-                                    Behavior on x { NumberAnimation { duration: Theme.animMs } }
+                        Layout.leftMargin: 14
+                        spacing: 14
+                        visible: opacity > 0
+                        opacity: settings.transparent ? 1 : 0
+                        Layout.preferredHeight: settings.transparent ? implicitHeight : 0
+                        clip: true
+                        Behavior on opacity { NumberAnimation { duration: 180 } }
+                        Behavior on Layout.preferredHeight { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 12
+                            Text { text: qsTr("Transparency level"); color: Theme.textMuted; Layout.fillWidth: true }
+                            Slider {
+                                id: opacitySlider
+                                objectName: "opacitySlider"
+                                // the slider shows transparency (5–70 %); the setting stores opacity = 1 - transparency
+                                from: 0.05
+                                to: 0.7
+                                value: 1 - settings.opacity
+                                implicitWidth: 220
+                                enabled: settings.transparent
+                                onMoved: settings.setOpacity(1 - value)
+                                background: Rectangle {
+                                    x: opacitySlider.leftPadding
+                                    y: opacitySlider.topPadding + opacitySlider.availableHeight / 2 - height / 2
+                                    width: opacitySlider.availableWidth
+                                    height: 4
+                                    radius: 2
+                                    color: Theme.pressed
+                                    Rectangle { width: opacitySlider.visualPosition * parent.width; height: parent.height; radius: 2; color: Theme.accent }
+                                }
+                                handle: Rectangle {
+                                    x: opacitySlider.leftPadding + opacitySlider.visualPosition * (opacitySlider.availableWidth - width)
+                                    y: opacitySlider.topPadding + opacitySlider.availableHeight / 2 - height / 2
+                                    width: 18
+                                    height: 18
+                                    radius: 9
+                                    color: Theme.surfaceRaised
+                                    border.width: 2
+                                    border.color: Theme.accent
+                                    scale: opacitySlider.pressed ? 1.15 : 1
+                                    Behavior on scale { NumberAnimation { duration: 100 } }
                                 }
                             }
+                            Text {
+                                text: Math.round(opacitySlider.value * 100) + "%"
+                                color: Theme.textMuted
+                                Layout.preferredWidth: 40
+                                horizontalAlignment: Text.AlignRight
+                            }
+                        }
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            visible: settings.blurSupported
+                            Text { text: qsTr("Blur the background behind the window"); color: Theme.textMuted; Layout.fillWidth: true }
+                            ThemedSwitch { checked: settings.blur; onToggled: settings.setBlur(checked) }
                         }
                     }
                 }
@@ -275,7 +384,7 @@ Item {
                             width: 44
                             height: 44
                             radius: 22
-                            color: Qt.rgba(1, 1, 1, 0.9)
+                            color: Theme.surfaceRaised
                             border.width: 1
                             border.color: Theme.border
                             Icon { anchors.centerIn: parent; name: "google"; width: 20; height: 20 }

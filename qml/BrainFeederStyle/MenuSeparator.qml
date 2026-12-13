@@ -14,7 +14,7 @@ T.MenuSeparator {
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width
             height: 1
-            color: Qt.rgba(0, 0, 0, 0.07)
+            color: control.palette.dark
         }
     }
 }

@@ -27,7 +27,7 @@ T.MenuItem {
             anchors.verticalCenter: parent.verticalCenter
             text: control.text
             font.pixelSize: 13
-            color: control.danger ? "#E5484D" : "#1E1E26"
+            color: control.danger ? "#E5484D" : control.palette.windowText
         }
         Text {
             id: hintLabel
@@ -35,7 +35,7 @@ T.MenuItem {
             anchors.verticalCenter: parent.verticalCenter
             text: control.hint
             font.pixelSize: 12
-            color: "#9A9AA8"
+            color: control.palette.placeholderText
         }
     }
 
@@ -43,9 +43,10 @@ T.MenuItem {
         implicitWidth: 196
         implicitHeight: 32
         radius: 7
+        readonly property color ink: control.danger ? "#E5484D" : control.palette.windowText
         color: !control.enabled ? "transparent"
-             : control.down ? (control.danger ? "#FBDADA" : Qt.rgba(0, 0, 0, 0.08))
-             : control.highlighted || control.hovered ? (control.danger ? "#FDECEC" : Qt.rgba(0, 0, 0, 0.045))
+             : control.down ? Qt.rgba(ink.r, ink.g, ink.b, 0.13)
+             : control.highlighted || control.hovered ? Qt.rgba(ink.r, ink.g, ink.b, 0.07)
              : "transparent"
         Behavior on color { ColorAnimation { duration: 100 } }
     }

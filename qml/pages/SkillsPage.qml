@@ -54,7 +54,7 @@ Item {
                 Card {
                     anchors.fill: parent
                     anchors.margins: 6
-                    color: cardArea.containsMouse ? Qt.rgba(1, 1, 1, 0.95) : Qt.rgba(1, 1, 1, 0.72)
+                    color: cardArea.containsMouse ? Theme.cardHover : Theme.card
                     Behavior on color { ColorAnimation { duration: Theme.animMs } }
 
                     MouseArea {
@@ -150,8 +150,8 @@ Item {
         width: Math.min(page.width - 60, 720)
         height: Math.min(page.height - 40, 640)
         padding: 24
-        Overlay.modal: Rectangle { color: Qt.rgba(0.95, 0.95, 0.97, 0.55) }
-        background: Rectangle { radius: 18; color: Qt.rgba(1, 1, 1, 0.98); border.width: 1; border.color: Theme.border }
+        Overlay.modal: Rectangle { color: Theme.overlay }
+        background: Rectangle { radius: 18; color: Theme.surface; border.width: 1; border.color: Theme.border }
 
         function openNew() {
             skillId = 0

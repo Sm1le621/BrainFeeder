@@ -52,7 +52,7 @@ Item {
             wrapMode: TextEdit.Wrap
             textFormat: TextEdit.PlainText
             color: Theme.text
-            selectionColor: "#D6CEFF"
+            selectionColor: Theme.selection
             ContextMenu.menu: BFTextMenu { editor: userText }
             font.pixelSize: Theme.fontBody + 1
         }

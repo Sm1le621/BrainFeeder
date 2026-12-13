@@ -19,9 +19,9 @@ Rectangle {
 
     implicitHeight: layout.implicitHeight + 20
     radius: 18
-    color: Qt.rgba(1, 1, 1, 0.96)
+    color: Theme.composer
     border.width: 1
-    border.color: input.activeFocus ? Qt.rgba(0.42, 0.36, 0.9, 0.45) : Theme.borderStrong
+    border.color: input.activeFocus ? Theme.alpha(Theme.accent, 0.5) : Theme.borderStrong
     Behavior on border.color { ColorAnimation { duration: Theme.animMs } }
 
     ColumnLayout {
@@ -60,7 +60,7 @@ Rectangle {
                     height: 28
                     width: chipRow.implicitWidth + 16
                     radius: 14
-                    color: modelData.kind === "skill" ? Theme.accentSoft : "#E8F4FB"
+                    color: modelData.kind === "skill" ? Theme.accentSoft : Theme.infoSoft
                     Row {
                         id: chipRow
                         anchors.centerIn: parent
@@ -293,7 +293,7 @@ Rectangle {
                 height: 34
                 radius: 17
                 readonly property bool canSend: input.text.trim() !== ""
-                color: chat.generating ? Theme.text : canSend ? Theme.accent : Qt.rgba(0, 0, 0, 0.12)
+                color: chat.generating ? Theme.text : canSend ? Theme.accent : Theme.pressed
                 Behavior on color { ColorAnimation { duration: Theme.animMs } }
 
                 Rectangle {
@@ -302,14 +302,14 @@ Rectangle {
                     width: 11
                     height: 11
                     radius: 2.5
-                    color: "white"
+                    color: Theme.dark ? "#16161B" : "white"
                 }
                 Text {
                     visible: !chat.generating
                     anchors.centerIn: parent
                     anchors.verticalCenterOffset: -1
                     text: "↑"
-                    color: "white"
+                    color: Theme.accentInk
                     font.pixelSize: 18
                     font.weight: Font.Bold
                 }
@@ -335,7 +335,7 @@ Rectangle {
         padding: 12
         background: Rectangle {
             radius: 14
-            color: Qt.rgba(1, 1, 1, 0.98)
+            color: Theme.surface
             border.width: 1
             border.color: Theme.border
         }
@@ -367,7 +367,7 @@ Rectangle {
                         radius: 5
                         x: 8
                         anchors.verticalCenter: parent.verticalCenter
-                        color: pickerRow.checked ? Theme.accent : "white"
+                        color: pickerRow.checked ? Theme.accent : Theme.field
                         border.width: pickerRow.checked ? 0 : 1.5
                         border.color: Theme.borderStrong
                         Icon { anchors.centerIn: parent; name: "check"; width: 12; height: 12; visible: pickerRow.checked }

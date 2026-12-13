@@ -86,7 +86,7 @@ Item {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 64
                         radius: Theme.radiusMedium
-                        color: active ? "white" : provArea.containsMouse ? Qt.rgba(1, 1, 1, 0.85) : Qt.rgba(1, 1, 1, 0.55)
+                        color: active ? Theme.surfaceRaised : provArea.containsMouse ? Theme.cardHover : Theme.card
                         border.width: active ? 2 : 1
                         border.color: active ? Theme.accent : Theme.border
                         Column {
@@ -199,7 +199,7 @@ Item {
                     Layout.fillWidth: true
                     implicitHeight: 40
                     radius: Theme.radiusMedium
-                    color: modelArea.containsMouse ? "white" : Theme.field
+                    color: modelArea.containsMouse ? Theme.fieldHover : Theme.field
                     border.width: modelPicker.opened ? 2 : 1
                     border.color: modelPicker.opened ? Theme.accent : Theme.border
                     Behavior on color { ColorAnimation { duration: Theme.animMs } }
@@ -275,7 +275,7 @@ Item {
                             width: parent.width / 3
                             height: parent.height
                             radius: Theme.radiusSmall
-                            color: active ? "white" : speedOpt.containsMouse ? Qt.rgba(1, 1, 1, 0.5) : "transparent"
+                            color: active ? Theme.surfaceRaised : speedOpt.containsMouse ? Theme.hover : "transparent"
                             Behavior on color { ColorAnimation { duration: Theme.animMs } }
                             Column {
                                 anchors.centerIn: parent

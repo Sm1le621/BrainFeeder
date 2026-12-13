@@ -18,30 +18,39 @@ ApplicationWindow {
     font.family: Theme.fontFamily
     font.pixelSize: Theme.fontBody
 
+    // Light/dark palette for controls and the BrainFeederStyle popups (independent of Windows mode)
     palette {
-        window: "#FCFCFE"
+        window: Theme.surface
         windowText: Theme.text
-        base: "#FFFFFF"
-        alternateBase: "#F6F6FA"
+        base: Theme.surface
+        alternateBase: Theme.surfaceRaised
         text: Theme.text
-        button: "#FFFFFF"
+        button: Theme.surfaceRaised
         buttonText: Theme.text
-        brightText: "#FFFFFF"
-        toolTipBase: "#FCFCFE"
+        brightText: Theme.accentInk
+        toolTipBase: Theme.surface
         toolTipText: Theme.text
         highlight: Theme.accent
-        highlightedText: "#FFFFFF"
+        highlightedText: Theme.accentInk
         placeholderText: Theme.textFaint
         light: Theme.accentSoft
-        midlight: "#ECE9FB"
-        mid: "#D9D9E2"
-        dark: "#E2E2EA"
-        shadow: "#B8B8C8"
+        midlight: Theme.selected
+        mid: Theme.borderStrong
+        dark: Theme.border
+        shadow: Theme.shadow
+    }
+
+    // Theme: explicit choice or follow Windows
+    Binding {
+        target: Theme
+        property: "dark"
+        value: settings.theme === "dark" || (settings.theme === "system" && Qt.styleHints.colorScheme === Qt.ColorScheme.Dark)
     }
 
     property int currentPage: 0
     readonly property bool maximized: visibility === Window.Maximized
-    readonly property real bgAlpha: settings.opacity
+    // Transparency off → fully opaque window
+    readonly property real bgAlpha: settings.transparent ? settings.opacity : 1.0
     readonly property var pageTitles: [
         chat.currentTitle || qsTr("New chat"), qsTr("Skills"), qsTr("Additional Materials"), qsTr("Agent"), qsTr("Settings")
     ]
@@ -55,9 +64,9 @@ ApplicationWindow {
         id: frame
         anchors.fill: parent
         radius: win.maximized ? 0 : 14
-        color: Qt.rgba(0.985, 0.985, 0.99, win.bgAlpha)
+        color: Theme.alpha(Theme.windowTint, win.bgAlpha)
         border.width: win.maximized ? 0 : 1
-        border.color: Qt.rgba(1, 1, 1, 0.7)
+        border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(1, 1, 1, 0.7)
 
         RowLayout {
             anchors.fill: parent
@@ -86,7 +95,7 @@ ApplicationWindow {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 radius: 12
-                color: Qt.rgba(1, 1, 1, Math.min(1, win.bgAlpha + 0.34))
+                color: Theme.alpha(Theme.contentTint, Math.min(1, win.bgAlpha + 0.34))
                 border.width: 1
                 border.color: Theme.border
                 clip: true
@@ -140,7 +149,7 @@ ApplicationWindow {
         anchors.fill: parent
         radius: frame.radius
         visible: !appState.dbOk
-        color: Qt.rgba(0.98, 0.98, 0.99, 0.94)
+        color: Theme.alpha(Theme.windowTint, 0.96)
         z: 900
         MouseArea { anchors.fill: parent }
 

@@ -12,9 +12,9 @@ Rectangle {
     signal profileClicked()
 
     radius: 12
-    color: Qt.rgba(1, 1, 1, surfaceAlpha)
+    color: Theme.alpha(Theme.sidebarTint, surfaceAlpha)
     border.width: 1
-    border.color: Qt.rgba(1, 1, 1, 0.6)
+    border.color: Theme.sidebarEdge
 
     ColumnLayout {
         anchors.fill: parent

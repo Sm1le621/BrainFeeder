@@ -57,7 +57,7 @@ Item {
                 required property string preview
                 width: list.width
                 height: 68
-                color: rowArea.containsMouse ? Qt.rgba(1, 1, 1, 0.95) : Qt.rgba(1, 1, 1, 0.72)
+                color: rowArea.containsMouse ? Theme.cardHover : Theme.card
 
                 MouseArea {
                     id: rowArea
@@ -74,13 +74,13 @@ Item {
                     spacing: 14
                     Rectangle {
                         width: 38; height: 38; radius: 10
-                        color: row.mime === "application/pdf" ? "#FDECEC" : "#E8F4FB"
+                        color: row.mime === "application/pdf" ? Theme.dangerSoft : Theme.infoSoft
                         Text {
                             anchors.centerIn: parent
                             text: row.mime === "application/pdf" ? "PDF" : row.mime === "text/markdown" ? "MD" : "TXT"
                             font.pixelSize: 11
                             font.weight: Font.Bold
-                            color: row.mime === "application/pdf" ? Theme.danger : "#2B7BB9"
+                            color: row.mime === "application/pdf" ? Theme.danger : Theme.info
                         }
                     }
                     ColumnLayout {
@@ -128,7 +128,7 @@ Item {
         anchors.margins: 12
         radius: 14
         visible: drop.containsDrag
-        color: Qt.rgba(0.42, 0.36, 0.9, 0.07)
+        color: Theme.alpha(Theme.accent, 0.08)
         border.width: 2
         border.color: Theme.accent
         Text { anchors.centerIn: parent; text: qsTr("Drop files to upload"); color: Theme.accent; font.pixelSize: 18; font.weight: Font.DemiBold }
@@ -153,8 +153,8 @@ Item {
         width: Math.min(page.width - 60, 820)
         height: page.height - 40
         padding: 20
-        Overlay.modal: Rectangle { color: Qt.rgba(0.95, 0.95, 0.97, 0.55) }
-        background: Rectangle { radius: 18; color: Qt.rgba(1, 1, 1, 0.98); border.width: 1; border.color: Theme.border }
+        Overlay.modal: Rectangle { color: Theme.overlay }
+        background: Rectangle { radius: 18; color: Theme.surface; border.width: 1; border.color: Theme.border }
         contentItem: ColumnLayout {
             spacing: 12
             RowLayout {

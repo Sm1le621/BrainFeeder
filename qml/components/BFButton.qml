@@ -28,7 +28,7 @@ Button {
         Text {
             text: root.text
             font: root.font
-            color: root.kind === "primary" ? "white" : root.kind === "danger" ? Theme.danger : Theme.text
+            color: root.kind === "primary" ? Theme.accentInk : root.kind === "danger" ? Theme.danger : Theme.text
             anchors.verticalCenter: parent.verticalCenter
         }
     }
@@ -39,13 +39,13 @@ Button {
             if (root.kind === "primary")
                 return root.down ? Qt.darker(Theme.accent, 1.15) : root.hovered ? Theme.accentHover : Theme.accent
             if (root.kind === "danger")
-                return root.down ? Qt.darker(Theme.dangerSoft, 1.05) : root.hovered ? Theme.dangerSoft : Qt.rgba(1, 1, 1, 0.7)
+                return root.down ? Qt.darker(Theme.dangerSoft, 1.05) : root.hovered ? Theme.dangerSoft : Theme.button
             if (root.kind === "ghost")
                 return root.down ? Theme.pressed : root.hovered ? Theme.hover : "transparent"
-            return root.down ? Theme.pressed : root.hovered ? Qt.rgba(1, 1, 1, 1) : Qt.rgba(1, 1, 1, 0.75)
+            return root.down ? Theme.pressed : root.hovered ? Theme.buttonHover : Theme.button
         }
         border.width: root.kind === "primary" || root.kind === "ghost" ? 0 : 1
-        border.color: root.kind === "danger" ? Qt.rgba(0.9, 0.28, 0.3, 0.35) : Theme.border
+        border.color: root.kind === "danger" ? Theme.alpha(Theme.danger, 0.35) : Theme.border
         Behavior on color { ColorAnimation { duration: Theme.animMs } }
     }
 }

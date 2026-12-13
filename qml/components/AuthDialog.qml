@@ -25,11 +25,11 @@ Popup {
             loginField.forceActiveFocus()
     }
 
-    Overlay.modal: Rectangle { color: Qt.rgba(0.95, 0.95, 0.97, 0.55) }
+    Overlay.modal: Rectangle { color: Theme.overlay }
 
     background: Rectangle {
         radius: 18
-        color: Qt.rgba(1, 1, 1, 0.97)
+        color: Theme.surface
         border.width: 1
         border.color: Theme.border
     }
@@ -91,7 +91,7 @@ Popup {
                         width: (parent.width) / 2
                         height: parent.height
                         radius: Theme.radiusSmall
-                        color: (index === 1) === root.registerMode ? "white" : "transparent"
+                        color: (index === 1) === root.registerMode ? Theme.surfaceRaised : "transparent"
                         Text {
                             anchors.centerIn: parent
                             text: modelData
@@ -155,10 +155,10 @@ Popup {
                 implicitHeight: 18
                 y: (remember.height - height) / 2
                 radius: 5
-                color: remember.checked ? Theme.accent : "white"
+                color: remember.checked ? Theme.accent : Theme.field
                 border.width: remember.checked ? 0 : 1.5
                 border.color: Theme.borderStrong
-                Text { anchors.centerIn: parent; text: "✓"; color: "white"; font.pixelSize: 12; font.bold: true; visible: remember.checked }
+                Text { anchors.centerIn: parent; text: "✓"; color: Theme.accentInk; font.pixelSize: 12; font.bold: true; visible: remember.checked }
             }
             contentItem: Text {
                 text: remember.text

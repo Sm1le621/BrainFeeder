@@ -60,6 +60,7 @@ docker compose up -d                               # поднять Postgres
 
 ## Интерфейс и переводы
 
-- Исходные строки в QML пишутся на английском внутри `qsTr()`. Русский перевод лежит в `i18n/brainfeeder_ru.ts`; скомпилированный `.qm` тоже коммитится.
+- Исходные строки в QML пишутся на английском внутри `qsTr()`. Переводы: `i18n/brainfeeder_ru.ts` и `i18n/brainfeeder_uk.ts`; скомпилированные `.qm` тоже коммитятся.
+- Цвета только через токены `Theme` (светлая/тёмная тема), никаких захардкоженных `"white"`/`#hex` в QML. Иконки — `Icon { name }`, они перекрашиваются провайдером `image://icon` (`bridge/icon_provider.py`).
 - После добавления строк запусти `tools/update_translations.py`, переведи новые записи в `.ts` и запусти скрипт ещё раз.
 - Коды ошибок из Python (`ServiceError.code`, `ProviderError.code`) переводятся в текст в `qml/components/Errors.qml`.

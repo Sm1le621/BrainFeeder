@@ -115,9 +115,9 @@ Popup {
 
     background: Rectangle {
         radius: 14
-        color: "#FCFCFE"
+        color: Theme.surface
         border.width: 1
-        border.color: Qt.rgba(0, 0, 0, 0.09)
+        border.color: Theme.border
     }
 
     contentItem: ColumnLayout {

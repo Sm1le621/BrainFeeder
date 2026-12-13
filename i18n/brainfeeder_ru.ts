@@ -84,57 +84,57 @@
         <translation>Модель</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentPage.qml" line="212"/>
+        <location filename="../qml/pages/AgentPage.qml" line="213"/>
         <source>Choose a model</source>
         <translation>Выберите модель</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentPage.qml" line="253"/>
+        <location filename="../qml/pages/AgentPage.qml" line="254"/>
         <source>Save an API key and press ⟳ to load the available models, or type a model name in the search field.</source>
         <translation>Сохраните API-ключ и нажмите ⟳, чтобы загрузить доступные модели, или введите название модели в поиске.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentPage.qml" line="245"/>
+        <location filename="../qml/pages/AgentPage.qml" line="246"/>
         <source>Load the model list from the provider</source>
         <translation>Загрузить список моделей у провайдера</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentPage.qml" line="260"/>
+        <location filename="../qml/pages/AgentPage.qml" line="261"/>
         <source>Response speed</source>
         <translation>Скорость ответа</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentPage.qml" line="304"/>
+        <location filename="../qml/pages/AgentPage.qml" line="305"/>
         <source>Agent rules</source>
         <translation>Правила агента</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentPage.qml" line="305"/>
+        <location filename="../qml/pages/AgentPage.qml" line="306"/>
         <source>Insert default rules</source>
         <translation>Вставить правила по умолчанию</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentPage.qml" line="315"/>
+        <location filename="../qml/pages/AgentPage.qml" line="316"/>
         <source>System instructions sent with every message. If empty, the default rules shown above are used.</source>
         <translation>Системные инструкции, которые отправляются с каждым сообщением. Если поле пустое, используются правила по умолчанию, показанные выше.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentPage.qml" line="326"/>
+        <location filename="../qml/pages/AgentPage.qml" line="327"/>
         <source>Unsaved changes</source>
         <translation>Есть несохранённые изменения</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentPage.qml" line="331"/>
+        <location filename="../qml/pages/AgentPage.qml" line="332"/>
         <source>Reset</source>
         <translation>Сбросить</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentPage.qml" line="334"/>
+        <location filename="../qml/pages/AgentPage.qml" line="335"/>
         <source>Save settings</source>
         <translation>Сохранить настройки</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AgentPage.qml" line="338"/>
+        <location filename="../qml/pages/AgentPage.qml" line="339"/>
         <source>Agent settings saved</source>
         <translation>Настройки агента сохранены</translation>
     </message>
@@ -373,52 +373,52 @@
         <translation>Модель: %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="224"/>
+        <location filename="../qml/pages/Composer.qml" line="225"/>
         <source>Response speed: %1</source>
         <translation>Скорость ответа: %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="279"/>
+        <location filename="../qml/pages/Composer.qml" line="281"/>
         <source>context ≈ %1k tokens</source>
         <translation>контекст ≈ %1k токенов</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="283"/>
+        <location filename="../qml/pages/Composer.qml" line="285"/>
         <source>Large context: answers will be slower and more expensive, and the model may not fit it all.</source>
         <translation>Большой контекст: ответы будут медленнее и дороже, а модель может не вместить его целиком.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="320"/>
+        <location filename="../qml/pages/Composer.qml" line="322"/>
         <source>Stop</source>
         <translation>Остановить</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="320"/>
+        <location filename="../qml/pages/Composer.qml" line="322"/>
         <source>Send</source>
         <translation>Отправить</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="385"/>
+        <location filename="../qml/pages/Composer.qml" line="387"/>
         <source>Skills</source>
         <translation>Скилы</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="388"/>
+        <location filename="../qml/pages/Composer.qml" line="390"/>
         <source>No skills yet — add them on the Skills page.</source>
         <translation>Скилов пока нет — добавьте их на странице «Скилы».</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="407"/>
+        <location filename="../qml/pages/Composer.qml" line="409"/>
         <source>Additional Materials</source>
         <translation>Доп. материалы</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="410"/>
+        <location filename="../qml/pages/Composer.qml" line="412"/>
         <source>No materials yet — upload them on the Additional Materials page.</source>
         <translation>Материалов пока нет — загрузите их на странице «Доп. материалы».</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="424"/>
+        <location filename="../qml/pages/Composer.qml" line="426"/>
         <source>≈ %1k tokens</source>
         <translation>≈ %1k токенов</translation>
     </message>
@@ -748,68 +748,68 @@
 <context>
     <name>Main</name>
     <message>
-        <location filename="../qml/Main.qml" line="46"/>
+        <location filename="../qml/Main.qml" line="55"/>
         <source>New chat</source>
         <translation>Новый чат</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="46"/>
+        <location filename="../qml/Main.qml" line="55"/>
         <source>Skills</source>
         <translation>Скилы</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="46"/>
+        <location filename="../qml/Main.qml" line="55"/>
         <source>Additional Materials</source>
         <translation>Доп. материалы</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="46"/>
+        <location filename="../qml/Main.qml" line="55"/>
         <source>Agent</source>
         <translation>Агент</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="46"/>
-        <location filename="../qml/Main.qml" line="116"/>
+        <location filename="../qml/Main.qml" line="55"/>
+        <location filename="../qml/Main.qml" line="133"/>
         <source>Settings</source>
         <translation>Настройки</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="117"/>
+        <location filename="../qml/Main.qml" line="134"/>
         <source>Sign out</source>
         <translation>Выйти</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="144"/>
+        <location filename="../qml/Main.qml" line="161"/>
         <source>No connection to the database</source>
         <translation>Нет подключения к базе данных</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="151"/>
+        <location filename="../qml/Main.qml" line="168"/>
         <source>Start Docker Desktop and run this command in the project folder:</source>
         <translation>Запустите Docker Desktop и выполните эту команду в папке проекта:</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="178"/>
+        <location filename="../qml/Main.qml" line="195"/>
         <source>Retry</source>
         <translation>Повторить</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="181"/>
+        <location filename="../qml/Main.qml" line="198"/>
         <source>Quit</source>
         <translation>Выход</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="212"/>
+        <location filename="../qml/Main.qml" line="229"/>
         <source>Google account linked</source>
         <translation>Google-аккаунт привязан</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="213"/>
+        <location filename="../qml/Main.qml" line="230"/>
         <source>Google account unlinked</source>
         <translation>Google-аккаунт отвязан</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="214"/>
+        <location filename="../qml/Main.qml" line="231"/>
         <source>Account deleted</source>
         <translation>Аккаунт удалён</translation>
     </message>
@@ -958,34 +958,47 @@
         <translation>самая быстрая · бесплатно</translation>
     </message>
     <message>
-        <location filename="../qml/components/ModelPicker.qml" line="129"/>
+        <location filename="../qml/components/ModelPicker.qml" line="131"/>
         <source>Search models…</source>
         <translation>Поиск моделей…</translation>
     </message>
     <message>
-        <location filename="../qml/components/ModelPicker.qml" line="200"/>
+        <location filename="../qml/components/ModelPicker.qml" line="202"/>
         <source>Use “%1”</source>
         <translation>Использовать «%1»</translation>
     </message>
     <message>
-        <location filename="../qml/components/ModelPicker.qml" line="248"/>
+        <location filename="../qml/components/ModelPicker.qml" line="250"/>
         <source>Loading models…</source>
         <translation>Загрузка моделей…</translation>
     </message>
     <message>
-        <location filename="../qml/components/ModelPicker.qml" line="249"/>
+        <location filename="../qml/components/ModelPicker.qml" line="251"/>
         <source>Nothing found</source>
         <translation>Ничего не найдено</translation>
     </message>
     <message>
-        <location filename="../qml/components/ModelPicker.qml" line="250"/>
+        <location filename="../qml/components/ModelPicker.qml" line="252"/>
         <source>Add an API key on the Agent page to choose a model.</source>
         <translation>Добавьте API-ключ на странице «Агент», чтобы выбрать модель.</translation>
     </message>
     <message>
-        <location filename="../qml/components/ModelPicker.qml" line="251"/>
+        <location filename="../qml/components/ModelPicker.qml" line="253"/>
         <source>No models yet. Save an API key and refresh the list.</source>
         <translation>Моделей пока нет. Сохраните API-ключ и обновите список.</translation>
+    </message>
+</context>
+<context>
+    <name>OptionPicker</name>
+    <message>
+        <location filename="../qml/components/OptionPicker.qml" line="62"/>
+        <source>Search…</source>
+        <translation>Поиск…</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/OptionPicker.qml" line="148"/>
+        <source>Nothing found</source>
+        <translation>Ничего не найдено</translation>
     </message>
 </context>
 <context>
@@ -1005,160 +1018,205 @@
 <context>
     <name>SettingsPage</name>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="109"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="316"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="135"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="425"/>
         <source>Unlink</source>
         <translation>Отвязать</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="130"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="156"/>
         <source>Settings</source>
         <translation>Настройки</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="143"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="169"/>
         <source>Appearance</source>
         <translation>Внешний вид</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="147"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="175"/>
         <source>Language</source>
         <translation>Язык</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="181"/>
-        <source>Window opacity</source>
-        <translation>Непрозрачность окна</translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="215"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="345"/>
         <source>Blur the background behind the window</source>
         <translation>Размывать фон под окном</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="253"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="362"/>
         <source>Account</source>
         <translation>Аккаунт</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="261"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="370"/>
         <source>Not signed in</source>
         <translation>Вход не выполнен</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="264"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="373"/>
         <source>Sign out</source>
         <translation>Выйти</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="286"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="395"/>
         <source>Google account</source>
         <translation>Google-аккаунт</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="289"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="398"/>
         <source>Continue in the browser window…</source>
         <translation>Продолжите вход в окне браузера…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="290"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="399"/>
         <source>Linked — you can sign in with Google</source>
         <translation>Привязан — можно входить через Google</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="291"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="400"/>
         <source>Google sign-in is not configured</source>
         <translation>Вход через Google не настроен</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="292"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="401"/>
         <source>Not linked</source>
         <translation>Не привязан</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="95"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="302"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="121"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="411"/>
         <source>Cancel</source>
         <translation>Отмена</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="42"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="68"/>
         <source>Delete account “%1”?</source>
         <translation>Удалить аккаунт «%1»?</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="51"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="77"/>
         <source>This cannot be undone. The following will be deleted:</source>
         <translation>Это действие нельзя отменить. Будут удалены:</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="61"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="87"/>
         <source>all chats and messages</source>
         <translation>все чаты и сообщения</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="62"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="88"/>
         <source>skills and additional materials (including the uploaded files)</source>
         <translation>скилы и доп. материалы (вместе с загруженными файлами)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="63"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="89"/>
         <source>agent settings and API keys saved on this computer</source>
         <translation>настройки агента и API-ключи, сохранённые на этом компьютере</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="64"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="90"/>
         <source>the Google account link</source>
         <translation>привязка Google-аккаунта</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="79"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="105"/>
         <source>To confirm, type your nickname: &lt;b&gt;%1&lt;/b&gt;</source>
         <translation>Для подтверждения введите свой ник: &lt;b&gt;%1&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="99"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="125"/>
         <source>Delete forever</source>
         <translation>Удалить навсегда</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="309"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="218"/>
+        <source>Russian</source>
+        <translation>Русский</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="219"/>
+        <source>Ukrainian</source>
+        <translation>Украинский</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="220"/>
+        <source>English</source>
+        <translation>Английский</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="231"/>
+        <source>Theme</source>
+        <translation>Тема</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="242"/>
+        <source>Light</source>
+        <translation>Светлая</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="243"/>
+        <source>Dark</source>
+        <translation>Тёмная</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="244"/>
+        <source>System</source>
+        <translation>Как в системе</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="274"/>
+        <source>Window transparency</source>
+        <translation>Прозрачность окна</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="277"/>
+        <source>See the desktop through the window background</source>
+        <translation>Рабочий стол виден сквозь фон окна</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="301"/>
+        <source>Transparency level</source>
+        <translation>Уровень прозрачности</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="418"/>
         <source>Link</source>
         <translation>Привязать</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="317"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="426"/>
         <source>Unlink Google account?</source>
         <translation>Отвязать Google-аккаунт?</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="318"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="427"/>
         <source>You will still be able to sign in with your nickname or email and password.</source>
         <translation>Вы по-прежнему сможете входить по нику или почте и паролю.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="324"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="433"/>
         <source>This account has no password, so Google cannot be unlinked.</source>
         <translation>У этого аккаунта нет пароля, поэтому Google нельзя отвязать.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="340"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="352"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="449"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="461"/>
         <source>Delete account</source>
         <translation>Удалить аккаунт</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="343"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="452"/>
         <source>Permanently deletes your chats, skills, materials and saved API keys.</source>
         <translation>Безвозвратно удаляет ваши чаты, скилы, материалы и сохранённые API-ключи.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="369"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="478"/>
         <source>About</source>
         <translation>О программе</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="373"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="482"/>
         <source>Chats, skills and materials are stored in PostgreSQL (Docker). API keys are stored in the system credential store.</source>
         <translation>Чаты, скилы и материалы хранятся в PostgreSQL (Docker). API-ключи — в системном хранилище учётных данных.</translation>
     </message>
@@ -1288,32 +1346,32 @@
 <context>
     <name>Theme</name>
     <message>
-        <location filename="../qml/components/Theme.qml" line="26"/>
+        <location filename="../qml/components/Theme.qml" line="56"/>
         <source>Fast</source>
         <translation>Быстро</translation>
     </message>
     <message>
-        <location filename="../qml/components/Theme.qml" line="26"/>
+        <location filename="../qml/components/Theme.qml" line="56"/>
         <source>Deep</source>
         <translation>Глубоко</translation>
     </message>
     <message>
-        <location filename="../qml/components/Theme.qml" line="26"/>
+        <location filename="../qml/components/Theme.qml" line="56"/>
         <source>Balanced</source>
         <translation>Баланс</translation>
     </message>
     <message>
-        <location filename="../qml/components/Theme.qml" line="29"/>
+        <location filename="../qml/components/Theme.qml" line="59"/>
         <source>Answers quickly, minimal reasoning</source>
         <translation>Быстрый ответ, минимум размышлений</translation>
     </message>
     <message>
-        <location filename="../qml/components/Theme.qml" line="30"/>
+        <location filename="../qml/components/Theme.qml" line="60"/>
         <source>Thinks longer for hard questions</source>
         <translation>Дольше думает над сложными вопросами</translation>
     </message>
     <message>
-        <location filename="../qml/components/Theme.qml" line="31"/>
+        <location filename="../qml/components/Theme.qml" line="61"/>
         <source>Good balance of speed and quality</source>
         <translation>Баланс скорости и качества</translation>
     </message>
