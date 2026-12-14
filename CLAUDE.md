@@ -54,13 +54,14 @@ docker compose up -d                               # поднять Postgres
 .\.venv\Scripts\python.exe -m brainfeeder         # запуск приложения
 .\.venv\Scripts\python.exe -m pytest               # тесты
 .\.venv\Scripts\python.exe tools\update_translations.py  # обновить i18n/*.ts из QML и собрать .qm
-.\.venv\Scripts\python.exe tools\build.py                # сборка dist\BrainFeeder\BrainFeeder.exe + zip (PyInstaller)
+.\.venv\Scripts\python.exe tools\build.py                # сборка dist\BrainFeeder\BrainFeeder.exe + zip (на Linux — tar.gz)
 ```
 
 ## Сборка
 
 - `packaging/BrainFeeder.spec` — onedir-сборка PyInstaller (зависимости: `requirements-build.txt`); в неё входят `qml/`, `i18n/`, `migrations/`. Модули, которые импортируют только файлы миграций, перечисляются в `hiddenimports`.
 - Пути к ресурсам — только через `config.QML_DIR` / `I18N_DIR` / `MIGRATIONS_DIR` (в exe они лежат в `sys._MEIPASS`).
+- Сборка для Windows и Linux из одного spec; CI собирает обе (Linux — на ubuntu-22.04), тег `v*` публикует Release с обоими архивами.
 - Qt WebEngine входит в сборку. После сборки `tools/build.py` запускает `BrainFeeder.exe --selftest-web` (проверка песочницы); сборка падает, если проверка не прошла (`--no-selftest` — пропустить).
 - Собранное приложение — только клиент: ему не нужны `.env` и Docker; миграции применяет сервер при старте (`db/migrate.py`).
 - Проект лежит в OneDrive: промежуточные файлы сборки уходят во временную папку, старая `dist\BrainFeeder` удаляется с повторами.

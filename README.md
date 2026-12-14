@@ -37,7 +37,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m brainfeeder
 ```
 
-Или скачайте готовый `BrainFeeder-…-win64.zip` со страницы Releases / Actions. Приложению не нужны Docker и `.env`: адрес сервера указывается в окне входа («Сервер: … · Изменить»), по умолчанию `http://127.0.0.1:8000`.
+Или скачайте готовую сборку со страницы Releases / Actions: `BrainFeeder-…-win64.zip` для Windows или `BrainFeeder-…-linux-x86_64.tar.gz` для Linux (распакуйте и запустите `BrainFeeder/BrainFeeder`). Приложению не нужны Docker и `.env`: адрес сервера указывается в окне входа («Сервер: … · Изменить»), по умолчанию `http://127.0.0.1:8000`.
 
 ## Гостевой режим
 
@@ -51,14 +51,16 @@ python -m venv .venv
 
 Настройка OAuth-клиента описана в [docs/google-oauth.md](docs/google-oauth.md). Client ID и secret указываются в `.env` **сервера**; приложение получает Client ID с сервера, а обмен кода на токен делает сервер.
 
-## Сборка (.exe)
+## Сборка (Windows и Linux)
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements-build.txt
 .\.venv\Scripts\python.exe tools\build.py
 ```
 
-Результат: `dist\BrainFeeder\BrainFeeder.exe` и архив `dist\BrainFeeder-<версия>-win64.zip`. На GitHub сборка выполняется автоматически при каждом push (вкладка Actions), а тег `v*` публикует Release.
+Результат: `dist\BrainFeeder\BrainFeeder.exe` и архив `dist\BrainFeeder-<версия>-win64.zip`. На Linux та же команда (`.venv/bin/python tools/build.py`) даёт `dist/BrainFeeder/BrainFeeder` и `BrainFeeder-<версия>-linux-x86_64.tar.gz`. На GitHub обе сборки выполняются автоматически при каждом push (вкладка Actions), а тег `v*` публикует Release с обоими архивами.
+
+Linux-сборка собирается на Ubuntu 22.04 и запускается на дистрибутивах с glibc 2.35+. Ключи API хранятся в системном хранилище (GNOME Keyring / KWallet через Secret Service).
 
 ## Тесты
 

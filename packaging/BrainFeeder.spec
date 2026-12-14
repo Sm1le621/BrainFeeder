@@ -1,11 +1,13 @@
 # -*- mode: python ; coding: utf-8 -*-
-# PyInstaller spec for BrainFeeder (onedir build: dist/BrainFeeder/BrainFeeder.exe).
-# Build with:  .venv\Scripts\python.exe tools\build.py
+# PyInstaller spec for BrainFeeder (onedir build: dist/BrainFeeder/BrainFeeder[.exe]), Windows and Linux.
+# Build with:  .venv\Scripts\python.exe tools\build.py   (Linux: .venv/bin/python tools/build.py)
+import sys
 from pathlib import Path
 
 from PyInstaller.utils.hooks import collect_submodules
 
 ROOT = Path(SPECPATH).parent
+WINDOWS = sys.platform == "win32"
 
 datas = [
     (str(ROOT / "qml"), "qml"),            # QML UI, icons, BrainFeederStyle
@@ -17,9 +19,10 @@ datas = [
 hiddenimports = (
     collect_submodules("brainfeeder")
     + collect_submodules("google.genai")
+    # keyring picks its backend at runtime: Windows Credential Manager, or Secret Service / KWallet on Linux
+    + collect_submodules("keyring.backends")
     + [
         "sqlalchemy.dialects.sqlite.pysqlite", "sqlite3",  # guest mode: local SQLite database
-        "keyring.backends.Windows",                 # Windows Credential Manager backend
         "PySide6.QtSvg",                            # icon provider
         # simulation sandbox (bridge/web_sandbox.py); the WebEngine bindings also load PrintSupport,
         # which needs the QtWidgets bindings (Qt6Widgets.dll is bundled anyway)
@@ -60,8 +63,9 @@ _UNUSED_QML = ("QtWebView", "QtQuick3D", "Qt3D", "QtCharts", "QtDataVisualizatio
 
 def _keep(entry):
     path = entry[0].replace("\\", "/")
-    if "PySide6/qml/" in path:
-        return not any(f"PySide6/qml/{name}" in path for name in _UNUSED_QML)
+    for qml_root in ("PySide6/qml/", "PySide6/Qt/qml/"):  # Windows / Linux wheel layout
+        if qml_root in path:
+            return not any(f"{qml_root}{name}" in path for name in _UNUSED_QML)
     return True
 
 
@@ -76,8 +80,8 @@ exe = EXE(
     [],
     exclude_binaries=True,
     name="BrainFeeder",
-    icon=str(ROOT / "packaging" / "app.ico"),
-    console=False,          # windowed app, logs go to %APPDATA%/BrainFeeder/logs
+    icon=str(ROOT / "packaging" / "app.ico") if WINDOWS else None,
+    console=False,          # windowed app, logs go to %APPDATA%/BrainFeeder/logs (~/.local/share on Linux)
     debug=False,
     strip=False,
     upx=False,

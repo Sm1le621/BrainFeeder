@@ -1,9 +1,10 @@
-"""Build BrainFeeder.exe with PyInstaller and zip it.
+"""Build BrainFeeder with PyInstaller and pack it (Windows: zip, Linux: tar.gz).
 
-Usage:  .venv\\Scripts\\python.exe tools\\build.py [--no-selftest]
-Result: dist/BrainFeeder/BrainFeeder.exe and dist/BrainFeeder-<version>-win64.zip
+Usage:  .venv\\Scripts\\python.exe tools\\build.py [--no-selftest]   (Linux: .venv/bin/python)
+Result: dist/BrainFeeder/BrainFeeder.exe + dist/BrainFeeder-<version>-win64.zip, or
+        dist/BrainFeeder/BrainFeeder + dist/BrainFeeder-<version>-linux-x86_64.tar.gz
 
-After building, `BrainFeeder.exe --selftest-web` checks that Qt WebEngine is bundled and the
+After building, `BrainFeeder --selftest-web` checks that Qt WebEngine is bundled and the
 simulation sandbox holds; the build fails if it doesn't.
 
 The build contains no secrets. On the target computer the app reads its settings from
@@ -13,6 +14,7 @@ The build contains no secrets. On the target computer the app reads its settings
 from __future__ import annotations
 
 import os
+import platform
 import shutil
 import stat
 import subprocess
@@ -25,6 +27,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from brainfeeder.config import VERSION  # noqa: E402
+
+WINDOWS = sys.platform == "win32"
+PLATFORM = "win64" if WINDOWS else f"{sys.platform.rstrip('0123456789')}-{platform.machine().lower()}"
+EXE_NAME = "BrainFeeder.exe" if WINDOWS else "BrainFeeder"
 
 
 def folder_size(path: Path) -> int:
@@ -53,10 +59,11 @@ def selftest(exe: Path) -> None:
     if "--no-selftest" in sys.argv[1:]:
         print("Skipping the web selftest (--no-selftest)")
         return
-    print("Running BrainFeeder.exe --selftest-web ...")
+    print(f"Running {exe.name} --selftest-web ...")
     code = subprocess.run([str(exe), "--selftest-web"], timeout=180).returncode
     if code != 0:
-        raise SystemExit(f"Web selftest failed (exit code {code}); details in %APPDATA%\\BrainFeeder\\logs\\brainfeeder.log")
+        raise SystemExit(f"Web selftest failed (exit code {code}); details in BrainFeeder/logs/brainfeeder.log "
+                         "in the app data folder (%APPDATA% on Windows, ~/.local/share on Linux)")
     print("Web selftest passed")
 
 
@@ -71,9 +78,12 @@ def main() -> None:
         check=True,
     )
     app_dir = dist / "BrainFeeder"
-    selftest(app_dir / "BrainFeeder.exe")
-    archive = shutil.make_archive(str(dist / f"BrainFeeder-{VERSION}-win64"), "zip", root_dir=dist, base_dir="BrainFeeder")
-    print(f"\nBuilt {app_dir / 'BrainFeeder.exe'} ({folder_size(app_dir) / 1e6:.0f} MB)")
+    selftest(app_dir / EXE_NAME)
+    # tar.gz on Linux keeps the executable bits that a zip made here would lose
+    archive = shutil.make_archive(
+        str(dist / f"BrainFeeder-{VERSION}-{PLATFORM}"), "zip" if WINDOWS else "gztar", root_dir=dist, base_dir="BrainFeeder"
+    )
+    print(f"\nBuilt {app_dir / EXE_NAME} ({folder_size(app_dir) / 1e6:.0f} MB)")
     print(f"Zip   {archive} ({Path(archive).stat().st_size / 1e6:.0f} MB)")
 
 
