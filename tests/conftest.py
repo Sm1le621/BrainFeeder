@@ -58,6 +58,14 @@ def tmp_data_dir(tmp_path, monkeypatch):
     return tmp_path
 
 
+@pytest.fixture(autouse=True)
+def keep_db_engine():
+    """A test that opens a guest database (LocalApi) switches the global engine: put it back."""
+    saved = db_session.current()
+    yield
+    db_session.restore(saved)
+
+
 @pytest.fixture(scope="session")
 def _test_engine():
     url = config.test_database_url()
