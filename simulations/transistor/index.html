@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Transistor amplifier</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bf-bg, #fff); color: var(--bf-text, #222);
+               font: 12px system-ui, sans-serif; }
+  canvas { display: block; width: 100%; height: 100%; }
+</style>
+<script src="/_bf/bf-sim.js"></script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+"use strict";
+// Common-emitter amplifier with fixed base bias (Rb from Vcc), NPN transistor:
+//   rest base current   Ib = (Vcc − 0.7 V) / Rb
+//   collector current   Ic(Vce, ib) = β·ib·(1 + Vce/VA)·(1 − e^(−Vce/0.08 V))   (saturation knee near 0.2 V)
+//   output circuit      Vce = Vcc − Rc·Ic        → solved by bisection (monotonic)
+//   signal              ib(t) = Ib + vin(t) / (Rs + rπ),  rπ = VT / Ib,  Rs = 1 kΩ,  ib ≥ 0
+// The signal is a sine shown slowed down to 0.5 Hz; the gain is measured over each full period.
+const VT = 0.025852, VBE = 0.7, RS = 1000, VK = 0.08, FREQ = 0.5, SAT_V = 0.3;
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+
+const TEXT = {
+  en: { curves: "Output characteristics", signals: "Signals (slowed down)", ib: "Ib", vin: "input ±%1 mV", vout: "output ±%1 V",
+        active: "active mode", saturation: "saturation", cutoff: "cutoff", load: "load line", clipSat: "clipped: saturation",
+        clipCut: "clipped: cutoff", clipBoth: "clipped: saturation and cutoff", ua: "µA", ma: "mA", v: "V", vce: "Vce" },
+  ru: { curves: "Выходные характеристики", signals: "Сигналы (замедлены)", ib: "Iб", vin: "вход ±%1 мВ", vout: "выход ±%1 В",
+        active: "активный режим", saturation: "насыщение", cutoff: "отсечка", load: "линия нагрузки", clipSat: "ограничение: насыщение",
+        clipCut: "ограничение: отсечка", clipBoth: "ограничение: насыщение и отсечка", ua: "мкА", ma: "мА", v: "В", vce: "Uкэ" },
+  uk: { curves: "Вихідні характеристики", signals: "Сигнали (сповільнені)", ib: "Iб", vin: "вхід ±%1 мВ", vout: "вихід ±%1 В",
+        active: "активний режим", saturation: "насичення", cutoff: "відсічка", load: "лінія навантаження", clipSat: "обмеження: насичення",
+        clipCut: "обмеження: відсічка", clipBoth: "обмеження: насичення і відсічка", ua: "мкА", ma: "мА", v: "В", vce: "Uке" },
+};
+function tr(key) { return (TEXT[BF.lang] || TEXT.en)[key]; }
+function fmt(s, ...args) { return args.reduce((acc, a, i) => acc.replace("%" + (i + 1), a), s); }
+function num(v, d) { return v.toLocaleString(BF.lang === "en" ? "en" : BF.lang, { maximumFractionDigits: d }); }
+function p(id) { return BF.param(id); }
+function color(name, fallback) { return BF.theme[name] || fallback; }
+
+function ic(v, ib) {
+  if (ib <= 0) return 0;
+  return p("beta") * ib * (1 + v / p("early_v")) * (1 - Math.exp(-v / VK));
+}
+function solveVce(ib) {
+  const vcc = p("vcc_v"), rc = p("rc_kohm") * 1e3;
+  let lo = 0, hi = vcc;
+  for (let i = 0; i < 60; i++) {
+    const m = (lo + hi) / 2;
+    if (m - (vcc - rc * ic(m, ib)) > 0) hi = m; else lo = m;
+  }
+  return (lo + hi) / 2;
+}
+
+let Q, time, vin, ibNow, vceNow, lo, hi, satSeen, cutSeen, gain, amplitude, clipping, period, trace;
+
+function operatingPoint() {
+  const ib = Math.max(p("vcc_v") - VBE, 0) / (p("rb_kohm") * 1e3);
+  const vce = solveVce(ib), i = ic(vce, ib);
+  const region = ib <= 0 ? "cutoff" : vce < SAT_V ? "saturation" : "active";
+  const rpi = ib > 0 ? VT / ib : Infinity;
+  const ro = i > 0 ? (p("early_v") + vce) / i : Infinity, rc = p("rc_kohm") * 1e3;
+  const gainFormula = region === "active" ? (i / ib) * (rc * ro / (rc + ro)) / (RS + rpi) : null;
+  return { ib, vce, ic: i, region, rpi, gainFormula };
+}
+
+function resetMeasurement() { lo = null; hi = null; satSeen = false; cutSeen = false; gain = null; amplitude = null; trace = []; }
+function recompute() { Q = operatingPoint(); resetMeasurement(); period = Math.floor(time * FREQ); }
+function reset() { time = 0; clipping = "none"; recompute(); }
+
+function step(dt) {
+  vin = p("signal_mv") / 1000 * Math.sin(2 * Math.PI * FREQ * time);
+  ibNow = Q.ib > 0 ? Q.ib + vin / (RS + Q.rpi) : 0;
+  if (ibNow <= 0) { ibNow = 0; if (p("signal_mv") > 0) cutSeen = true; }
+  vceNow = solveVce(ibNow);
+  if (vceNow < SAT_V && p("signal_mv") > 0) satSeen = true;
+  lo = lo === null ? vceNow : Math.min(lo, vceNow);
+  hi = hi === null ? vceNow : Math.max(hi, vceNow);
+  trace.push([time, vin, vceNow]);
+  while (trace.length && trace[0][0] < time - 2 / FREQ) trace.shift();
+  time += dt;
+  const k = Math.floor(time * FREQ);
+  if (k > period) {   // a full period of the signal has passed
+    period = k;
+    const amp = p("signal_mv") / 1000;
+    amplitude = (hi - lo) / 2;
+    gain = amp > 0 ? amplitude / amp : null;
+    const now = satSeen && cutSeen ? "both" : satSeen ? "saturation" : cutSeen ? "cutoff" : "none";
+    if (now !== clipping) {
+      BF.event(now === "none" ? "clipping_stopped" : "clipping_started", { kind: now, vce_min_v: +lo.toFixed(3), vce_max_v: +hi.toFixed(3) });
+      clipping = now;
+    }
+    lo = null; hi = null; satSeen = false; cutSeen = false;
+  }
+}
+
+function report() {
+  BF.state({
+    ib_ua: Q.ib * 1e6, ic_ma: Q.ic * 1e3, vce_v: Q.vce, region: Q.region, power_mw: Q.vce * Q.ic * 1e3,
+    vout_amplitude_v: amplitude, gain_measured: gain, gain_formula: Q.gainFormula, clipping,
+  });
+}
+
+// ---- drawing ----
+function axes(x0, y0, w, h) {
+  ctx.strokeStyle = color("border", "#ccc"); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0, y0 + h); ctx.lineTo(x0 + w, y0 + h); ctx.stroke();
+}
+
+function drawCurves(x0, y0, w, h) {
+  ctx.fillStyle = color("muted", "#888");
+  ctx.fillText(tr("curves"), x0 + 10, y0 + 16);
+  const L = x0 + 46, T = y0 + 40, W = w - 46 - 16, H = h - 40 - 30;
+  const vcc = p("vcc_v"), rc = p("rc_kohm") * 1e3;
+  const factors = [0.4, 0.7, 1, 1.3, 1.6];
+  const ibs = Q.ib > 0 ? factors.map(f => f * Q.ib) : [5e-6, 10e-6, 15e-6, 20e-6, 25e-6];
+  const vMax = vcc * 1.08;
+  const iMax = Math.max(vcc / rc, ic(vMax, ibs[ibs.length - 1])) * 1.12;
+  const X = v => L + v / vMax * W, Y = i => T + H - i / iMax * H;
+  axes(L, T, W, H);
+  ctx.fillStyle = color("muted", "#888");
+  ctx.textAlign = "right";
+  for (const f of [0.5, 1]) ctx.fillText(num(iMax * f * 1e3, 1), L - 4, Y(iMax * f) + 4);
+  ctx.fillText(tr("ma"), L - 4, T - 14);
+  ctx.textAlign = "center";
+  for (const f of [0.5, 1]) ctx.fillText(num(vcc * f, 1), X(vcc * f), T + H + 14);
+  ctx.fillText(tr("vce") + ", " + tr("v"), L + W / 2, T + H + 26);
+  ctx.textAlign = "left";
+  // curves Ic(Vce) for several base currents; the one at rest is highlighted
+  ibs.forEach((ib, n) => {
+    const isQ = Q.ib > 0 && n === 2;
+    ctx.strokeStyle = isQ ? color("accent", "#6c5ce7") : color("muted", "#999");
+    ctx.lineWidth = isQ ? 2 : 1; ctx.globalAlpha = isQ ? 1 : 0.7;
+    ctx.beginPath();
+    for (let k = 0; k <= 80; k++) { const v = vMax * k / 80; k ? ctx.lineTo(X(v), Y(ic(v, ib))) : ctx.moveTo(X(v), Y(ic(v, ib))); }
+    ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.fillStyle = isQ ? color("accent", "#6c5ce7") : color("muted", "#999");
+    ctx.fillText(`${tr("ib")} ${num(ib * 1e6, 1)} ${tr("ua")}`, X(vMax) - 70, Y(ic(vMax, ib)) - 4);
+  });
+  // load line Vce = Vcc − Rc·Ic
+  ctx.strokeStyle = color("text", "#333"); ctx.setLineDash([5, 4]); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(X(0), Y(vcc / rc)); ctx.lineTo(X(vcc), Y(0)); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = color("muted", "#888"); ctx.fillText(tr("load"), X(vcc * 0.06) + 8, Y(vcc / rc * 0.94) + 4);   // above the curves
+  // the swing of the operating point during the last period, the point at rest and now
+  if (trace.length > 1) {
+    const vs = trace.map(t => t[2]), a = Math.min(...vs), b = Math.max(...vs);
+    ctx.strokeStyle = color("success", "#2e9e5b"); ctx.lineWidth = 4; ctx.globalAlpha = 0.5;
+    ctx.beginPath(); ctx.moveTo(X(a), Y((vcc - a) / rc)); ctx.lineTo(X(b), Y((vcc - b) / rc)); ctx.stroke(); ctx.globalAlpha = 1;
+  }
+  ctx.fillStyle = color("accent", "#6c5ce7");
+  ctx.beginPath(); ctx.arc(X(Q.vce), Y(Q.ic), 5, 0, 2 * Math.PI); ctx.fill();
+  if (vceNow !== undefined) {
+    ctx.fillStyle = color("success", "#2e9e5b");
+    ctx.beginPath(); ctx.arc(X(vceNow), Y((vcc - vceNow) / rc), 3.5, 0, 2 * Math.PI); ctx.fill();
+  }
+  // the mode at rest
+  const modeColor = Q.region === "active" ? color("success", "#2e9e5b") : Q.region === "saturation" ? color("warning", "#c9790a") : color("danger", "#e5484d");
+  ctx.fillStyle = modeColor; ctx.textAlign = "right";
+  ctx.fillText(tr(Q.region), x0 + w - 12, y0 + 16); ctx.textAlign = "left";
+}
+
+function drawSignals(x0, y0, w, h) {
+  ctx.fillStyle = color("muted", "#888");
+  ctx.fillText(tr("signals"), x0 + 10, y0 + 16);
+  const L = x0 + 12, W = w - 24, mid = y0 + 28 + (h - 40) / 2, half = (h - 48) / 2;
+  ctx.strokeStyle = color("border", "#ccc"); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(L, mid); ctx.lineTo(L + W, mid); ctx.stroke();
+  if (trace.length < 2) return;
+  const t1 = trace[trace.length - 1][0], span = 2 / FREQ;
+  const X = t => L + W - (t1 - t) / span * W;
+  const amp = p("signal_mv") / 1000 || 1e-3;
+  const outs = trace.map(t => t[2] - Q.vce), outAmp = Math.max(...outs.map(Math.abs), 1e-3);
+  const plot = (values, scale, stroke, width) => {
+    ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.beginPath();
+    trace.forEach((t, k) => { const x = X(t[0]), y = mid - values[k] / scale * half; k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+    ctx.stroke();
+  };
+  plot(trace.map(t => t[1]), amp, color("muted", "#999"), 1.2);
+  plot(outs, outAmp, color("accent", "#6c5ce7"), 2);
+  ctx.fillStyle = color("muted", "#999");
+  ctx.fillText(fmt(tr("vin"), num(p("signal_mv"), 0)), L, y0 + h - 8);
+  ctx.fillStyle = color("accent", "#6c5ce7");
+  ctx.fillText(fmt(tr("vout"), num(outAmp, 2)), L + 120, y0 + h - 8);
+  if (clipping !== "none") {
+    ctx.fillStyle = color("warning", "#c9790a"); ctx.textAlign = "right";
+    const label = tr(clipping === "cutoff" ? "clipCut" : clipping === "both" ? "clipBoth" : "clipSat");
+    ctx.fillText(label, x0 + w - 12, y0 + 16); ctx.textAlign = "left";
+  }
+}
+
+function draw() {
+  const dpr = window.devicePixelRatio || 1;
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  ctx.font = "12px system-ui, sans-serif";
+  const view = p("view");
+  if (view === "curves") drawCurves(0, 0, w, h);
+  else if (view === "signals") drawSignals(0, 0, w, h);
+  else {
+    const topH = Math.round(h * 0.62);
+    drawCurves(0, 0, w, topH);
+    ctx.strokeStyle = color("border", "#ccc"); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, topH + 0.5); ctx.lineTo(w, topH + 0.5); ctx.stroke();
+    drawSignals(0, topH, w, h - topH);
+  }
+  report();
+}
+
+BF.ready(() => {
+  reset();
+  BF.on("param", id => { if (id !== "view") recompute(); });
+  BF.on("reset", reset);
+  BF.loop(step, draw, 0.002);
+});
+</script>
+</body>
+</html>

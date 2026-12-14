@@ -1,0 +1,54 @@
+{
+  "format": 1,
+  "id": "transistor",
+  "name": {"en": "Transistor amplifier", "ru": "Транзисторный усилитель", "uk": "Транзисторний підсилювач"},
+  "version": "1.0.0",
+  "subject": "electronics",
+  "topics": ["bipolar transistor", "output characteristics", "load line", "operating point", "common emitter", "voltage gain", "clipping", "Early effect"],
+  "description": {
+    "en": "An NPN transistor in a common-emitter amplifier with fixed base bias: output characteristics, the load line and the operating point, the input and output signals, gain and clipping. Model: Vbe = 0.7 V, collector current β·Ib·(1 + Vce/VA) with a saturation knee near 0.2 V, signal source resistance 1 kΩ.",
+    "ru": "NPN-транзистор в усилителе с общим эмиттером и фиксированным током базы: выходные характеристики, линия нагрузки и рабочая точка, входной и выходной сигналы, усиление и ограничение. Модель: Uбэ = 0,7 В, ток коллектора β·Iб·(1 + Uкэ/VA) с изломом насыщения около 0,2 В, сопротивление источника сигнала 1 кОм.",
+    "uk": "NPN-транзистор у підсилювачі зі спільним емітером і фіксованим струмом бази: вихідні характеристики, лінія навантаження і робоча точка, вхідний і вихідний сигнали, підсилення та обмеження. Модель: Uбе = 0,7 В, струм колектора β·Iб·(1 + Uке/VA) зі зламом насичення близько 0,2 В, опір джерела сигналу 1 кОм."
+  },
+  "author": "BrainFeeder",
+  "license": "CC-BY-4.0",
+  "params": [
+    {"id": "vcc_v", "label": {"en": "Supply voltage Vcc", "ru": "Напряжение питания Uпит", "uk": "Напруга живлення Uжив"},
+     "type": "number", "min": 3, "max": 20, "step": 0.5, "default": 12, "unit": {"en": "V", "ru": "В", "uk": "В"}},
+    {"id": "rb_kohm", "label": {"en": "Base resistor Rb", "ru": "Резистор базы Rб", "uk": "Резистор бази Rб"},
+     "type": "number", "min": 50, "max": 2000, "step": 10, "default": 470, "unit": {"en": "kΩ", "ru": "кОм", "uk": "кОм"}},
+    {"id": "rc_kohm", "label": {"en": "Collector resistor Rc", "ru": "Резистор коллектора Rк", "uk": "Резистор колектора Rк"},
+     "type": "number", "min": 0.2, "max": 10, "step": 0.1, "default": 2.2, "unit": {"en": "kΩ", "ru": "кОм", "uk": "кОм"}},
+    {"id": "beta", "label": {"en": "Current gain β (hFE)", "ru": "Коэффициент усиления β (h21э)", "uk": "Коефіцієнт підсилення β (h21е)"},
+     "type": "number", "min": 20, "max": 400, "step": 5, "default": 100},
+    {"id": "early_v", "label": {"en": "Early voltage VA", "ru": "Напряжение Эрли VA", "uk": "Напруга Ерлі VA"},
+     "type": "number", "min": 20, "max": 300, "step": 10, "default": 100, "unit": {"en": "V", "ru": "В", "uk": "В"}},
+    {"id": "signal_mv", "label": {"en": "Input signal amplitude", "ru": "Амплитуда входного сигнала", "uk": "Амплітуда вхідного сигналу"},
+     "type": "number", "min": 0, "max": 100, "step": 1, "default": 10, "unit": {"en": "mV", "ru": "мВ", "uk": "мВ"}},
+    {"id": "view", "label": {"en": "View", "ru": "Вид", "uk": "Вигляд"}, "type": "choice", "default": "both",
+     "options": [
+       {"value": "both", "label": {"en": "Characteristics and signals", "ru": "Характеристики и сигналы", "uk": "Характеристики і сигнали"}},
+       {"value": "curves", "label": {"en": "Output characteristics", "ru": "Выходные характеристики", "uk": "Вихідні характеристики"}},
+       {"value": "signals", "label": {"en": "Signals", "ru": "Сигналы", "uk": "Сигнали"}}
+     ]}
+  ],
+  "outputs": [
+    {"id": "ib_ua", "label": {"en": "Base current at rest Ib", "ru": "Ток базы в покое Iб", "uk": "Струм бази у спокої Iб"}, "unit": {"en": "µA", "ru": "мкА", "uk": "мкА"}},
+    {"id": "ic_ma", "label": {"en": "Collector current at rest Ic", "ru": "Ток коллектора в покое Iк", "uk": "Струм колектора у спокої Iк"}, "unit": {"en": "mA", "ru": "мА", "uk": "мА"}},
+    {"id": "vce_v", "label": {"en": "Collector–emitter voltage at rest", "ru": "Напряжение коллектор–эмиттер в покое", "uk": "Напруга колектор–емітер у спокої"}, "unit": {"en": "V", "ru": "В", "uk": "В"}},
+    {"id": "region", "label": {"en": "Mode at rest (active / saturation / cutoff)", "ru": "Режим в покое (active / saturation / cutoff)", "uk": "Режим у спокої (active / saturation / cutoff)"}},
+    {"id": "power_mw", "label": {"en": "Power in the transistor", "ru": "Мощность на транзисторе", "uk": "Потужність на транзисторі"}, "unit": {"en": "mW", "ru": "мВт", "uk": "мВт"}},
+    {"id": "vout_amplitude_v", "label": {"en": "Output amplitude (measured)", "ru": "Амплитуда на выходе (измеренная)", "uk": "Амплітуда на виході (виміряна)"}, "unit": {"en": "V", "ru": "В", "uk": "В"}},
+    {"id": "gain_measured", "label": {"en": "Voltage gain (measured)", "ru": "Усиление по напряжению (измеренное)", "uk": "Підсилення за напругою (виміряне)"}},
+    {"id": "gain_formula", "label": {"en": "Small-signal formula β·(Rc‖ro)/(Rs + rπ)", "ru": "Формула малого сигнала β·(Rк‖ro)/(Rs + rπ)", "uk": "Формула малого сигналу β·(Rк‖ro)/(Rs + rπ)"}},
+    {"id": "clipping", "label": {"en": "Clipping (none / saturation / cutoff / both)", "ru": "Ограничение (none / saturation / cutoff / both)", "uk": "Обмеження (none / saturation / cutoff / both)"}}
+  ],
+  "checks": [
+    {"params": {}, "after_s": 2.6,
+     "expect": {"ib_ua": [24.0426, 0.01], "ic_ma": [2.5575, 0.001], "vce_v": [6.3735, 0.001],
+                "gain_formula": [107.10, 0.05], "gain_measured": [107.11, 1.0], "power_mw": [16.30, 0.01]}},
+    {"params": {"rb_kohm": 100}, "after_s": 2.6, "expect": {"vce_v": [0.0524, 0.001], "gain_measured": [0.535, 0.1]}},
+    {"params": {"beta": 200}, "after_s": 2.6, "expect": {"ic_ma": [4.8703, 0.001], "vce_v": [1.2853, 0.001], "gain_measured": [152.8, 2]}},
+    {"params": {"signal_mv": 60}, "after_s": 2.6, "expect": {"gain_measured": [96.74, 1.5]}}
+  ]
+}
