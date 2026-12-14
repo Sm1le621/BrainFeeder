@@ -26,6 +26,9 @@ I18N_DIR = RESOURCE_ROOT / "i18n"
 MIGRATIONS_DIR = RESOURCE_ROOT / "migrations"
 # Built-in agent modes (*.md): inside the package in development, a data folder in the exe
 MODES_DIR = RESOURCE_ROOT / "modes" if FROZEN else Path(__file__).resolve().parent / "modes"
+# Built-in simulations (<id>/manifest.json + index.html) and the files served to them at /_bf/
+SIMS_DIR = RESOURCE_ROOT / "simulations"
+SIM_LIB_DIR = SIMS_DIR / "_bf"
 
 
 def data_dir() -> Path:

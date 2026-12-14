@@ -33,6 +33,7 @@ from PySide6.QtWebEngineCore import (
     QWebEngineUrlSchemeHandler,
 )
 
+from brainfeeder import config
 from brainfeeder.bridge import log
 
 SCHEME = "bfsim"
@@ -46,6 +47,7 @@ CHROMIUM_FLAGS = (
     "--proxy-bypass-list=<-loopback>",       # ...including requests to localhost
     "--webrtc-ip-handling-policy=disable_non_proxied_udp",
 )
+LIB_PREFIX = "/_bf/"  # shared files (the simulation SDK) every mounted host gets at its own origin
 HOST_RE = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$")
 MAX_FILE_BYTES = 64 * 1024 * 1024
 _MIME = {
@@ -117,17 +119,26 @@ def mime_type(path: Path) -> str:
 class SchemeHandler(QWebEngineUrlSchemeHandler):
     """Serves bfsim://<host>/<path> from the folder mounted for <host>."""
 
-    def __init__(self, parent: QObject | None = None) -> None:
+    def __init__(self, parent: QObject | None = None, lib_root: Path | None = None) -> None:
         super().__init__(parent)
         self.roots: dict[str, Path] = {}
+        self.lib_root = lib_root
+
+    def locate(self, host: str, url_path: str) -> Path | None:
+        """The file for bfsim://<host><url_path>: /_bf/... from the shared folder, the rest from the host's."""
+        root = self.roots.get(host.lower())
+        if root is None:
+            return None
+        if url_path.startswith(LIB_PREFIX):
+            return resolve_file(self.lib_root, url_path[len(LIB_PREFIX):]) if self.lib_root else None
+        return resolve_file(root, url_path)
 
     def requestStarted(self, job: QWebEngineUrlRequestJob) -> None:  # noqa: N802 (Qt override)
         if job.requestMethod().data().upper() != b"GET":
             job.fail(QWebEngineUrlRequestJob.Error.RequestDenied)
             return
         url = job.requestUrl()
-        root = self.roots.get(url.host().lower())
-        path = resolve_file(root, url.path()) if root else None
+        path = self.locate(url.host(), url.path())
         if path is None:
             job.fail(QWebEngineUrlRequestJob.Error.UrlNotFound)
             return
@@ -169,7 +180,7 @@ class WebSandbox(QObject):
         if not _prepared:
             raise RuntimeError("web_sandbox.prepare() must run before QGuiApplication is created")
         self._profile = QQuickWebEngineProfile(self)  # no storage name: off-the-record
-        self._handler = SchemeHandler(self)
+        self._handler = SchemeHandler(self, config.SIM_LIB_DIR)
         self._interceptor = RequestInterceptor(self)
         self._profile.installUrlSchemeHandler(QByteArray(SCHEME.encode()), self._handler)
         self._profile.setUrlRequestInterceptor(self._interceptor)

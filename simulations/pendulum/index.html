@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Pendulum</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bf-bg, #fff); color: var(--bf-text, #222);
+               font: 13px system-ui, sans-serif; }
+  canvas { display: block; width: 100%; height: 100%; }
+</style>
+<script src="/_bf/bf-sim.js"></script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+"use strict";
+// θ'' = −(g/L)·sin θ − b·θ'   (exact equation, integrated with RK4 in small steps)
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+let theta = 0, omega = 0, time = 0;
+let lastCrossing = null, period = null;
+let trail = [];
+
+function p(id) { return BF.param(id); }
+
+function reset() {
+  theta = p("amplitude_deg") * Math.PI / 180;
+  omega = 0; time = 0; lastCrossing = null; period = null; trail = [];
+}
+
+function accel(th, om) { return -(p("gravity") / p("length_m")) * Math.sin(th) - p("damping") * om; }
+
+function step(dt) {
+  const th0 = theta;
+  const k1t = omega, k1o = accel(theta, omega);
+  const k2t = omega + k1o * dt / 2, k2o = accel(theta + k1t * dt / 2, omega + k1o * dt / 2);
+  const k3t = omega + k2o * dt / 2, k3o = accel(theta + k2t * dt / 2, omega + k2o * dt / 2);
+  const k4t = omega + k3o * dt, k4o = accel(theta + k3t * dt, omega + k3o * dt);
+  theta += dt * (k1t + 2 * k2t + 2 * k3t + k4t) / 6;
+  omega += dt * (k1o + 2 * k2o + 2 * k3o + k4o) / 6;
+  // upward zero crossing (θ from − to +): the time between two of them is one period
+  if (th0 < 0 && theta >= 0) {
+    const t = time + dt * (-th0 / (theta - th0));
+    if (lastCrossing !== null) period = t - lastCrossing;
+    lastCrossing = t;
+  }
+  time += dt;
+}
+
+function report() {
+  const L = p("length_m"), g = p("gravity"), m = p("mass_kg");
+  BF.state({
+    period_s: period,
+    period_small_s: 2 * Math.PI * Math.sqrt(L / g),
+    angle_deg: theta * 180 / Math.PI,
+    speed_m_s: Math.abs(omega) * L,
+    energy_j: m * g * L * (1 - Math.cos(theta)) + 0.5 * m * (L * omega) ** 2,
+    time_s: time,
+  });
+}
+
+function color(name, fallback) { return BF.theme[name] || fallback; }
+
+function draw() {
+  const dpr = window.devicePixelRatio || 1;
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  const view = p("view");
+  const both = view === "both" && w > 360;
+  const swingW = view === "phase" ? 0 : both ? w * 0.55 : w;
+  if (swingW > 0) drawSwing(0, 0, swingW, h);
+  if (view !== "swing") drawPhase(swingW, 0, w - swingW, h);
+  report();
+}
+
+function drawSwing(x0, y0, w, h) {
+  const L = p("length_m");
+  const scale = Math.min(w * 0.42, h * 0.72) / Math.max(L, 1.2);
+  const px = x0 + w / 2, py = y0 + h * 0.14;
+  const bx = px + Math.sin(theta) * L * scale, by = py + Math.cos(theta) * L * scale;
+  ctx.strokeStyle = color("border", "#ccc"); ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, py + L * scale + 20); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = color("muted", "#888"); ctx.fillRect(px - 40, py - 4, 80, 4);
+  ctx.strokeStyle = color("text", "#222"); ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(bx, by); ctx.stroke();
+  const r = 8 + 4 * Math.cbrt(p("mass_kg"));
+  ctx.fillStyle = color("accent", "#6c5ce7");
+  ctx.beginPath(); ctx.arc(bx, by, r, 0, 2 * Math.PI); ctx.fill();
+  ctx.fillStyle = color("muted", "#888");
+  ctx.fillText(`t = ${time.toFixed(1)} s`, x0 + 12, y0 + h - 14);
+  if (period) ctx.fillText(`T = ${period.toFixed(3)} s`, x0 + 12, y0 + h - 30);
+}
+
+function drawPhase(x0, y0, w, h) {
+  if (w < 40) return;
+  trail.push([theta, omega]);
+  if (trail.length > 1500) trail.shift();
+  const amp = Math.max(p("amplitude_deg") * Math.PI / 180, 0.05);
+  const omMax = Math.max(Math.sqrt(2 * p("gravity") / p("length_m") * (1 - Math.cos(amp))), 0.05);
+  const cx = x0 + w / 2, cy = y0 + h / 2, sx = (w * 0.42) / amp, sy = (h * 0.38) / omMax;
+  ctx.strokeStyle = color("border", "#ccc"); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(x0 + 10, cy); ctx.lineTo(x0 + w - 10, cy); ctx.moveTo(cx, y0 + 10); ctx.lineTo(cx, y0 + h - 10); ctx.stroke();
+  ctx.fillStyle = color("muted", "#888");
+  ctx.fillText("θ", x0 + w - 20, cy - 6); ctx.fillText("ω", cx + 6, y0 + 20);
+  ctx.strokeStyle = color("accent", "#6c5ce7"); ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  trail.forEach(([t, o], i) => { const x = cx + t * sx, y = cy - o * sy; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+  ctx.stroke();
+  ctx.fillStyle = color("accent", "#6c5ce7");
+  ctx.beginPath(); ctx.arc(cx + theta * sx, cy - omega * sy, 4, 0, 2 * Math.PI); ctx.fill();
+}
+
+BF.ready(() => {
+  reset();
+  BF.on("param", id => { if (id !== "view" && id !== "mass_kg") reset(); });
+  BF.on("reset", reset);
+  BF.loop(step, draw, 0.0005);
+});
+</script>
+</body>
+</html>
