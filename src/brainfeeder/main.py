@@ -22,6 +22,8 @@ from brainfeeder.bridge.icon_provider import IconProvider
 from brainfeeder.bridge.library_bridges import MaterialsBridge, SkillsBridge
 from brainfeeder.bridge.local_bridge import LocalBridge
 from brainfeeder.bridge.settings_bridge import SettingsBridge
+from brainfeeder.bridge import web_sandbox
+from brainfeeder.bridge.web_sandbox import WebSandbox
 
 
 def setup_logging() -> None:
@@ -43,6 +45,19 @@ def setup_logging() -> None:
         logging.getLogger(noisy).setLevel(logging.WARNING)
 
 
+def selftest_web() -> int:
+    """`BrainFeeder --selftest-web`: check that Qt WebEngine works and the sandbox holds."""
+    from brainfeeder.bridge import web_selftest
+
+    results = web_selftest.run()
+    problems = web_selftest.failures(results)
+    log = logging.getLogger("brainfeeder")
+    for line in problems:
+        log.error("web selftest: %s", line)
+    log.info("web selftest %s (%d checks)", "FAILED" if problems else "passed", len(web_selftest.EXPECTED))
+    return 1 if problems else 0
+
+
 def main() -> int:
     setup_logging()
     import keyring
@@ -54,8 +69,11 @@ def main() -> int:
     QGuiApplication.setHighDpiScaleFactorRoundingPolicy(
         Qt.HighDpiScaleFactorRoundingPolicy.PassThrough
     )
+    web_sandbox.prepare()  # WebEngine must be initialised before the application object
 
     app = QGuiApplication(sys.argv)
+    if "--selftest-web" in sys.argv[1:]:
+        return selftest_web()
     app.setOrganizationName(config.ORG_NAME)
     app.setApplicationName(config.APP_NAME)
     app.setWindowIcon(QIcon(str(config.QML_DIR / "icons" / "app.svg")))
@@ -76,9 +94,11 @@ def main() -> int:
     materials = MaterialsBridge(auth)
     chat = ChatBridge(auth, agent, skills, materials)
     local_models = LocalBridge(agent)
+    sandbox = WebSandbox()
 
     ctx = engine.rootContext()
     for name, obj in {
+        "webSandbox": sandbox,
         "appState": app_state,
         "settings": settings,
         "auth": auth,

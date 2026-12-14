@@ -22,3 +22,4 @@ BFTextMenu 1.0 BFTextMenu.qml
 ModelPicker 1.0 ModelPicker.qml
 KeyGuideDialog 1.0 KeyGuideDialog.qml
 OptionPicker 1.0 OptionPicker.qml
+SandboxedWebView 1.0 SandboxedWebView.qml

@@ -15,7 +15,12 @@ from brainfeeder.db.models import Base
 @pytest.fixture(scope="session", autouse=True)
 def qt_app():
     """One GUI application for the whole run: icon rendering needs QGuiApplication, and Qt allows
-    only one application object per process (a bare QCoreApplication would make QPixmap crash)."""
+    only one application object per process (a bare QCoreApplication would make QPixmap crash).
+    Qt WebEngine (the simulation sandbox) has to be initialised before it, as in main()."""
+    from brainfeeder.bridge import web_sandbox
+
+    if QGuiApplication.instance() is None:
+        web_sandbox.prepare()
     return QGuiApplication.instance() or QGuiApplication([])
 
 

@@ -14,6 +14,7 @@
 
 - **Python 3.13**, виртуальное окружение `.venv`
 - **PySide6 + QML**: интерфейс (Qt Quick, Qt Quick Controls)
+- **Qt WebEngine** (входит в PySide6): песочница для недоверенного HTML/JS (симуляции) — `bridge/web_sandbox.py` + `SandboxedWebView.qml`. Страницы только со схемы `bfsim://<host>/` из подключённых папок; сеть, файлы и мосты приложения закрыты. `web_sandbox.prepare()` вызывается до `QGuiApplication` (в `main()` и в `tests/conftest.py`). Любой WebEngine в приложении — только через эту песочницу.
 - **keyring**: хранение API-ключей и токена сессии в Windows Credential Manager
 - **PostgreSQL 17 в Docker** (`docker-compose.yml`)
 - **SQLAlchemy 2 + psycopg 3**: ORM и драйвер; **Alembic**: миграции
@@ -59,6 +60,7 @@ docker compose up -d                               # поднять Postgres
 
 - `packaging/BrainFeeder.spec` — onedir-сборка PyInstaller (зависимости: `requirements-build.txt`); в неё входят `qml/`, `i18n/`, `migrations/`. Модули, которые импортируют только файлы миграций, перечисляются в `hiddenimports`.
 - Пути к ресурсам — только через `config.QML_DIR` / `I18N_DIR` / `MIGRATIONS_DIR` (в exe они лежат в `sys._MEIPASS`).
+- Qt WebEngine входит в сборку. После сборки `tools/build.py` запускает `BrainFeeder.exe --selftest-web` (проверка песочницы); сборка падает, если проверка не прошла (`--no-selftest` — пропустить).
 - Собранное приложение — только клиент: ему не нужны `.env` и Docker; миграции применяет сервер при старте (`db/migrate.py`).
 - Проект лежит в OneDrive: промежуточные файлы сборки уходят во временную папку, старая `dist\BrainFeeder` удаляется с повторами.
 
