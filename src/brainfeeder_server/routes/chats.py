@@ -11,6 +11,7 @@ from brainfeeder_server.schemas import (
     ChatModeIn,
     ChatOut,
     ChatRenameIn,
+    ChatSimulationIn,
     ContextMaterial,
     ContextSkill,
     IdsIn,
@@ -22,7 +23,8 @@ router = APIRouter(prefix="/chats", tags=["chats"])
 
 
 def _chat(c: chat.ChatInfo) -> ChatOut:
-    return ChatOut(id=c.id, title=c.title, skill_ids=c.skill_ids, material_ids=c.material_ids, mode=c.mode)
+    return ChatOut(id=c.id, title=c.title, skill_ids=c.skill_ids, material_ids=c.material_ids, mode=c.mode,
+                   simulation=c.simulation)
 
 
 def _message(m: chat.MessageInfo) -> MessageOut:
@@ -86,6 +88,12 @@ def set_materials(chat_id: int, body: IdsIn, user: CurrentUser) -> ChatOut:
 @router.put("/{chat_id}/mode", response_model=ChatOut)
 def set_mode(chat_id: int, body: ChatModeIn, user: CurrentUser) -> ChatOut:
     chat.set_chat_mode(user.id, chat_id, body.mode)
+    return _chat(chat.get_chat(user.id, chat_id))
+
+
+@router.put("/{chat_id}/simulation", response_model=ChatOut)
+def set_simulation(chat_id: int, body: ChatSimulationIn, user: CurrentUser) -> ChatOut:
+    chat.set_chat_simulation(user.id, chat_id, body.simulation)
     return _chat(chat.get_chat(user.id, chat_id))
 
 

@@ -125,6 +125,16 @@ class SimHost(QObject):
     outputs = Property("QVariantMap", lambda self: dict(self._outputs), notify=valuesChanged)
     playing = Property(bool, lambda self: self._playing, notify=valuesChanged)
 
+    def _catalog(self) -> list[dict]:
+        return [
+            {"simId": p.id, "name": p.manifest.name, "description": p.manifest.description,
+             "subject": p.manifest.subject, "topics": list(p.manifest.topics)}
+            for p in simulations.builtin()
+        ]
+
+    # built-in simulations for the Simulations page (names and descriptions are {lang: text})
+    catalog = Property("QVariantList", _catalog, constant=True)
+
     @property
     def package(self) -> Package | None:
         return self._pkg
@@ -374,6 +384,12 @@ class SimHost(QObject):
         self._tasks[task.id] = task
         self.historyChanged.emit()
         return task.id
+
+    @Slot("QVariantMap", result=int)
+    def addTaskBlock(self, data: dict) -> int:
+        """Start a `bf:sim-task` from an older answer ("Start task" button); -1 if it can't be checked."""
+        task = self.add_task(dict(data))
+        return -1 if task is None else task
 
     @Slot(int, result=str)
     def taskStatus(self, task_id: int) -> str:

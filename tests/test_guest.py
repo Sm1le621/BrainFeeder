@@ -51,13 +51,13 @@ def wait(app, cond, timeout=5.0):
     return cond()
 
 
-def make_bridges():
+def make_bridges(sim_host=None):
     state = AppBridge(ApiClient(OFFLINE), load_saved=False)
     assert not state.checkServer()  # the server is down
     auth = AuthBridge(state)
     agent = AgentBridge(auth)
     skills, materials = SkillsBridge(auth), MaterialsBridge(auth)
-    chat = ChatBridge(auth, agent, skills, materials)
+    chat = ChatBridge(auth, agent, skills, materials, sim_host)
     return state, auth, agent, skills, materials, chat
 
 

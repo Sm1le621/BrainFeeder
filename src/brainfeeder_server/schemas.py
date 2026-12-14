@@ -118,6 +118,11 @@ class ChatOut(BaseModel):
     skill_ids: list[int]
     material_ids: list[int]
     mode: str | None = None
+    simulation: str | None = None
+
+
+class ChatSimulationIn(BaseModel):
+    simulation: str | None = Field(default=None, max_length=64, pattern=r"^[a-z0-9][a-z0-9-]*$")
 
 
 class ChatModeIn(BaseModel):

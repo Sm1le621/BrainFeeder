@@ -135,6 +135,15 @@ Rectangle {
             onClicked: root.selected(2)
         }
         SidebarButton {
+            objectName: "simulationsButton"
+            Layout.fillWidth: true
+            icon: "sim"
+            text: qsTr("Simulations")
+            collapsed: root.collapsed
+            active: root.currentIndex === 5
+            onClicked: root.selected(5)
+        }
+        SidebarButton {
             Layout.fillWidth: true
             icon: "agent"
             text: qsTr("Agent")

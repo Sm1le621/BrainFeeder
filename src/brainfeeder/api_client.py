@@ -47,7 +47,8 @@ def _user(d: dict) -> UserInfo:
 
 def _chat(d: dict) -> ChatInfo:
     return ChatInfo(
-        d["id"], d["title"], list(d.get("skill_ids", [])), list(d.get("material_ids", [])), d.get("mode")
+        d["id"], d["title"], list(d.get("skill_ids", [])), list(d.get("material_ids", [])), d.get("mode"),
+        d.get("simulation"),
     )
 
 
@@ -276,6 +277,9 @@ class ApiClient:
 
     def set_chat_mode(self, chat_id: int, mode: str | None) -> ChatInfo:
         return _chat(self._request("PUT", f"/chats/{chat_id}/mode", {"mode": mode or None}))
+
+    def set_chat_simulation(self, chat_id: int, sim_id: str | None) -> ChatInfo:
+        return _chat(self._request("PUT", f"/chats/{chat_id}/simulation", {"simulation": sim_id or None}))
 
     def usage_summary(self, since: datetime) -> list[ProviderUsage]:
         query = urllib.parse.urlencode({"since": since.isoformat()})

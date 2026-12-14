@@ -15,6 +15,7 @@
 - **Python 3.13**, виртуальное окружение `.venv`
 - **PySide6 + QML**: интерфейс (Qt Quick, Qt Quick Controls)
 - **Qt WebEngine** (входит в PySide6): песочница для недоверенного HTML/JS (симуляции) — `bridge/web_sandbox.py` + `SandboxedWebView.qml`. Страницы только со схемы `bfsim://<host>/` из подключённых папок; сеть, файлы и мосты приложения закрыты. `web_sandbox.prepare()` вызывается до `QGuiApplication` (в `main()` и в `tests/conftest.py`). Любой WebEngine в приложении — только через эту песочницу.
+- **Симуляции**: пакеты в `simulations/<id>/` (`manifest.json` + `index.html`, разбор — `services/simulations.py`), общий SDK `simulations/_bf/bf-sim.js` отдаётся каждой симуляции по пути `/_bf/`. Страница и приложение общаются без WebChannel: страница пишет `console.log("BF:{json}")`, приложение отвечает через `runJavaScript` (`bridge/sim_host.py`, `SimHost`). Репетитор видит симуляцию через блок `<simulation>` в системном промпте и управляет ею блоками `bf:sim` / `bf:sim-task`. Встроенные симуляции проверяются своими `checks` в тестах (`bridge/sim_checks.py`).
 - **keyring**: хранение API-ключей и токена сессии в Windows Credential Manager
 - **PostgreSQL 17 в Docker** (`docker-compose.yml`)
 - **SQLAlchemy 2 + psycopg 3**: ORM и драйвер; **Alembic**: миграции
@@ -39,6 +40,7 @@ src/brainfeeder/
   bridge/                QObject-мосты и list-модели для QML
   platform/              интеграция с ОС (размытие окна на Windows)
 qml/                     интерфейс: Main.qml, components/, pages/
+simulations/             встроенные симуляции и SDK _bf/ (в exe — папка simulations, config.SIMS_DIR)
 i18n/                    переводы Qt (.ts → .qm)
 migrations/              миграции Alembic
 tests/                   pytest

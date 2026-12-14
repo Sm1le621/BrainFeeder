@@ -13,12 +13,32 @@ Item {
     required property int outputTokens
     required property real costUsd      // -1 = unknown
     required property int index
+    required property var blockRefs     // fresh answers: SimHost change / task id per `bf:` block (-1: none)
 
     readonly property bool hasTokens: inputTokens >= 0 && outputTokens >= 0
     // `bf:` blocks: [] for a plain answer, else text / block / pending / invalid segments
     readonly property var segments: isUser ? [] : chat.answerSegments(content, streaming)
     readonly property bool hasBlocks: segments.length > 0
     readonly property bool isLast: ListView.view !== null && index === ListView.view.count - 1
+
+    // SimHost id of the block at segment `i` (-1: not applied, e.g. an older answer)
+    function refFor(i) {
+        let k = 0
+        for (let j = 0; j < i; j++) if (segments[j].kind === "block") k++
+        return blockRefs && k < blockRefs.length ? blockRefs[k] : -1
+    }
+    function paramLabel(id) {
+        for (const p of (simHost.manifest.params || [])) if (p.id === id) return Fmt.loc(p.label, settings.language) || id
+        return id
+    }
+    function paramUnit(id) {
+        for (const p of (simHost.manifest.params || [])) if (p.id === id) return Fmt.unit(p.unit)
+        return ""
+    }
+    function actionText(a) {
+        return a === "play" ? qsTr("The simulation was started.") : a === "pause" ? qsTr("The simulation was paused.")
+             : a === "reset" ? qsTr("The simulation was started over.") : ""
+    }
 
     // A user message without an answer (generation failed) gets a "Retry" button
     readonly property bool unanswered: isUser && !chat.generating && ListView.view && index === ListView.view.count - 1
@@ -124,11 +144,17 @@ Item {
                 model: root.hasBlocks ? root.segments : []
                 delegate: Loader {
                     required property var modelData
+                    required property int index
                     width: segmentsColumn.width
                     sourceComponent: modelData.kind === "text" ? textSegment
-                                   : modelData.kind === "block" ? blockSegment
+                                   : modelData.kind === "block" ? (modelData.type === "sim" ? simChangeSegment
+                                                                 : modelData.type === "sim-task" ? simTaskSegment : blockSegment)
                                    : modelData.kind === "pending" ? pendingSegment : invalidSegment
-                    onLoaded: item.seg = modelData
+                    onLoaded: {
+                        // a binding: blockRefs arrives with the finished answer, after the segments
+                        if (item.ref !== undefined) item.ref = Qt.binding(() => root.refFor(index))
+                        item.seg = modelData
+                    }
                 }
             }
         }
@@ -184,6 +210,211 @@ Item {
                             color: Theme.textMuted
                             font.pixelSize: Theme.fontSmall
                             wrapMode: Text.Wrap
+                        }
+                    }
+                }
+            }
+        }
+
+        // `bf:sim`: what the tutor changed in the simulation, with Undo; older answers offer Apply
+        Component {
+            id: simChangeSegment
+            Rectangle {
+                id: simChange
+                objectName: "simChange"
+                property var seg: ({})
+                property int ref: -1
+                property int rev: 0
+                readonly property var info: { rev; return ref >= 0 ? simHost.changeInfo(ref) : ({}) }
+                readonly property bool applied: info.values !== undefined
+                readonly property bool undone: applied && info.undone
+                // values from the block itself, before it is applied
+                readonly property var planned: {
+                    const set = seg.data && seg.data.set ? seg.data.set : {}
+                    return Object.keys(set).map(k => ({ id: k, value: set[k] }))
+                }
+                readonly property var rows: applied ? info.values.map(v => ({ id: v.id, old: v.old, value: v["new"] })) : planned
+                readonly property string action: applied ? info.action : (seg.data && seg.data.action || "")
+                readonly property string note: applied ? info.note : (seg.data && seg.data.note || "")
+                Connections {
+                    target: simHost
+                    function onHistoryChanged() { simChange.rev++ }
+                    function onChanged() { simChange.rev++ }
+                }
+
+                implicitHeight: simChangeCol.implicitHeight + 24
+                radius: Theme.radiusMedium
+                color: Theme.note
+                border.width: 1
+                border.color: Theme.border
+                opacity: undone ? 0.75 : 1
+
+                Column {
+                    id: simChangeCol
+                    x: 14
+                    y: 12
+                    width: parent.width - 28
+                    spacing: 6
+                    Row {
+                        width: parent.width
+                        spacing: 8
+                        Icon { name: "sim"; width: 16; height: 16; anchors.verticalCenter: parent.verticalCenter }
+                        Text {
+                            width: parent.width - 24
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: !simChange.applied ? qsTr("The tutor suggests changing the simulation")
+                                  : simChange.undone ? qsTr("Change undone") : qsTr("The tutor changed the simulation")
+                            color: Theme.text
+                            font.weight: Font.DemiBold
+                            font.pixelSize: Theme.fontSmall + 1
+                            elide: Text.ElideRight
+                        }
+                    }
+                    Repeater {
+                        model: simChange.rows
+                        delegate: Text {
+                            required property var modelData
+                            width: simChangeCol.width
+                            text: root.paramLabel(modelData.id) + ": "
+                                  + (modelData.old !== undefined ? Fmt.num(modelData.old) + " → " : "")
+                                  + Fmt.num(modelData.value) + root.paramUnit(modelData.id)
+                            color: Theme.text
+                            font.pixelSize: Theme.fontSmall + 1
+                            font.strikeout: simChange.undone
+                            wrapMode: Text.Wrap
+                        }
+                    }
+                    Text {
+                        visible: text !== ""
+                        width: parent.width
+                        text: root.actionText(simChange.action)
+                        color: Theme.textMuted
+                        font.pixelSize: Theme.fontSmall + 1
+                    }
+                    Text {
+                        visible: simChange.note !== ""
+                        width: parent.width
+                        text: simChange.note
+                        color: Theme.textMuted
+                        font.pixelSize: Theme.fontSmall + 1
+                        font.italic: true
+                        wrapMode: Text.Wrap
+                    }
+                    Row {
+                        spacing: 8
+                        BFButton {
+                            objectName: "simUndo"
+                            visible: simChange.applied && !simChange.undone && simChange.rows.length > 0
+                            implicitHeight: 28
+                            iconName: "undo"
+                            text: qsTr("Undo")
+                            onClicked: simHost.undo(simChange.ref)
+                        }
+                        BFButton {
+                            objectName: "simApply"
+                            visible: simHost.active && (!simChange.applied || simChange.undone)
+                            implicitHeight: 28
+                            text: simChange.applied ? qsTr("Apply again") : qsTr("Apply")
+                            onClicked: {
+                                const id = simHost.applyBlock(simChange.seg.data)
+                                if (id >= 0) simChange.ref = id
+                            }
+                        }
+                        Text {
+                            visible: !simHost.active && !simChange.applied
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: qsTr("Open the simulation to apply this change.")
+                            color: Theme.textFaint
+                            font.pixelSize: Theme.fontSmall
+                        }
+                    }
+                }
+            }
+        }
+
+        // `bf:sim-task`: a task the app checks on the simulation's live readings
+        Component {
+            id: simTaskSegment
+            Rectangle {
+                id: simTask
+                objectName: "simTask"
+                property var seg: ({})
+                property int ref: -1
+                property int rev: 0
+                property bool showHint: false
+                readonly property string status: { rev; return ref >= 0 ? simHost.taskStatus(ref) : "" }
+                readonly property bool done: status === "done"
+                readonly property string hint: seg.data && seg.data.hint || ""
+                Connections {
+                    target: simHost
+                    function onHistoryChanged() { simTask.rev++ }
+                    function onChanged() { simTask.rev++ }
+                }
+
+                implicitHeight: simTaskCol.implicitHeight + 24
+                radius: Theme.radiusMedium
+                color: done ? Theme.alpha(Theme.success, 0.08) : Theme.card
+                border.width: 1
+                border.color: done ? Theme.alpha(Theme.success, 0.5) : Theme.alpha(Theme.accent, 0.45)
+                Behavior on color { ColorAnimation { duration: 250 } }
+
+                Column {
+                    id: simTaskCol
+                    x: 14
+                    y: 12
+                    width: parent.width - 28
+                    spacing: 6
+                    Row {
+                        spacing: 8
+                        Icon { name: simTask.done ? "check" : "sim"; width: 16; height: 16; anchors.verticalCenter: parent.verticalCenter }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: simTask.done ? qsTr("Task done") : simTask.status === "active" ? qsTr("Task · in progress") : qsTr("Task")
+                            color: simTask.done ? Theme.success : Theme.accent
+                            font.weight: Font.DemiBold
+                            font.pixelSize: Theme.fontSmall + 1
+                        }
+                    }
+                    Text {
+                        width: parent.width
+                        text: simTask.seg.data && simTask.seg.data.goal || ""
+                        color: Theme.text
+                        font.pixelSize: Theme.fontBody
+                        wrapMode: Text.Wrap
+                    }
+                    Text {
+                        visible: simTask.showHint
+                        width: parent.width
+                        text: simTask.hint
+                        color: Theme.textMuted
+                        font.pixelSize: Theme.fontSmall + 1
+                        font.italic: true
+                        wrapMode: Text.Wrap
+                    }
+                    Row {
+                        spacing: 8
+                        BFButton {
+                            visible: simTask.hint !== "" && !simTask.done
+                            implicitHeight: 28
+                            text: simTask.showHint ? qsTr("Hide hint") : qsTr("Hint")
+                            onClicked: simTask.showHint = !simTask.showHint
+                        }
+                        BFButton {
+                            objectName: "simTaskStart"
+                            visible: simTask.status === "" && simHost.active
+                            implicitHeight: 28
+                            text: qsTr("Start task")
+                            onClicked: {
+                                const id = simHost.addTaskBlock(simTask.seg.data)
+                                if (id >= 0) simTask.ref = id
+                            }
+                        }
+                        Text {
+                            visible: simTask.status === "" && !simHost.active
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: qsTr("Open the simulation to do this task.")
+                            color: Theme.textFaint
+                            font.pixelSize: Theme.fontSmall
                         }
                     }
                 }

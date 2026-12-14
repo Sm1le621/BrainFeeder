@@ -16,7 +16,8 @@ from brainfeeder.bridge.library_bridges import MaterialsBridge, SkillsBridge
 from brainfeeder.bridge.listmodel import DictListModel
 from brainfeeder.providers import ProviderError, make_provider
 from brainfeeder.providers.base import RETRYABLE_CODES, Usage
-from brainfeeder.services import ServiceError, blocks, pricing
+from brainfeeder.bridge.sim_host import SimHost
+from brainfeeder.services import ServiceError, blocks, pricing, simulations
 from brainfeeder.services import modes as builtin_modes
 from brainfeeder.services.prompt_builder import (
     CHARS_PER_TOKEN,
@@ -39,6 +40,7 @@ def _row(m) -> dict:
         "inputTokens": UNKNOWN if m.input_tokens is None else m.input_tokens,
         "outputTokens": UNKNOWN if m.output_tokens is None else m.output_tokens,
         "costUsd": UNKNOWN if m.cost_usd is None else m.cost_usd,
+        "blockRefs": [],
     }
 
 
@@ -46,6 +48,9 @@ def _new_row(role: str, content: str, streaming: bool = False, model: str = "") 
     return {
         "role": role, "content": content, "streaming": streaming, "model": model, "durationMs": 0,
         "inputTokens": UNKNOWN, "outputTokens": UNKNOWN, "costUsd": UNKNOWN,
+        # per `bf:` block of a fresh answer: SimHost change / task id (-1: none). Not stored on the server:
+        # older answers offer "Apply" instead of "Undo".
+        "blockRefs": [],
     }
 
 
@@ -77,6 +82,7 @@ class ChatBridge(QObject):
         agent_bridge: AgentBridge,
         skills_bridge: SkillsBridge,
         materials_bridge: MaterialsBridge,
+        sim_host: SimHost | None = None,
         parent=None,
     ) -> None:
         super().__init__(parent)
@@ -85,9 +91,12 @@ class ChatBridge(QObject):
         self._agent = agent_bridge
         self._skills = skills_bridge
         self._materials = materials_bridge
+        self._sim = sim_host
+        self._sim_id = ""          # simulation of the open chat (or of the next new chat)
         self._chats = DictListModel(["chatId", "title"], self)
         self._messages = DictListModel(
-            ["role", "content", "streaming", "model", "durationMs", "inputTokens", "outputTokens", "costUsd"], self
+            ["role", "content", "streaming", "model", "durationMs", "inputTokens", "outputTokens", "costUsd",
+             "blockRefs"], self
         )
         self._chat_id = 0
         self._skill_ids: list[int] = []
@@ -128,6 +137,7 @@ class ChatBridge(QObject):
     )
 
     chatMode = Property(str, lambda self: self._mode, notify=contextChanged)
+    chatSimulation = Property(str, lambda self: self._sim_id, notify=contextChanged)
     # [{modeId, name, description}]: built-in modes in picker order (QML shows translated names)
     modes = Property(
         "QVariantList",
@@ -145,6 +155,8 @@ class ChatBridge(QObject):
 
     def _context_tokens(self) -> int:
         chars = len(self._agent.config.rules_text)
+        if self._sim is not None:
+            chars += len(self._sim.prompt_context() or "")
         mode = builtin_modes.get_mode(self._mode)
         chars += len(mode.body) if mode else 0
         for sid in self._skill_ids:
@@ -204,6 +216,7 @@ class ChatBridge(QObject):
         self._chat_id = 0
         self._skill_ids, self._material_ids = [], []
         self._mode = ""
+        self._sim_id = ""
         messages = []
         if uid is not None and chat_id:
             try:
@@ -212,9 +225,11 @@ class ChatBridge(QObject):
                 self._chat_id = info.id
                 self._skill_ids, self._material_ids = info.skill_ids, info.material_ids
                 self._mode = info.mode or ""
+                self._sim_id = info.simulation or ""
             except Exception as exc:  # noqa: BLE001
                 self._fail(exc)
         self._messages.reset(messages)
+        self._show_simulation()
         self.chatChanged.emit()
         self.contextChanged.emit()
         self.usageChanged.emit()
@@ -298,6 +313,32 @@ class ChatBridge(QObject):
         except Exception as exc:  # noqa: BLE001
             self._fail(exc)
 
+    @Slot(str)
+    def setSimulation(self, sim_id: str) -> None:
+        """Show a built-in simulation next to the open chat ("" closes it); a new chat keeps it."""
+        if sim_id and simulations.get_builtin(sim_id) is None:
+            return
+        self._sim_id = sim_id
+        self._persist_simulation()
+        self._show_simulation()
+        self.contextChanged.emit()
+
+    def _persist_simulation(self) -> None:
+        if self._uid() is None or not self._chat_id:
+            return
+        try:
+            self._api.set_chat_simulation(self._chat_id, self._sim_id or None)
+        except Exception as exc:  # noqa: BLE001
+            self._fail(exc)
+
+    def _show_simulation(self) -> None:
+        if self._sim is None:
+            return
+        if self._sim_id and not self._sim.open(self._sim_id):
+            self._sim_id = ""
+        if not self._sim_id:
+            self._sim.close()
+
     @Slot(str, result=str)
     def modeText(self, mode_id: str) -> str:
         """Instructions of a built-in mode, e.g. to copy it into an own skill."""
@@ -345,6 +386,7 @@ class ChatBridge(QObject):
                 self._chat_id = self._api.create_chat().id
                 self._persist_selection()
                 self._persist_mode()
+                self._persist_simulation()
             self._api.add_message(self._chat_id, "user", text)
         except Exception as exc:  # noqa: BLE001
             self._fail(exc)
@@ -379,6 +421,10 @@ class ChatBridge(QObject):
         chat_id, stop, rules, speed = self._chat_id, self._stop, cfg.rules_text, cfg.speed
         mode = builtin_modes.get_mode(self._mode)
         mode_ctx = (mode.name, mode.body) if mode else None
+        # the simulation as the user sees it right now (read in the GUI thread)
+        sim_ctx = self._sim.prompt_context() if self._sim is not None else None
+        if sim_ctx:
+            self._sim.mark_sent()
         backup = fallback_model(model, self._agent.modelsFor(provider_id))
 
         def work() -> None:
@@ -389,7 +435,7 @@ class ChatBridge(QObject):
             usage: Usage | None = None
             try:
                 skills_ctx, materials_ctx = self._api.get_context(chat_id)
-                system = build_system_prompt(rules, skills_ctx, materials_ctx, mode_ctx)
+                system = build_system_prompt(rules, skills_ctx, materials_ctx, mode_ctx, sim_ctx)
                 history = [{"role": m.role, "content": m.content} for m in self._api.get_messages(chat_id)]
                 provider = make_provider(provider_id, api_key)
                 for attempt in range(1, MAX_ATTEMPTS + 1):
@@ -487,9 +533,11 @@ class ChatBridge(QObject):
             if last >= 0 and self._messages.items[last].get("streaming"):
                 if text:
                     tin, tout, cost = tokens or (UNKNOWN, UNKNOWN, None)
+                    finished = not code and not (self._stop is not None and self._stop.is_set())
                     self._messages.update_row(
                         last, content=text, streaming=False, durationMs=duration_ms, model=used_model,
                         inputTokens=tin, outputTokens=tout, costUsd=UNKNOWN if cost is None else cost,
+                        blockRefs=self._apply_blocks(text) if finished else [],
                     )
                 else:
                     self._messages.remove_row(last)
@@ -502,6 +550,24 @@ class ChatBridge(QObject):
         self._reload_chats()
         if code:
             self.errorOccurred.emit(code, detail)
+
+    def _apply_blocks(self, text: str) -> list[int]:
+        """Apply the tutor's `bf:sim` changes and register `bf:sim-task` tasks of a finished answer.
+
+        Returns one id per block segment (SimHost change / task id, -1 for other blocks)."""
+        if self._sim is None or not self._sim.active or not blocks.has_blocks(text):
+            return []
+        refs = []
+        for seg in blocks.split(text):
+            if seg.kind != "block":
+                continue
+            ref = None
+            if seg.type == "sim":
+                ref = self._sim.apply_agent(seg.data)
+            elif seg.type == "sim-task":
+                ref = self._sim.add_task(seg.data)
+            refs.append(-1 if ref is None else ref)
+        return refs
 
     @Slot()
     def stop(self) -> None:

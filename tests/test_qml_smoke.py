@@ -1,4 +1,5 @@
-"""The whole QML interface loads and renders a chat without QML warnings (guest mode, no server)."""
+"""The whole QML interface loads and renders a chat (with a simulation next to it) without QML warnings
+(guest mode, no server)."""
 
 import shiboken6
 from PySide6.QtCore import QtMsgType, qInstallMessageHandler
@@ -9,14 +10,24 @@ from brainfeeder import config
 from brainfeeder.bridge.icon_provider import IconProvider
 from brainfeeder.bridge.local_bridge import LocalBridge
 from brainfeeder.bridge.settings_bridge import SettingsBridge
+from brainfeeder.bridge.sim_host import SimHost
 from brainfeeder.bridge.web_sandbox import WebSandbox
 from brainfeeder.local_backend import GUEST_USER_ID
 from brainfeeder.services import keystore
 from test_guest import guest_env, make_bridges, wait  # noqa: F401  (fixture)
 
 
+def items(item):
+    """Every visual item under `item` (delegates of views and loaders included)."""
+    for child in item.childItems():
+        yield child
+        yield from items(child)
+
+
 def test_main_window_loads_without_qml_warnings(guest_env, qt_app):  # noqa: F811
-    state, auth, agent, skills, materials, chat = make_bridges()
+    sandbox = WebSandbox()
+    sim_host = SimHost(sandbox)
+    state, auth, agent, skills, materials, chat = make_bridges(sim_host)
     auth.continueAsGuest(False)
     agent.save("echo", "echo-1", "")
     keystore.set_api_key(GUEST_USER_ID, "echo", "k")
@@ -43,7 +54,7 @@ def test_main_window_loads_without_qml_warnings(guest_env, qt_app):  # noqa: F81
         settings = SettingsBridge(qt_app, engine)
         ctx = engine.rootContext()
         for name, obj in {
-            "webSandbox": WebSandbox(), "appState": state, "settings": settings, "auth": auth,
+            "webSandbox": sandbox, "simHost": sim_host, "appState": state, "settings": settings, "auth": auth,
             "agent": agent, "skills": skills, "materials": materials, "chat": chat,
             "localModels": LocalBridge(agent),
         }.items():
@@ -61,6 +72,26 @@ def test_main_window_loads_without_qml_warnings(guest_env, qt_app):  # noqa: F81
         chat.messages.update_row(row, streaming=False, content=(
             'Quiz:\n```bf:quiz\n{"title": "Newton"}\n```\n```bf:quiz\nnot json\n```\n```bf:teleport\n{}\n```'
         ))
+        # a simulation next to the chat, and an answer that changes it and gives a task (Echo repeats it)
+        root = engine.rootObjects()[0]
+        root.setProperty("currentPage", 5)  # the Simulations page
+        wait(qt_app, lambda: False, timeout=0.3)
+        root.setProperty("currentPage", 0)
+        chat.setSimulation("pendulum")
+        assert sim_host.active and chat.chatSimulation == "pendulum"
+        assert wait(qt_app, lambda: sim_host.status == "ready", timeout=20)
+        chat.send('Look:\n```bf:sim\n{"set": {"length_m": 2}, "note": "slower"}\n```\n'
+                  '```bf:sim-task\n{"goal": "Make the period longer than 3 s", '
+                  '"check": {"output": "period_small_s", "op": ">", "value": 3}, "hint": "L"}\n```')
+        assert wait(qt_app, lambda: not chat.generating)
+        refs = chat.messages.items[-1]["blockRefs"]
+        assert len(refs) == 2 and all(r > 0 for r in refs) and sim_host.params["length_m"] == 2
+        assert sim_host.undo(refs[0]) and sim_host.params["length_m"] == 1
+        wait(qt_app, lambda: False, timeout=0.3)
+        # the answer's widgets are bound to what happened: the change (now undone) and the running task
+        widgets = {o.objectName(): o for o in items(root.contentItem()) if o.objectName() in ("simChange", "simTask")}
+        assert widgets["simChange"].property("undone") is True
+        assert widgets["simTask"].property("status") == "active"
         # Menu items (the mode picker too) are created with the menu, so their bindings run here
         wait(qt_app, lambda: False, timeout=0.5)  # let the delegates render
         assert problems == []

@@ -105,6 +105,7 @@ class Chat(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     title: Mapped[str] = mapped_column(String(255), default="")
     mode: Mapped[str | None] = mapped_column(String(32))  # built-in agent mode id (modes/*.md)
+    simulation: Mapped[str | None] = mapped_column(String(64))  # simulation shown next to the chat
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 

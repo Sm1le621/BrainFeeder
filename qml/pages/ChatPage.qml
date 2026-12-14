@@ -177,98 +177,124 @@ Item {
             }
         }
 
-        // ---- Conversation ----
-        Item {
-            id: conversation
+        // ---- Conversation | simulation (when one is open) ----
+        SplitView {
+            id: split
             Layout.fillWidth: true
             Layout.fillHeight: true
+            orientation: Qt.Horizontal
 
-            // Chat switch: messages (or the empty state) fade in and slide up; the composer stays put.
-            ParallelAnimation {
-                id: switchAnim
-                NumberAnimation { targets: [messagesView, emptyState]; property: "opacity"; from: 0; to: 1; duration: 240; easing.type: Easing.OutQuad }
-                NumberAnimation { targets: [listShift, emptyShift]; property: "y"; from: 14; to: 0; duration: 300; easing.type: Easing.OutCubic }
-            }
-
-            ListView {
-                id: messagesView
-                anchors.top: parent.top
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.bottom: composer.top
-                anchors.bottomMargin: 8
-                clip: true
-                spacing: 18
-                transform: Translate { id: listShift }
-                model: chat.messages
-                boundsBehavior: Flickable.StopAtBounds
-                ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
-                header: Item { height: 12 }
-                footer: Item { height: 12 }
-
-                property bool stickToBottom: true
-                SmoothScroll {
-                    onWheelMoved: delta => { if (delta > 0) messagesView.stickToBottom = false }
-                    onScrollFinished: messagesView.stickToBottom = messagesView.atYEnd
-                }
-                onMovementEnded: stickToBottom = atYEnd
-                onCountChanged: { stickToBottom = true; Qt.callLater(positionViewAtEnd) }
-                onContentHeightChanged: if (stickToBottom) Qt.callLater(positionViewAtEnd)
-
-                delegate: MessageItem {
-                    width: messagesView.width
-                }
-                add: Transition {
-                    NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 260; easing.type: Easing.OutQuad }
-                    NumberAnimation { property: "scale"; from: 0.98; to: 1; duration: 260; easing.type: Easing.OutCubic }
+            handle: Item {
+                implicitWidth: 7
+                Rectangle {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: SplitHandle.hovered || SplitHandle.pressed ? 3 : 1
+                    height: parent.height
+                    radius: 1.5
+                    color: SplitHandle.pressed ? Theme.accent : SplitHandle.hovered ? Theme.borderStrong : Theme.border
+                    Behavior on width { NumberAnimation { duration: Theme.animMs } }
                 }
             }
 
-            // Empty state
-            ColumnLayout {
-                id: emptyState
-                transform: Translate { id: emptyShift }
-                visible: messagesView.count === 0
-                anchors.centerIn: messagesView
-                width: Math.min(parent.width - 80, 520)
-                spacing: 12
-                Image {
-                    source: Qt.resolvedUrl("../icons/app.svg")
-                    sourceSize: Qt.size(112, 112)
-                    Layout.preferredWidth: 56
-                    Layout.preferredHeight: 56
-                    Layout.alignment: Qt.AlignHCenter
-                    opacity: 0.9
+            Item {
+                id: conversation
+                SplitView.fillWidth: true
+                SplitView.minimumWidth: 360
+
+                // Chat switch: messages (or the empty state) fade in and slide up; the composer stays put.
+                ParallelAnimation {
+                    id: switchAnim
+                    NumberAnimation { targets: [messagesView, emptyState]; property: "opacity"; from: 0; to: 1; duration: 240; easing.type: Easing.OutQuad }
+                    NumberAnimation { targets: [listShift, emptyShift]; property: "y"; from: 14; to: 0; duration: 300; easing.type: Easing.OutCubic }
                 }
-                Text {
-                    text: qsTr("What shall we learn today?")
-                    font.pixelSize: 24
-                    font.weight: Font.DemiBold
-                    color: Theme.text
-                    Layout.alignment: Qt.AlignHCenter
+
+                ListView {
+                    id: messagesView
+                    anchors.top: parent.top
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: composer.top
+                    anchors.bottomMargin: 8
+                    clip: true
+                    spacing: 18
+                    transform: Translate { id: listShift }
+                    model: chat.messages
+                    boundsBehavior: Flickable.StopAtBounds
+                    ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+                    header: Item { height: 12 }
+                    footer: Item { height: 12 }
+
+                    property bool stickToBottom: true
+                    SmoothScroll {
+                        onWheelMoved: delta => { if (delta > 0) messagesView.stickToBottom = false }
+                        onScrollFinished: messagesView.stickToBottom = messagesView.atYEnd
+                    }
+                    onMovementEnded: stickToBottom = atYEnd
+                    onCountChanged: { stickToBottom = true; Qt.callLater(positionViewAtEnd) }
+                    onContentHeightChanged: if (stickToBottom) Qt.callLater(positionViewAtEnd)
+
+                    delegate: MessageItem {
+                        width: messagesView.width
+                    }
+                    add: Transition {
+                        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 260; easing.type: Easing.OutQuad }
+                        NumberAnimation { property: "scale"; from: 0.98; to: 1; duration: 260; easing.type: Easing.OutCubic }
+                    }
                 }
-                Text {
-                    text: qsTr("Attach skills and study materials with the paperclip button, then ask your question.")
-                    color: Theme.textMuted
-                    wrapMode: Text.Wrap
-                    horizontalAlignment: Text.AlignHCenter
-                    Layout.fillWidth: true
+
+                // Empty state
+                ColumnLayout {
+                    id: emptyState
+                    transform: Translate { id: emptyShift }
+                    visible: messagesView.count === 0
+                    anchors.centerIn: messagesView
+                    width: Math.min(parent.width - 80, 520)
+                    spacing: 12
+                    Image {
+                        source: Qt.resolvedUrl("../icons/app.svg")
+                        sourceSize: Qt.size(112, 112)
+                        Layout.preferredWidth: 56
+                        Layout.preferredHeight: 56
+                        Layout.alignment: Qt.AlignHCenter
+                        opacity: 0.9
+                    }
+                    Text {
+                        text: qsTr("What shall we learn today?")
+                        font.pixelSize: 24
+                        font.weight: Font.DemiBold
+                        color: Theme.text
+                        Layout.alignment: Qt.AlignHCenter
+                    }
+                    Text {
+                        text: qsTr("Attach skills and study materials with the paperclip button, then ask your question.")
+                        color: Theme.textMuted
+                        wrapMode: Text.Wrap
+                        horizontalAlignment: Text.AlignHCenter
+                        Layout.fillWidth: true
+                    }
+                    Text {
+                        text: qsTr("Model: %1 · %2").arg(agent.providerName(agent.provider)).arg(agent.model || "—")
+                        color: Theme.textFaint
+                        font.pixelSize: Theme.fontSmall
+                        Layout.alignment: Qt.AlignHCenter
+                    }
                 }
-                Text {
-                    text: qsTr("Model: %1 · %2").arg(agent.providerName(agent.provider)).arg(agent.model || "—")
-                    color: Theme.textFaint
-                    font.pixelSize: Theme.fontSmall
-                    Layout.alignment: Qt.AlignHCenter
+
+                Composer {
+                    id: composer
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: 26  // room for the context / cost line under it
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: Math.min(parent.width - 48, 800)
+                    onOpenAgentPage: page.openAgentPage()
                 }
             }
 
-            Composer {
-                id: composer
-                anchors.bottom: parent.bottom
-                anchors.bottomMargin: 26  // room for the context / cost line under it
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: Math.min(parent.width - 48, 800)
-                onOpenAgentPage: page.openAgentPage()
+            SimPanel {
+                visible: simHost.active
+                SplitView.preferredWidth: Math.max(380, page.width * 0.4)
+                SplitView.minimumWidth: 300
+                SplitView.maximumWidth: page.width - 236 - 360
             }
         }
     }

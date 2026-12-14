@@ -117,7 +117,8 @@ ApplicationWindow {
     // Transparency off → fully opaque window
     readonly property real bgAlpha: settings.transparent ? settings.opacity : 1.0
     readonly property var pageTitles: [
-        chat.currentTitle || qsTr("New chat"), qsTr("Skills"), qsTr("Additional Materials"), qsTr("Agent"), qsTr("Settings")
+        chat.currentTitle || qsTr("New chat"), qsTr("Skills"), qsTr("Additional Materials"), qsTr("Agent"), qsTr("Settings"),
+        qsTr("Simulations")
     ]
 
     function notify(message, kind) { toast.show(message, kind) }
@@ -185,6 +186,7 @@ ApplicationWindow {
                         MaterialsPage {}
                         AgentPage { objectName: "agentPage" }
                         SettingsPage {}
+                        SimulationsPage { onOpened: win.currentPage = 0 }
                     }
                 }
             }

@@ -375,17 +375,17 @@
         <translation>Здесь появятся ваши диалоги.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ChatPage.qml" line="244"/>
+        <location filename="../qml/pages/ChatPage.qml" line="262"/>
         <source>What shall we learn today?</source>
         <translation>Чему научимся сегодня?</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ChatPage.qml" line="251"/>
+        <location filename="../qml/pages/ChatPage.qml" line="269"/>
         <source>Attach skills and study materials with the paperclip button, then ask your question.</source>
         <translation>Подключите скилы и учебные материалы кнопкой-скрепкой, затем задайте вопрос.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ChatPage.qml" line="258"/>
+        <location filename="../qml/pages/ChatPage.qml" line="276"/>
         <source>Model: %1 · %2</source>
         <translation>Модель: %1 · %2</translation>
     </message>
@@ -730,6 +730,19 @@
     </message>
 </context>
 <context>
+    <name>Fmt</name>
+    <message>
+        <location filename="../qml/components/Fmt.qml" line="25"/>
+        <source>on</source>
+        <translation>вкл.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Fmt.qml" line="25"/>
+        <source>off</source>
+        <translation>выкл.</translation>
+    </message>
+</context>
+<context>
     <name>KeyGuideDialog</name>
     <message>
         <location filename="../qml/components/KeyGuideDialog.qml" line="23"/>
@@ -1012,77 +1025,82 @@
     </message>
     <message>
         <location filename="../qml/Main.qml" line="120"/>
-        <location filename="../qml/Main.qml" line="199"/>
+        <location filename="../qml/Main.qml" line="201"/>
         <source>Settings</source>
         <translation>Настройки</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="200"/>
+        <location filename="../qml/Main.qml" line="121"/>
+        <source>Simulations</source>
+        <translation>Симуляции</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="202"/>
         <source>Sign out</source>
         <translation>Выйти</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="234"/>
+        <location filename="../qml/Main.qml" line="236"/>
         <source>No connection to the server</source>
         <translation>Нет связи с сервером</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="241"/>
+        <location filename="../qml/Main.qml" line="243"/>
         <source>Check the server address and your internet connection.</source>
         <translation>Проверьте адрес сервера и подключение к интернету.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="260"/>
+        <location filename="../qml/Main.qml" line="262"/>
         <source>Connect</source>
         <translation>Подключиться</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="270"/>
+        <location filename="../qml/Main.qml" line="272"/>
         <source>Connecting…</source>
         <translation>Подключение…</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="284"/>
+        <location filename="../qml/Main.qml" line="286"/>
         <source>Running your own server? Start it in the project folder with &lt;code&gt;docker compose up -d&lt;/code&gt;.</source>
         <translation>Свой сервер? Запустите его в папке проекта командой &lt;code&gt;docker compose up -d&lt;/code&gt;.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="295"/>
+        <location filename="../qml/Main.qml" line="297"/>
         <source>Continue as guest (offline)</source>
         <translation>Продолжить как гость (офлайн)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="347"/>
+        <location filename="../qml/Main.qml" line="349"/>
         <source>Your session has expired. Please sign in again.</source>
         <translation>Сессия истекла. Войдите снова.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="301"/>
+        <location filename="../qml/Main.qml" line="303"/>
         <source>Retry</source>
         <translation>Повторить</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="302"/>
+        <location filename="../qml/Main.qml" line="304"/>
         <source>Quit</source>
         <translation>Выход</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="332"/>
+        <location filename="../qml/Main.qml" line="334"/>
         <source>Model downloaded: %1</source>
         <translation>Модель скачана: %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="338"/>
+        <location filename="../qml/Main.qml" line="340"/>
         <source>Google account linked</source>
         <translation>Google-аккаунт привязан</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="339"/>
+        <location filename="../qml/Main.qml" line="341"/>
         <source>Google account unlinked</source>
         <translation>Google-аккаунт отвязан</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="340"/>
+        <location filename="../qml/Main.qml" line="342"/>
         <source>Account deleted</source>
         <translation>Аккаунт удалён</translation>
     </message>
@@ -1158,102 +1176,187 @@
 <context>
     <name>MessageItem</name>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="79"/>
+        <location filename="../qml/pages/MessageItem.qml" line="39"/>
+        <source>The simulation was started.</source>
+        <translation>Симуляция запущена.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="39"/>
+        <source>The simulation was paused.</source>
+        <translation>Симуляция на паузе.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="40"/>
+        <source>The simulation was started over.</source>
+        <translation>Симуляция запущена заново.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="99"/>
         <source>No answer received</source>
         <translation>Ответ не получен</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="86"/>
+        <location filename="../qml/pages/MessageItem.qml" line="106"/>
         <source>Retry</source>
         <translation>Повторить</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="183"/>
+        <location filename="../qml/pages/MessageItem.qml" line="209"/>
         <source>This block will become interactive in a later version of BrainFeeder.</source>
         <translation>В следующих версиях BrainFeeder этот блок станет интерактивным.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="201"/>
+        <location filename="../qml/pages/MessageItem.qml" line="265"/>
+        <source>The tutor suggests changing the simulation</source>
+        <translation>Репетитор предлагает изменить симуляцию</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="266"/>
+        <source>Change undone</source>
+        <translation>Изменение отменено</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="266"/>
+        <source>The tutor changed the simulation</source>
+        <translation>Репетитор изменил симуляцию</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="310"/>
+        <source>Undo</source>
+        <translation>Отменить</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="317"/>
+        <source>Apply again</source>
+        <translation>Применить снова</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="317"/>
+        <source>Apply</source>
+        <translation>Применить</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="326"/>
+        <source>Open the simulation to apply this change.</source>
+        <translation>Откройте симуляцию, чтобы применить изменение.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="372"/>
+        <source>Task done</source>
+        <translation>Задание выполнено</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="372"/>
+        <source>Task · in progress</source>
+        <translation>Задание · в процессе</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="372"/>
+        <source>Task</source>
+        <translation>Задание</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="399"/>
+        <source>Hide hint</source>
+        <translation>Скрыть подсказку</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="399"/>
+        <source>Hint</source>
+        <translation>Подсказка</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="406"/>
+        <source>Start task</source>
+        <translation>Начать задание</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="415"/>
+        <source>Open the simulation to do this task.</source>
+        <translation>Откройте симуляцию, чтобы выполнить задание.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="432"/>
         <source>%1: preparing…</source>
         <translation>%1: готовлю…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="226"/>
+        <location filename="../qml/pages/MessageItem.qml" line="457"/>
         <source>Could not read the “%1” block: %2</source>
         <translation>Не удалось прочитать блок «%1»: %2</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="227"/>
+        <location filename="../qml/pages/MessageItem.qml" line="458"/>
         <source>this app version does not know this block type</source>
         <translation>эта версия приложения не знает такой тип блока</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="228"/>
+        <location filename="../qml/pages/MessageItem.qml" line="459"/>
         <source>the answer was cut off</source>
         <translation>ответ оборвался</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="229"/>
+        <location filename="../qml/pages/MessageItem.qml" line="460"/>
         <source>the data is not valid JSON</source>
         <translation>данные — некорректный JSON</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="250"/>
+        <location filename="../qml/pages/MessageItem.qml" line="481"/>
         <source>Ask again</source>
         <translation>Попросить ещё раз</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="251"/>
+        <location filename="../qml/pages/MessageItem.qml" line="482"/>
         <source>I could not read the bf:%1 block in your last answer. Please send that block again in full, with valid JSON.</source>
         <translation>Не удалось прочитать блок bf:%1 в твоём последнем ответе. Пришли этот блок ещё раз целиком, с корректным JSON.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="291"/>
+        <location filename="../qml/pages/MessageItem.qml" line="522"/>
         <source>Model is busy, trying %1…</source>
         <translation>Модель перегружена, пробую %1…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="292"/>
+        <location filename="../qml/pages/MessageItem.qml" line="523"/>
         <source>Connection problem, retrying (%1/%2)…</source>
         <translation>Проблема со связью, повторяю (%1/%2)…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="293"/>
+        <location filename="../qml/pages/MessageItem.qml" line="524"/>
         <source>Thinking… %1 s</source>
         <translation>Думает… %1 с</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="309"/>
+        <location filename="../qml/pages/MessageItem.qml" line="540"/>
         <source>%1 s</source>
         <translation>%1 с</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="310"/>
+        <location filename="../qml/pages/MessageItem.qml" line="541"/>
         <source>%1 → %2 tokens</source>
         <translation>%1 → %2 токенов</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="318"/>
+        <location filename="../qml/pages/MessageItem.qml" line="549"/>
         <source>Input: %1 tokens (prompt, history and materials)</source>
         <translation>Вход: %1 токенов (промпт, история и материалы)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="319"/>
+        <location filename="../qml/pages/MessageItem.qml" line="550"/>
         <source>Output: %1 tokens</source>
         <translation>Выход: %1 токенов</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="320"/>
+        <location filename="../qml/pages/MessageItem.qml" line="551"/>
         <source>Cost: %1 (estimate)</source>
         <translation>Стоимость: %1 (примерно)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="321"/>
+        <location filename="../qml/pages/MessageItem.qml" line="552"/>
         <source>Cost unknown: add the model&apos;s price in Settings → Usage</source>
         <translation>Стоимость неизвестна: добавьте цену модели в Настройки → Расходы</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="333"/>
+        <location filename="../qml/pages/MessageItem.qml" line="564"/>
         <source>Copy</source>
         <translation>Копировать</translation>
     </message>
@@ -1657,14 +1760,120 @@
         <translation>Доп. материалы</translation>
     </message>
     <message>
-        <location filename="../qml/components/Sidebar.qml" line="140"/>
+        <location filename="../qml/components/Sidebar.qml" line="141"/>
+        <source>Simulations</source>
+        <translation>Симуляции</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Sidebar.qml" line="149"/>
         <source>Agent</source>
         <translation>Агент</translation>
     </message>
     <message>
-        <location filename="../qml/components/Sidebar.qml" line="159"/>
+        <location filename="../qml/components/Sidebar.qml" line="168"/>
         <source>Settings</source>
         <translation>Настройки</translation>
+    </message>
+</context>
+<context>
+    <name>SimPanel</name>
+    <message>
+        <location filename="../qml/pages/SimPanel.qml" line="175"/>
+        <source>Pause</source>
+        <translation>Пауза</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SimPanel.qml" line="175"/>
+        <source>Play</source>
+        <translation>Запустить</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SimPanel.qml" line="183"/>
+        <source>Start over</source>
+        <translation>Начать заново</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SimPanel.qml" line="191"/>
+        <source>Close the simulation</source>
+        <translation>Закрыть симуляцию</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SimPanel.qml" line="235"/>
+        <source>The simulation stopped responding.</source>
+        <translation>Симуляция перестала отвечать.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SimPanel.qml" line="245"/>
+        <source>Restart</source>
+        <translation>Перезапустить</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SimPanel.qml" line="255"/>
+        <source>Error in the simulation: %1</source>
+        <translation>Ошибка в симуляции: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SimPanel.qml" line="279"/>
+        <source>Parameters</source>
+        <translation>Параметры</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SimPanel.qml" line="298"/>
+        <source>Readings</source>
+        <translation>Показания</translation>
+    </message>
+</context>
+<context>
+    <name>SimulationsPage</name>
+    <message>
+        <location filename="../qml/pages/SimulationsPage.qml" line="14"/>
+        <source>Physics</source>
+        <translation>Физика</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SimulationsPage.qml" line="15"/>
+        <source>Astronomy</source>
+        <translation>Астрономия</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SimulationsPage.qml" line="16"/>
+        <source>Electronics</source>
+        <translation>Электроника</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SimulationsPage.qml" line="17"/>
+        <source>Chemistry</source>
+        <translation>Химия</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SimulationsPage.qml" line="18"/>
+        <source>Biology</source>
+        <translation>Биология</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SimulationsPage.qml" line="19"/>
+        <source>Mathematics</source>
+        <translation>Математика</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SimulationsPage.qml" line="32"/>
+        <source>Simulations</source>
+        <translation>Симуляции</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SimulationsPage.qml" line="33"/>
+        <source>Interactive models that open next to the chat. The tutor sees what they show and can change them for you.</source>
+        <translation>Интерактивные модели, которые открываются рядом с чатом. Репетитор видит, что они показывают, и может их менять.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SimulationsPage.qml" line="117"/>
+        <source>Opened in chat</source>
+        <translation>Открыта в чате</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SimulationsPage.qml" line="117"/>
+        <source>Open in chat</source>
+        <translation>Открыть в чате</translation>
     </message>
 </context>
 <context>

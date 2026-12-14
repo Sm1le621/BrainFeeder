@@ -14,6 +14,7 @@ from brainfeeder.services import ServiceError
 
 TITLE_LEN = 60
 MODE_RE = re.compile(r"[a-z0-9][a-z0-9-]{0,31}")
+SIM_RE = re.compile(r"[a-z0-9][a-z0-9-]{0,62}")
 
 
 @dataclass(frozen=True)
@@ -23,6 +24,7 @@ class ChatInfo:
     skill_ids: list[int] = field(default_factory=list)
     material_ids: list[int] = field(default_factory=list)
     mode: str | None = None
+    simulation: str | None = None
 
 
 @dataclass(frozen=True)
@@ -62,6 +64,7 @@ def _info(chat: Chat) -> ChatInfo:
         [s.id for s in chat.skills],
         [m.id for m in chat.materials],
         chat.mode,
+        chat.simulation,
     )
 
 
@@ -146,6 +149,14 @@ def set_chat_mode(user_id: int, chat_id: int, mode: str | None) -> None:
         raise ServiceError("bad_input", "mode")
     with session_scope() as s:
         _own_chat(s, user_id, chat_id).mode = mode or None
+
+
+def set_chat_simulation(user_id: int, chat_id: int, sim_id: str | None) -> None:
+    """Simulation shown next to the chat (a built-in id); None or "" to close it."""
+    if sim_id and not SIM_RE.fullmatch(sim_id):
+        raise ServiceError("bad_input", "simulation")
+    with session_scope() as s:
+        _own_chat(s, user_id, chat_id).simulation = sim_id or None
 
 
 def set_chat_skills(user_id: int, chat_id: int, skill_ids: list[int]) -> None:
