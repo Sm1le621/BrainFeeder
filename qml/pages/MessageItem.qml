@@ -32,7 +32,7 @@ Item {
         return id
     }
     function paramUnit(id) {
-        for (const p of (simHost.manifest.params || [])) if (p.id === id) return Fmt.unit(p.unit)
+        for (const p of (simHost.manifest.params || [])) if (p.id === id) return Fmt.unit(p.unit, settings.language)
         return ""
     }
     function actionText(a) {

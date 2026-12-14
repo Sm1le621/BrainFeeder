@@ -13,11 +13,11 @@
   "author": "BrainFeeder",
   "license": "CC-BY-4.0",
   "params": [
-    {"id": "length_m", "label": {"en": "Length", "ru": "Длина", "uk": "Довжина"}, "type": "number", "min": 0.1, "max": 5, "step": 0.05, "default": 1, "unit": "m"},
-    {"id": "gravity", "label": {"en": "Gravity g", "ru": "Ускорение g", "uk": "Прискорення g"}, "type": "number", "min": 1, "max": 25, "step": 0.01, "default": 9.81, "unit": "m/s²"},
+    {"id": "length_m", "label": {"en": "Length", "ru": "Длина", "uk": "Довжина"}, "type": "number", "min": 0.1, "max": 5, "step": 0.05, "default": 1, "unit": {"en": "m", "ru": "м", "uk": "м"}},
+    {"id": "gravity", "label": {"en": "Gravity g", "ru": "Ускорение g", "uk": "Прискорення g"}, "type": "number", "min": 1, "max": 25, "step": 0.01, "default": 9.81, "unit": {"en": "m/s²", "ru": "м/с²", "uk": "м/с²"}},
     {"id": "amplitude_deg", "label": {"en": "Starting angle", "ru": "Начальный угол", "uk": "Початковий кут"}, "type": "number", "min": 1, "max": 170, "step": 1, "default": 10, "unit": "°"},
-    {"id": "damping", "label": {"en": "Damping", "ru": "Затухание", "uk": "Згасання"}, "type": "number", "min": 0, "max": 1, "step": 0.01, "default": 0, "unit": "1/s"},
-    {"id": "mass_kg", "label": {"en": "Mass", "ru": "Масса", "uk": "Маса"}, "type": "number", "min": 0.1, "max": 10, "step": 0.1, "default": 1, "unit": "kg"},
+    {"id": "damping", "label": {"en": "Damping", "ru": "Затухание", "uk": "Згасання"}, "type": "number", "min": 0, "max": 1, "step": 0.01, "default": 0, "unit": {"en": "1/s", "ru": "1/с", "uk": "1/с"}},
+    {"id": "mass_kg", "label": {"en": "Mass", "ru": "Масса", "uk": "Маса"}, "type": "number", "min": 0.1, "max": 10, "step": 0.1, "default": 1, "unit": {"en": "kg", "ru": "кг", "uk": "кг"}},
     {"id": "view", "label": {"en": "View", "ru": "Вид", "uk": "Вигляд"}, "type": "choice", "default": "both",
      "options": [
        {"value": "both", "label": {"en": "Pendulum and phase portrait", "ru": "Маятник и фазовый портрет", "uk": "Маятник і фазовий портрет"}},
@@ -26,12 +26,12 @@
      ]}
   ],
   "outputs": [
-    {"id": "period_s", "label": {"en": "Measured period", "ru": "Измеренный период", "uk": "Виміряний період"}, "unit": "s"},
-    {"id": "period_small_s", "label": {"en": "Small-angle formula 2π√(L/g)", "ru": "Формула малых углов 2π√(L/g)", "uk": "Формула малих кутів 2π√(L/g)"}, "unit": "s"},
+    {"id": "period_s", "label": {"en": "Measured period", "ru": "Измеренный период", "uk": "Виміряний період"}, "unit": {"en": "s", "ru": "с", "uk": "с"}},
+    {"id": "period_small_s", "label": {"en": "Small-angle formula 2π√(L/g)", "ru": "Формула малых углов 2π√(L/g)", "uk": "Формула малих кутів 2π√(L/g)"}, "unit": {"en": "s", "ru": "с", "uk": "с"}},
     {"id": "angle_deg", "label": {"en": "Angle", "ru": "Угол", "uk": "Кут"}, "unit": "°"},
-    {"id": "speed_m_s", "label": {"en": "Speed", "ru": "Скорость", "uk": "Швидкість"}, "unit": "m/s"},
-    {"id": "energy_j", "label": {"en": "Total energy", "ru": "Полная энергия", "uk": "Повна енергія"}, "unit": "J"},
-    {"id": "time_s", "label": {"en": "Time", "ru": "Время", "uk": "Час"}, "unit": "s"}
+    {"id": "speed_m_s", "label": {"en": "Speed", "ru": "Скорость", "uk": "Швидкість"}, "unit": {"en": "m/s", "ru": "м/с", "uk": "м/с"}},
+    {"id": "energy_j", "label": {"en": "Total energy", "ru": "Полная энергия", "uk": "Повна енергія"}, "unit": {"en": "J", "ru": "Дж", "uk": "Дж"}},
+    {"id": "time_s", "label": {"en": "Time", "ru": "Время", "uk": "Час"}, "unit": {"en": "s", "ru": "с", "uk": "с"}}
   ],
   "checks": [
     {"params": {}, "after_s": 5, "expect": {"period_s": [2.0099, 0.01], "period_small_s": [2.0061, 0.001]}},

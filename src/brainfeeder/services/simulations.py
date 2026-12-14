@@ -40,7 +40,7 @@ class Param:
     min: float = 0.0
     max: float = 0.0
     step: float = 0.0
-    unit: str = ""
+    unit: dict[str, str] = field(default_factory=dict)   # {lang: text}; {} for none
     options: tuple[tuple[str, dict[str, str]], ...] = ()   # choice: (value, label)
 
     def clamp(self, value):
@@ -58,7 +58,7 @@ class Param:
 class Output:
     id: str
     label: dict[str, str]
-    unit: str = ""
+    unit: dict[str, str] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -113,6 +113,11 @@ def _localized(value, where: str, problems: list[str], required: bool = True) ->
     return {}
 
 
+def _unit(value, where: str, problems: list[str]) -> dict[str, str]:
+    """A unit: "m/s", {"en": "d", "ru": "сут"} or nothing."""
+    return {} if value in (None, "") else _localized(value, where, problems)
+
+
 def _number(value) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
 
@@ -129,10 +134,7 @@ def _param(d, i: int, problems: list[str]) -> Param | None:
     where = f"param {pid}"
     label = _localized(d.get("label"), f"{where}.label", problems)
     ptype = d.get("type")
-    unit = d.get("unit", "")
-    if not isinstance(unit, str):
-        problems.append(f"{where}.unit: text expected")
-        unit = ""
+    unit = _unit(d.get("unit"), f"{where}.unit", problems)
     if ptype == "number":
         lo, hi, step, default = d.get("min"), d.get("max"), d.get("step", 0), d.get("default")
         if not (_number(lo) and _number(hi) and lo < hi):
@@ -234,9 +236,8 @@ def parse_manifest(data: dict) -> Manifest:
         if any(o.id == d["id"] for o in outputs):
             problems.append(f"output {d['id']}: duplicate id")
             continue
-        unit = d.get("unit", "")
         outputs.append(Output(d["id"], _localized(d.get("label"), f"output {d['id']}.label", problems),
-                              unit if isinstance(unit, str) else ""))
+                              _unit(d.get("unit"), f"output {d['id']}.unit", problems)))
     pmap, oset = {p.id: p for p in params}, {o.id for o in outputs}
     checks = [c for i, d in enumerate(data.get("checks") or []) if (c := _check(d, i, pmap, oset, problems))]
 

@@ -33,7 +33,7 @@ Item {
             Layout.fillWidth: true
             Text { text: Fmt.loc(ps.p.label, panel.lang); color: Theme.text; font.pixelSize: Theme.fontSmall + 1; elide: Text.ElideRight; Layout.fillWidth: true }
             Text {
-                text: Fmt.num(ps.current) + Fmt.unit(ps.p.unit)
+                text: Fmt.num(ps.current) + Fmt.unit(ps.p.unit, panel.lang)
                 color: Theme.textMuted
                 font.pixelSize: Theme.fontSmall + 1
             }
@@ -303,7 +303,7 @@ Item {
                 }
                 GridLayout {
                     Layout.fillWidth: true
-                    columns: 2
+                    columns: panel.width > 560 ? 2 : 1
                     columnSpacing: 12
                     rowSpacing: 4
                     Repeater {
@@ -321,7 +321,7 @@ Item {
                                 elide: Text.ElideRight
                             }
                             Text {
-                                text: Fmt.num(simHost.outputs[modelData.id]) + (simHost.outputs[modelData.id] !== undefined ? Fmt.unit(modelData.unit) : "")
+                                text: Fmt.num(simHost.outputs[modelData.id]) + (simHost.outputs[modelData.id] !== undefined ? Fmt.unit(modelData.unit, panel.lang) : "")
                                 color: Theme.text
                                 font.pixelSize: Theme.fontSmall
                             }

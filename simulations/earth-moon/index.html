@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Earth and Moon</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bf-bg, #fff); color: var(--bf-text, #222);
+               font: 12px system-ui, sans-serif; }
+  canvas { display: block; width: 100%; height: 100%; }
+</style>
+<script src="/_bf/bf-sim.js"></script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+"use strict";
+// Angles in degrees on the ecliptic, as seen from the Earth (geocentric):
+//   Sun longitude    λ☉ grows 360° per sidereal year
+//   Moon longitude   λ☾ grows 360° per sidereal month T (a parameter)
+//   Ascending node   Ω  goes back 360° in 18.6 years (if enabled)
+// Moon's height above the ecliptic: β = asin(sin i · sin(λ☾ − Ω)).
+// New moon: λ☾ − λ☉ passes 0° (mod 360); full moon: it passes 180°.
+// An eclipse happens if at that moment |β| is under the limit (simplified, geocentric).
+const YEAR_D = 365.256363, NODE_D = 6798.38, SOLAR_LIMIT = 1.5, LUNAR_LIMIT = 1.0;
+const SUN = "#f5b83d", EARTH = "#4a90d9", MOON_LIT = "#e9e5d6";
+const RAD = Math.PI / 180;
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+
+const TEXT = {
+  en: { sun: "Sun", top: "From above (north of the ecliptic)", side: "From the side: the Moon's height above the ecliptic, ×%1",
+        solar: "Solar eclipse", lunar: "Lunar eclipse", day: "day %1", zoneS: "solar eclipse zone", zoneL: "Earth's shadow",
+        node: "node", phases: ["New moon", "Waxing crescent", "First quarter", "Waxing gibbous", "Full moon",
+        "Waning gibbous", "Last quarter", "Waning crescent"],
+  },
+  ru: { sun: "Солнце", top: "Вид сверху (с севера эклиптики)", side: "Вид сбоку: высота Луны над эклиптикой, ×%1",
+        solar: "Солнечное затмение", lunar: "Лунное затмение", day: "день %1", zoneS: "зона солнечных затмений", zoneL: "тень Земли",
+        node: "узел", phases: ["Новолуние", "Растущий серп", "Первая четверть", "Растущая луна", "Полнолуние",
+        "Убывающая луна", "Последняя четверть", "Убывающий серп"],
+  },
+  uk: { sun: "Сонце", top: "Вигляд згори (з півночі екліптики)", side: "Вигляд збоку: висота Місяця над екліптикою, ×%1",
+        solar: "Сонячне затемнення", lunar: "Місячне затемнення", day: "день %1", zoneS: "зона сонячних затемнень", zoneL: "тінь Землі",
+        node: "вузол", phases: ["Новий місяць", "Молодик", "Перша чверть", "Прибуваючий місяць", "Повня",
+        "Спадний місяць", "Остання чверть", "Старий місяць"],
+  },
+};
+function tr(key) { return (TEXT[BF.lang] || TEXT.en)[key]; }
+function fmt(s, ...args) { return args.reduce((acc, a, i) => acc.replace("%" + (i + 1), a), s); }
+function p(id) { return BF.param(id); }
+function color(name, fallback) { return BF.theme[name] || fallback; }
+
+let time, moonLon, sunLon, nodeLon, solar, lunar, lastNew, lastSid, synodic, sidereal, banner, sideTrail;
+
+function resetMeasurements() { lastNew = null; lastSid = null; synodic = null; sidereal = null; }
+function reset() {
+  time = 0; moonLon = -90; sunLon = 0; nodeLon = 0;   // a last-quarter Moon; the ascending node toward the Sun
+  solar = 0; lunar = 0; banner = null; sideTrail = [];
+  resetMeasurements();
+}
+
+function latitude(lon, node) {
+  return Math.asin(Math.sin(p("inclination_deg") * RAD) * Math.sin((lon - node) * RAD)) / RAD;
+}
+
+function step(dtReal) {
+  const h = dtReal * p("speed_days_s");
+  const dm = 360 * h / p("moon_period_d"), ds = 360 * h / YEAR_D, dn = p("nodes_move") ? -360 * h / NODE_D : 0;
+  const e0 = moonLon - sunLon, e1 = e0 + dm - ds;
+  for (const [kind, offset] of [["new", 0], ["full", 180]]) {
+    const k0 = Math.floor((e0 - offset) / 360), k1 = Math.floor((e1 - offset) / 360);
+    if (k1 > k0) {
+      const f = (k1 * 360 + offset - e0) / (e1 - e0);   // where in this step it happened (all motions are uniform)
+      const t = time + f * h, beta = latitude(moonLon + f * dm, nodeLon + f * dn);
+      const eclipse = Math.abs(beta) < (kind === "new" ? SOLAR_LIMIT : LUNAR_LIMIT);
+      if (kind === "new") {
+        if (lastNew !== null) synodic = t - lastNew;
+        lastNew = t;
+      }
+      const data = { day: +t.toFixed(1), moon_latitude_deg: +beta.toFixed(2), eclipse };
+      if (eclipse) {
+        if (kind === "new") solar++; else lunar++;
+        banner = { text: tr(kind === "new" ? "solar" : "lunar") + " · " + fmt(tr("day"), t.toFixed(1)), until: performance.now() + 3500 };
+      }
+      BF.event(kind === "new" ? "new_moon" : "full_moon", data);
+    }
+  }
+  const s0 = Math.floor(moonLon / 360), s1 = Math.floor((moonLon + dm) / 360);
+  if (s1 > s0) {   // the Moon came back to the same star (longitude 0°)
+    const t = time + (s1 * 360 - moonLon) / dm * h;
+    if (lastSid !== null) sidereal = t - lastSid;
+    lastSid = t;
+  }
+  moonLon += dm; sunLon += ds; nodeLon += dn; time += h;
+}
+
+function report() {
+  const elong = ((moonLon - sunLon) % 360 + 360) % 360;
+  BF.state({
+    time_days: time,
+    elongation_deg: elong,
+    illuminated_pct: 50 * (1 - Math.cos(elong * RAD)),
+    moon_latitude_deg: latitude(moonLon, nodeLon),
+    sidereal_month_d: sidereal,
+    synodic_month_d: synodic,
+    synodic_formula_d: 1 / (1 / p("moon_period_d") - 1 / YEAR_D),
+    solar_eclipses: solar,
+    lunar_eclipses: lunar,
+  });
+}
+
+// ---- drawing ----
+function disc(x, y, r, fill) { ctx.fillStyle = fill; ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.fill(); }
+function halfLit(x, y, r, towardDeg, lit, dark) {   // a body lit from the direction `towardDeg` (screen angle)
+  disc(x, y, r, dark);
+  ctx.fillStyle = lit;
+  ctx.beginPath(); ctx.arc(x, y, r, -(towardDeg + 90) * RAD, -(towardDeg - 90) * RAD); ctx.fill();
+}
+function screen(cx, cy, r, lonDeg) { return [cx + r * Math.cos(lonDeg * RAD), cy - r * Math.sin(lonDeg * RAD)]; }
+
+function drawTop(x0, y0, w, h) {
+  const cx = x0 + w / 2, cy = y0 + h / 2 + 6, R = Math.min(w, h) * 0.34;
+  ctx.fillStyle = color("muted", "#888");
+  ctx.fillText(tr("top"), x0 + 10, y0 + 16);
+  // the Sun far away in its direction, with light toward the Earth
+  const [sx, sy] = screen(cx, cy, R * 1.38, sunLon);
+  const glow = ctx.createRadialGradient(sx, sy, 2, sx, sy, 26);
+  glow.addColorStop(0, SUN); glow.addColorStop(1, "rgba(245,184,61,0)");
+  ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(sx, sy, 26, 0, 2 * Math.PI); ctx.fill();
+  disc(sx, sy, 9, SUN);
+  ctx.fillStyle = color("muted", "#888"); ctx.fillText(tr("sun"), sx + 12, sy - 10);
+  // Earth's shadow, away from the Sun
+  const [shx, shy] = screen(cx, cy, R * 1.25, sunLon + 180);
+  ctx.strokeStyle = "rgba(0,0,0,0.18)"; ctx.lineWidth = 16; ctx.lineCap = "butt";
+  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(shx, shy); ctx.stroke();
+  // the orbit: solid above the ecliptic, dashed below; the line of nodes
+  for (let a = 0; a < 360; a += 3) {
+    const above = Math.sin((a - nodeLon) * RAD) >= 0;
+    const [ax, ay] = screen(cx, cy, R, a), [bx, by] = screen(cx, cy, R, a + 3);
+    ctx.strokeStyle = above ? color("accent", "#6c5ce7") : color("border", "#bbb");
+    ctx.lineWidth = above ? 1.6 : 1.2; ctx.setLineDash(above ? [] : [3, 4]);
+    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+  }
+  ctx.setLineDash([2, 5]); ctx.strokeStyle = color("muted", "#888"); ctx.lineWidth = 1;
+  const [n1x, n1y] = screen(cx, cy, R * 1.12, nodeLon), [n2x, n2y] = screen(cx, cy, R * 1.12, nodeLon + 180);
+  ctx.beginPath(); ctx.moveTo(n1x, n1y); ctx.lineTo(n2x, n2y); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = color("muted", "#888");
+  ctx.fillText("☊ " + tr("node"), n1x + 4, n1y - 4); ctx.fillText("☋", n2x + 4, n2y - 4);
+  // Earth and Moon, each lit on the side facing the Sun
+  halfLit(cx, cy, 11, sunLon, EARTH, "#24476b");
+  const [mx, my] = screen(cx, cy, R, moonLon);
+  halfLit(mx, my, 6.5, sunLon, MOON_LIT, "#55565c");
+}
+
+function drawPhase(x, y, r) {   // the Moon as seen from the Earth (northern hemisphere)
+  const e = ((moonLon - sunLon) % 360 + 360) % 360, c = Math.cos(e * RAD);
+  disc(x, y, r, "#3b3c42");
+  ctx.fillStyle = MOON_LIT;
+  ctx.beginPath();
+  const right = e < 180;   // waxing: lit on the right
+  ctx.arc(x, y, r, -Math.PI / 2, Math.PI / 2, !right);
+  ctx.ellipse(x, y, r * Math.abs(c), r, 0, Math.PI / 2, -Math.PI / 2, (c > 0) === right);   // the terminator
+  ctx.fill();
+  ctx.strokeStyle = color("border", "#bbb"); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.stroke();
+  const names = tr("phases"), idx = Math.round(e / 45) % 8;
+  ctx.fillStyle = color("text", "#222");
+  ctx.fillText(names[idx], x + r + 8, y + 4);   // to the right of the disc
+}
+
+function drawSide(x0, y0, w, h) {
+  const inc = Math.max(p("inclination_deg"), 1);
+  const scale = (h * 0.36) / Math.max(inc, 2);           // px per degree of height
+  const exaggeration = Math.round(scale / ((w * 0.36) / 57.3));
+  const ex = x0 + w * 0.5, ey = y0 + h * 0.56, rx = w * 0.36;
+  ctx.fillStyle = color("muted", "#888");
+  ctx.fillText(fmt(tr("side"), Math.max(exaggeration, 1)), x0 + 10, y0 + 16);
+  // zones: the Moon must be inside them at new / full moon for an eclipse
+  ctx.fillStyle = "rgba(245,184,61,0.16)";
+  ctx.fillRect(ex - rx - 10, ey - SOLAR_LIMIT * scale, rx + 10, 2 * SOLAR_LIMIT * scale);
+  ctx.fillStyle = "rgba(0,0,0,0.20)";
+  ctx.fillRect(ex, ey - LUNAR_LIMIT * scale, rx + 10, 2 * LUNAR_LIMIT * scale);
+  ctx.fillStyle = color("muted", "#888");
+  ctx.fillText(tr("zoneS"), ex - rx, ey + SOLAR_LIMIT * scale + 13);
+  ctx.textAlign = "right"; ctx.fillText(tr("zoneL"), ex + rx + 8, ey + LUNAR_LIMIT * scale + 13); ctx.textAlign = "left";
+  // the ecliptic and the Sun on the left
+  ctx.strokeStyle = color("border", "#bbb"); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(x0 + 8, ey); ctx.lineTo(x0 + w - 8, ey); ctx.stroke();
+  disc(x0 + 14, ey, 8, SUN);
+  halfLit(ex, ey, 8, 180, EARTH, "#24476b");
+  // the Moon: along the Sun–Earth line by its angle from the Sun, up by its height
+  const e = moonLon - sunLon, beta = latitude(moonLon, nodeLon);
+  const mx = ex - rx * Math.cos(e * RAD), my = ey - beta * scale;
+  sideTrail.push([e, beta]);
+  if (sideTrail.length > 400) sideTrail.shift();
+  ctx.strokeStyle = color("accent", "#6c5ce7"); ctx.globalAlpha = 0.45; ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  sideTrail.forEach(([te, tb], i) => { const x = ex - rx * Math.cos(te * RAD), y = ey - tb * scale; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+  ctx.stroke(); ctx.globalAlpha = 1;
+  halfLit(mx, my, 5.5, 180, MOON_LIT, "#55565c");
+}
+
+function draw() {
+  const dpr = window.devicePixelRatio || 1;
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  ctx.font = "12px system-ui, sans-serif";
+  const view = p("view");
+  const topH = view === "both" ? Math.round(h * 0.62) : h;
+  if (view === "top") drawTop(0, 0, w, h);
+  else if (view === "side") drawSide(0, 0, w, h);
+  else {
+    drawTop(0, 0, w, topH);
+    ctx.strokeStyle = color("border", "#ccc"); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, topH + 0.5); ctx.lineTo(w, topH + 0.5); ctx.stroke();
+    drawSide(0, topH, w, h - topH);
+  }
+  if (view !== "side") drawPhase(30, 50, 16);
+  ctx.fillStyle = color("muted", "#888"); ctx.textAlign = "right";
+  ctx.fillText(fmt(tr("day"), time.toFixed(1)), w - 10, 16); ctx.textAlign = "left";
+  if (banner && performance.now() < banner.until) {
+    ctx.font = "600 14px system-ui, sans-serif";
+    const tw = ctx.measureText(banner.text).width;
+    ctx.fillStyle = color("accent", "#6c5ce7");
+    const by = view === "side" ? 26 : topH - 42;   // under the orbit, clear of the labels
+    ctx.beginPath(); ctx.roundRect(w / 2 - tw / 2 - 12, by, tw + 24, 28, 8); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.fillText(banner.text, w / 2, by + 19); ctx.textAlign = "left";
+  }
+  report();
+}
+
+BF.ready(() => {
+  reset();
+  BF.on("param", id => { if (id === "moon_period_d" || id === "nodes_move") resetMeasurements(); });
+  BF.on("reset", reset);
+  BF.loop(step, draw, 0.005);
+});
+</script>
+</body>
+</html>

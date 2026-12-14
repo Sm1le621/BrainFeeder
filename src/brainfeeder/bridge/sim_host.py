@@ -415,12 +415,12 @@ class SimHost(QObject):
                 allowed = "true / false"
             else:
                 allowed = " / ".join(json.dumps(v, ensure_ascii=False) for v, _ in p.options)
-            unit = f" {p.unit}" if p.unit else ""
+            unit = f" {loc(p.unit, 'en')}" if p.unit else ""
             lines.append(f"- {p.id}, {loc(p.label, lang)}: {current}{unit}; {allowed}")
         lines.append("Outputs (live readings):")
         for o in m.outputs:
             value = self._outputs.get(o.id)
-            shown = "not measured yet" if value is None else fmt(value) + (f" {o.unit}" if o.unit else "")
+            shown = "not measured yet" if value is None else fmt(value) + (f" {loc(o.unit, 'en')}" if o.unit else "")
             lines.append(f"- {o.id}, {loc(o.label, lang)}: {shown}")
         if self._recent:
             lines.append("Since the last message: " + "; ".join(self._recent))

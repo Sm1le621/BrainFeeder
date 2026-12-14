@@ -1,0 +1,53 @@
+{
+  "format": 1,
+  "id": "earth-moon",
+  "name": {"en": "Earth and Moon", "ru": "Земля и Луна", "uk": "Земля і Місяць"},
+  "version": "1.0.0",
+  "subject": "astronomy",
+  "topics": ["moon phases", "sidereal and synodic month", "eclipses", "orbital inclination", "lunar nodes"],
+  "description": {
+    "en": "The Moon around the Earth while the Earth goes around the Sun: phases, the sidereal and synodic month, and why eclipses happen only near the nodes of the tilted lunar orbit. Sizes and distances are not to scale; eclipse limits are approximate (1.5° for solar, 1.0° for lunar).",
+    "ru": "Луна вокруг Земли, пока Земля движется вокруг Солнца: фазы, сидерический и синодический месяц и почему затмения бывают только у узлов наклонённой лунной орбиты. Размеры и расстояния не в масштабе; пределы затмений приблизительные (1,5° для солнечных, 1,0° для лунных).",
+    "uk": "Місяць навколо Землі, поки Земля рухається навколо Сонця: фази, сидеричний і синодичний місяць і чому затемнення бувають лише біля вузлів нахиленої місячної орбіти. Розміри й відстані не в масштабі; межі затемнень приблизні (1,5° для сонячних, 1,0° для місячних)."
+  },
+  "author": "BrainFeeder",
+  "license": "CC-BY-4.0",
+  "params": [
+    {"id": "inclination_deg", "label": {"en": "Tilt of the lunar orbit", "ru": "Наклон лунной орбиты", "uk": "Нахил місячної орбіти"},
+     "type": "number", "min": 0, "max": 15, "step": 0.05, "default": 5.15, "unit": "°"},
+    {"id": "moon_period_d", "label": {"en": "Moon's orbital period (sidereal)", "ru": "Период обращения Луны (сидерический)", "uk": "Період обертання Місяця (сидеричний)"},
+     "type": "number", "min": 5, "max": 60, "step": 0.01, "default": 27.32, "unit": {"en": "d", "ru": "сут", "uk": "діб"}},
+    {"id": "speed_days_s", "label": {"en": "Speed", "ru": "Скорость", "uk": "Швидкість"},
+     "type": "number", "min": 0.25, "max": 30, "step": 0.25, "default": 2, "unit": {"en": "d/s", "ru": "сут/с", "uk": "діб/с"}},
+    {"id": "nodes_move", "label": {"en": "Nodes drift (18.6-year cycle)", "ru": "Узлы смещаются (цикл 18,6 года)", "uk": "Вузли зміщуються (цикл 18,6 року)"},
+     "type": "bool", "default": true},
+    {"id": "view", "label": {"en": "View", "ru": "Вид", "uk": "Вигляд"}, "type": "choice", "default": "both",
+     "options": [
+       {"value": "both", "label": {"en": "From above and from the side", "ru": "Сверху и сбоку", "uk": "Згори і збоку"}},
+       {"value": "top", "label": {"en": "From above", "ru": "Сверху", "uk": "Згори"}},
+       {"value": "side", "label": {"en": "From the side (height above the ecliptic)", "ru": "Сбоку (высота над эклиптикой)", "uk": "Збоку (висота над екліптикою)"}}
+     ]}
+  ],
+  "outputs": [
+    {"id": "time_days", "label": {"en": "Time", "ru": "Время", "uk": "Час"}, "unit": {"en": "d", "ru": "сут", "uk": "діб"}},
+    {"id": "elongation_deg", "label": {"en": "Angle Sun–Earth–Moon", "ru": "Угол Солнце–Земля–Луна", "uk": "Кут Сонце–Земля–Місяць"}, "unit": "°"},
+    {"id": "illuminated_pct", "label": {"en": "Lit part of the disc", "ru": "Освещённая часть диска", "uk": "Освітлена частина диска"}, "unit": "%"},
+    {"id": "moon_latitude_deg", "label": {"en": "Moon above the ecliptic", "ru": "Луна над эклиптикой", "uk": "Місяць над екліптикою"}, "unit": "°"},
+    {"id": "sidereal_month_d", "label": {"en": "Measured sidereal month", "ru": "Измеренный сидерический месяц", "uk": "Виміряний сидеричний місяць"}, "unit": {"en": "d", "ru": "сут", "uk": "діб"}},
+    {"id": "synodic_month_d", "label": {"en": "Measured synodic month", "ru": "Измеренный синодический месяц", "uk": "Виміряний синодичний місяць"}, "unit": {"en": "d", "ru": "сут", "uk": "діб"}},
+    {"id": "synodic_formula_d", "label": {"en": "Formula 1/(1/T − 1/year)", "ru": "Формула 1/(1/T − 1/год)", "uk": "Формула 1/(1/T − 1/рік)"}, "unit": {"en": "d", "ru": "сут", "uk": "діб"}},
+    {"id": "solar_eclipses", "label": {"en": "Solar eclipses", "ru": "Солнечных затмений", "uk": "Сонячних затемнень"}},
+    {"id": "lunar_eclipses", "label": {"en": "Lunar eclipses", "ru": "Лунных затмений", "uk": "Місячних затемнень"}}
+  ],
+  "checks": [
+    {"params": {"speed_days_s": 20}, "after_s": 3.3,
+     "expect": {"synodic_formula_d": [29.5286, 0.001], "synodic_month_d": [29.5286, 0.01], "sidereal_month_d": [27.32, 0.01],
+                "solar_eclipses": [1, 0], "lunar_eclipses": [0, 0]}},
+    {"params": {"speed_days_s": 20, "inclination_deg": 0}, "after_s": 3.3,
+     "expect": {"solar_eclipses": [3, 0], "lunar_eclipses": [2, 0]}},
+    {"params": {"speed_days_s": 20, "inclination_deg": 15}, "after_s": 3.3,
+     "expect": {"solar_eclipses": [0, 0], "lunar_eclipses": [0, 0]}},
+    {"params": {"speed_days_s": 20, "moon_period_d": 20}, "after_s": 2,
+     "expect": {"synodic_formula_d": [21.1586, 0.001], "synodic_month_d": [21.1586, 0.01]}}
+  ]
+}

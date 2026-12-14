@@ -34,10 +34,11 @@ QtObject {
         return s
     }
 
-    // " m", " m/s", but "°" and "%" without a space; "" for no unit
-    function unit(u) {
-        if (!u) return ""
-        return u === "°" || u === "%" ? u : " " + u
+    // A manifest unit ("m/s" or {"en": "d", "ru": "сут"}) after a number: " m/s", but "°" and "%" without a space
+    function unit(u, lang) {
+        const s = loc(u, lang)
+        if (!s) return ""
+        return s === "°" || s === "%" ? s : " " + s
     }
 
     // Manifest text: {"en": "…", "ru": "…"} or a plain string, in `lang`, else English, else any
