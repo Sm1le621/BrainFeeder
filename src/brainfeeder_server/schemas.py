@@ -133,6 +133,9 @@ class MessageOut(BaseModel):
     content: str
     model: str | None = None
     duration_ms: int | None = None
+    input_tokens: int | None = None
+    output_tokens: int | None = None
+    cost_usd: float | None = None
 
 
 class MessageIn(BaseModel):
@@ -141,6 +144,9 @@ class MessageIn(BaseModel):
     provider: str | None = Field(default=None, max_length=32)
     model: str | None = Field(default=None, max_length=128)
     duration_ms: int | None = Field(default=None, ge=0)
+    input_tokens: int | None = Field(default=None, ge=0)
+    output_tokens: int | None = Field(default=None, ge=0)
+    cost_usd: float | None = Field(default=None, ge=0)
 
 
 class ContextSkill(BaseModel):
@@ -156,3 +162,13 @@ class ContextMaterial(BaseModel):
 class ChatContextOut(BaseModel):
     skills: list[ContextSkill]
     materials: list[ContextMaterial]
+
+
+# --- usage ---------------------------------------------------------------------------------------
+class ProviderUsageOut(BaseModel):
+    provider: str
+    answers: int
+    input_tokens: int
+    output_tokens: int
+    cost_usd: float
+    unpriced: int

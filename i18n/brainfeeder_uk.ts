@@ -428,37 +428,52 @@
         <translation>Великий контекст: відповіді будуть повільнішими й дорожчими, а модель може не вмістити його повністю.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="322"/>
+        <location filename="../qml/pages/Composer.qml" line="292"/>
+        <source>chat: %1 tokens · %2</source>
+        <translation>чат: %1 токенів · %2</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Composer.qml" line="293"/>
+        <source>chat: %1 tokens</source>
+        <translation>чат: %1 токенів</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Composer.qml" line="298"/>
+        <source>Tokens and estimated cost of all answers in this chat. The provider&apos;s bill is the exact figure.</source>
+        <translation>Токени й приблизна вартість усіх відповідей у цьому чаті. Точна сума — у рахунку провайдера.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Composer.qml" line="335"/>
         <source>Stop</source>
         <translation>Зупинити</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="322"/>
+        <location filename="../qml/pages/Composer.qml" line="335"/>
         <source>Send</source>
         <translation>Надіслати</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="387"/>
+        <location filename="../qml/pages/Composer.qml" line="400"/>
         <source>Skills</source>
         <translation>Скіли</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="390"/>
+        <location filename="../qml/pages/Composer.qml" line="403"/>
         <source>No skills yet — add them on the Skills page.</source>
         <translation>Скілів поки немає — додайте їх на сторінці «Скіли».</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="409"/>
+        <location filename="../qml/pages/Composer.qml" line="422"/>
         <source>Additional Materials</source>
         <translation>Дод. матеріали</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="412"/>
+        <location filename="../qml/pages/Composer.qml" line="425"/>
         <source>No materials yet — upload them on the Additional Materials page.</source>
         <translation>Матеріалів поки немає — завантажте їх на сторінці «Дод. матеріали».</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="426"/>
+        <location filename="../qml/pages/Composer.qml" line="439"/>
         <source>≈ %1k tokens</source>
         <translation>≈ %1k токенів</translation>
     </message>
@@ -1123,37 +1138,62 @@
 <context>
     <name>MessageItem</name>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="70"/>
+        <location filename="../qml/pages/MessageItem.qml" line="75"/>
         <source>No answer received</source>
         <translation>Відповідь не отримано</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="77"/>
+        <location filename="../qml/pages/MessageItem.qml" line="82"/>
         <source>Retry</source>
         <translation>Повторити</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="141"/>
+        <location filename="../qml/pages/MessageItem.qml" line="146"/>
         <source>Model is busy, trying %1…</source>
         <translation>Модель перевантажена, пробую %1…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="142"/>
+        <location filename="../qml/pages/MessageItem.qml" line="147"/>
         <source>Connection problem, retrying (%1/%2)…</source>
         <translation>Проблема зі зв&apos;язком, повторюю (%1/%2)…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="143"/>
+        <location filename="../qml/pages/MessageItem.qml" line="148"/>
         <source>Thinking… %1 s</source>
         <translation>Думає… %1 с</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="157"/>
+        <location filename="../qml/pages/MessageItem.qml" line="164"/>
         <source>%1 s</source>
         <translation>%1 с</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="171"/>
+        <location filename="../qml/pages/MessageItem.qml" line="165"/>
+        <source>%1 → %2 tokens</source>
+        <translation>%1 → %2 токенів</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="173"/>
+        <source>Input: %1 tokens (prompt, history and materials)</source>
+        <translation>Вхід: %1 токенів (промпт, історія та матеріали)</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="174"/>
+        <source>Output: %1 tokens</source>
+        <translation>Вихід: %1 токенів</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="175"/>
+        <source>Cost: %1 (estimate)</source>
+        <translation>Вартість: %1 (приблизно)</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="176"/>
+        <source>Cost unknown: add the model&apos;s price in Settings → Usage</source>
+        <translation>Вартість невідома: додайте ціну моделі в Налаштування → Витрати</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="188"/>
         <source>Copy</source>
         <translation>Копіювати</translation>
     </message>
@@ -1485,12 +1525,46 @@
         <translation>Назавжди видаляє ваші чати, скіли, матеріали та збережені API-ключі.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="494"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="507"/>
+        <source>Usage this month</source>
+        <translation>Витрати за місяць</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="518"/>
+        <source>No answers this month yet.</source>
+        <translation>Цього місяця відповідей ще не було.</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../qml/pages/SettingsPage.qml" line="531"/>
+        <source>%n answer(s)</source>
+        <translation>
+            <numerusform>%n відповідь</numerusform>
+            <numerusform>%n відповіді</numerusform>
+            <numerusform>%n відповідей</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="531"/>
+        <source>%1 tokens</source>
+        <translation>%1 токенів</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="547"/>
+        <source>An estimate from token counts and list prices; the provider&apos;s bill is the exact figure. Claude prices are built in. For other models (shown as “—”), add prices to the prices file.</source>
+        <translation>Оцінка за кількістю токенів і прайсом провайдера, точна сума — у його рахунку. Ціни Claude вже вбудовані. Для інших моделей (там, де «—») додайте ціни у файл цін.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="555"/>
+        <source>Open prices file</source>
+        <translation>Відкрити файл цін</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="571"/>
         <source>About</source>
         <translation>Про програму</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="498"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="575"/>
         <source>Chats, skills and materials are stored in PostgreSQL (Docker). API keys are stored in the system credential store.</source>
         <translation>Чати, скіли та матеріали зберігаються в PostgreSQL (Docker). API-ключі — у системному сховищі облікових даних.</translation>
     </message>

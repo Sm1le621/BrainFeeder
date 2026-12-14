@@ -286,6 +286,19 @@ Rectangle {
                 HoverHandler { id: warnHover }
             }
 
+            Text {
+                visible: chat.chatTokens > 0
+                text: chat.chatCostUsd >= 0
+                      ? qsTr("chat: %1 tokens · %2").arg(Fmt.tokens(chat.chatTokens)).arg(Fmt.usd(chat.chatCostUsd))
+                      : qsTr("chat: %1 tokens").arg(Fmt.tokens(chat.chatTokens))
+                color: Theme.textFaint
+                font.pixelSize: Theme.fontSmall
+                ToolTip.visible: chatCostHover.hovered
+                ToolTip.delay: 400
+                ToolTip.text: qsTr("Tokens and estimated cost of all answers in this chat. The provider's bill is the exact figure.")
+                HoverHandler { id: chatCostHover }
+            }
+
             Item { Layout.fillWidth: true }
 
             Rectangle {

@@ -7,7 +7,7 @@ from collections.abc import Iterator
 
 import anthropic
 
-from brainfeeder.providers.base import ChatMessage, Provider, ProviderError, map_openai_style_error
+from brainfeeder.providers.base import ChatMessage, Provider, ProviderError, Usage, map_openai_style_error
 
 # Models that support server-side refusal fallbacks (beta). When the primary model
 # declines a request, the API transparently continues on a fallback model.
@@ -24,6 +24,22 @@ _EFFORT_PREFIXES = (
 
 def supports_effort(model: str) -> bool:
     return model.startswith(_EFFORT_PREFIXES)
+
+
+def usage_of(message) -> Usage | None:
+    """Usage of a final Message. input_tokens there excludes the cached part, so add it back."""
+    u = getattr(message, "usage", None)
+    if u is None:
+        return None
+    cached = getattr(u, "cache_read_input_tokens", None) or 0
+    written = getattr(u, "cache_creation_input_tokens", None) or 0
+    return Usage(
+        input_tokens=(getattr(u, "input_tokens", None) or 0) + cached + written,
+        output_tokens=getattr(u, "output_tokens", None) or 0,
+        cached_tokens=cached,
+        cache_write_tokens=written,
+        model=getattr(message, "model", None) or "",  # the fallback model, if one answered
+    )
 
 
 class AnthropicProvider(Provider):
@@ -59,6 +75,7 @@ class AnthropicProvider(Provider):
         )
         if supports_effort(model):
             params["output_config"] = {"effort": _EFFORT.get(speed, "medium")}
+        self.last_usage = None
         try:
             if model in _FALLBACK_MODELS:
                 ctx = self.client.beta.messages.stream(
@@ -77,6 +94,7 @@ class AnthropicProvider(Provider):
         if final.stop_reason == "refusal":
             details = getattr(final, "stop_details", None)
             raise ProviderError("refusal", getattr(details, "explanation", "") or "")
+        self.last_usage = usage_of(final)
 
     def list_models(self) -> list[str]:
         try:

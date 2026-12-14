@@ -40,3 +40,6 @@ docker compose up -d --build      # PostgreSQL + API-сервер
 | `GET/POST /materials` (multipart), `GET /materials/{id}/text`, `DELETE /materials/{id}` | материалы |
 | `GET/POST /chats`, `GET/PATCH/DELETE /chats/{id}` | чаты |
 | `GET/POST /chats/{id}/messages`, `PUT /chats/{id}/skills`, `PUT /chats/{id}/materials`, `GET /chats/{id}/context` | сообщения и контекст для модели |
+| `GET /usage?since=<ISO-время>` | ответы, токены и стоимость по провайдерам с указанной даты |
+
+У сообщений ассистента есть поля `input_tokens`, `output_tokens` и `cost_usd`. Их считает приложение после ответа модели; `null` — «неизвестно» (старые сообщения, остановленная генерация, модель без цены).

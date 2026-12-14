@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import threading
 import time
+from datetime import datetime
 
-from PySide6.QtCore import Property, QObject, Signal, Slot
+from PySide6.QtCore import Property, QObject, QUrl, Signal, Slot
+from PySide6.QtGui import QDesktopServices
 
 from brainfeeder.bridge import log
 from brainfeeder.bridge.agent_bridge import AgentBridge
@@ -13,8 +15,8 @@ from brainfeeder.bridge.auth_bridge import AuthBridge
 from brainfeeder.bridge.library_bridges import MaterialsBridge, SkillsBridge
 from brainfeeder.bridge.listmodel import DictListModel
 from brainfeeder.providers import ProviderError, make_provider
-from brainfeeder.providers.base import RETRYABLE_CODES
-from brainfeeder.services import ServiceError
+from brainfeeder.providers.base import RETRYABLE_CODES, Usage
+from brainfeeder.services import ServiceError, pricing
 from brainfeeder.services.prompt_builder import (
     CHARS_PER_TOKEN,
     CONTEXT_WARN_TOKENS,
@@ -25,6 +27,25 @@ from brainfeeder.services.prompt_builder import (
 MAX_ATTEMPTS = 3
 RETRY_DELAYS = (2.0, 5.0)          # seconds before attempt 2 and 3
 RATE_LIMIT_DELAYS = (6.0, 15.0)    # free tiers usually reset per minute
+UNKNOWN = -1                       # tokens / cost not known (QML can't hold None in an int role)
+
+
+def _row(m) -> dict:
+    """Messages-model row for a saved message."""
+    return {
+        "role": m.role, "content": m.content, "streaming": False, "model": m.model or "",
+        "durationMs": m.duration_ms or 0,
+        "inputTokens": UNKNOWN if m.input_tokens is None else m.input_tokens,
+        "outputTokens": UNKNOWN if m.output_tokens is None else m.output_tokens,
+        "costUsd": UNKNOWN if m.cost_usd is None else m.cost_usd,
+    }
+
+
+def _new_row(role: str, content: str, streaming: bool = False, model: str = "") -> dict:
+    return {
+        "role": role, "content": content, "streaming": streaming, "model": model, "durationMs": 0,
+        "inputTokens": UNKNOWN, "outputTokens": UNKNOWN, "costUsd": UNKNOWN,
+    }
 
 
 def fallback_model(model: str, available: list[str]) -> str | None:
@@ -41,11 +62,13 @@ class ChatBridge(QObject):
     contextChanged = Signal()
     errorOccurred = Signal(str, str)  # code, detail
     statusChanged = Signal()
+    usageChanged = Signal()
 
     _chunk = Signal(str)
     _reset = Signal()                      # discard partial text before a retry
     _status = Signal(str, int, str)        # state ("thinking"|"writing"|"retrying"), attempt, model
-    _done = Signal(int, str, str, str, int, str)  # chat id, text, error code, detail, duration ms, model used
+    # chat id, text, error code, detail, duration ms, model used, (input tokens, output tokens, cost) or None
+    _done = Signal(int, str, str, str, int, str, object)
 
     def __init__(
         self,
@@ -62,7 +85,9 @@ class ChatBridge(QObject):
         self._skills = skills_bridge
         self._materials = materials_bridge
         self._chats = DictListModel(["chatId", "title"], self)
-        self._messages = DictListModel(["role", "content", "streaming", "model", "durationMs"], self)
+        self._messages = DictListModel(
+            ["role", "content", "streaming", "model", "durationMs", "inputTokens", "outputTokens", "costUsd"], self
+        )
         self._chat_id = 0
         self._skill_ids: list[int] = []
         self._material_ids: list[int] = []
@@ -119,6 +144,20 @@ class ChatBridge(QObject):
     contextTokens = Property(int, _context_tokens, notify=contextChanged)
     contextWarnTokens = Property(int, lambda self: CONTEXT_WARN_TOKENS, constant=True)
 
+    def _chat_cost(self) -> float:
+        """Known cost of the open chat's answers in USD; -1 if no answer has a price."""
+        costs = [m["costUsd"] for m in self._messages.items if m["role"] == "assistant" and m["costUsd"] >= 0]
+        return sum(costs) if costs else UNKNOWN
+
+    def _chat_tokens(self) -> int:
+        return sum(
+            max(m["inputTokens"], 0) + max(m["outputTokens"], 0)
+            for m in self._messages.items if m["role"] == "assistant"
+        )
+
+    chatCostUsd = Property(float, _chat_cost, notify=usageChanged)
+    chatTokens = Property(int, _chat_tokens, notify=usageChanged)
+
     # --- loading ---------------------------------------------------------------------
     def _uid(self) -> int | None:
         return self._auth.user.id if self._auth.user else None
@@ -154,11 +193,7 @@ class ChatBridge(QObject):
         if uid is not None and chat_id:
             try:
                 info = self._api.get_chat(chat_id)
-                messages = [
-                    {"role": m.role, "content": m.content, "streaming": False,
-                     "model": m.model or "", "durationMs": m.duration_ms or 0}
-                    for m in self._api.get_messages(chat_id)
-                ]
+                messages = [_row(m) for m in self._api.get_messages(chat_id)]
                 self._chat_id = info.id
                 self._skill_ids, self._material_ids = info.skill_ids, info.material_ids
             except Exception as exc:  # noqa: BLE001
@@ -166,6 +201,7 @@ class ChatBridge(QObject):
         self._messages.reset(messages)
         self.chatChanged.emit()
         self.contextChanged.emit()
+        self.usageChanged.emit()
 
     @Slot()
     def newChat(self) -> None:
@@ -268,7 +304,7 @@ class ChatBridge(QObject):
             return
         self._reload_chats()
         self.chatChanged.emit()
-        self._messages.append({"role": "user", "content": text, "streaming": False, "model": "", "durationMs": 0})
+        self._messages.append(_new_row("user", text))
         self._start_generation(uid, *ready)
 
     @Slot()
@@ -283,7 +319,7 @@ class ChatBridge(QObject):
             self._start_generation(uid, *ready)
 
     def _start_generation(self, uid: int, provider_id: str, model: str, api_key: str) -> None:
-        self._messages.append({"role": "assistant", "content": "", "streaming": True, "model": model, "durationMs": 0})
+        self._messages.append(_new_row("assistant", "", streaming=True, model=model))
         self._stop = threading.Event()
         self._run_provider, self._run_model = provider_id, model
         self._generating = True
@@ -301,6 +337,7 @@ class ChatBridge(QObject):
             parts: list[str] = []
             code, detail = "", ""
             used = model
+            usage: Usage | None = None
             try:
                 skills_ctx, materials_ctx = self._api.get_context(chat_id)
                 system = build_system_prompt(rules, skills_ctx, materials_ctx)
@@ -323,12 +360,14 @@ class ChatBridge(QObject):
                     code, detail = "", ""
                     try:
                         t0 = time.monotonic()
+                        provider.last_usage = None
                         for piece in provider.stream(system, history, used, stop, speed):
                             if not parts:
                                 log.info("%s/%s first token after %.1fs (speed=%s)", provider_id, used, time.monotonic() - t0, speed)
                                 self._status.emit("writing", attempt, used)
                             parts.append(piece)
                             self._chunk.emit(piece)
+                        usage = provider.last_usage
                         break
                     except ProviderError as exc:
                         code, detail = exc.code, exc.detail
@@ -344,15 +383,26 @@ class ChatBridge(QObject):
                 code, detail = "", ""  # the user pressed Stop: not an error
             duration = int((time.monotonic() - started) * 1000)
             text = "".join(parts)
+            if stop.is_set() or code:
+                usage = None  # an interrupted answer has no final token counts
+            cost = pricing.estimate_cost(provider_id, used, usage)
             if not code:
-                log.info("%s/%s answered in %.1fs, %d chars", provider_id, used, duration / 1000, len(text))
+                log.info(
+                    "%s/%s answered in %.1fs, %d chars, tokens %s, cost %s", provider_id, used, duration / 1000,
+                    len(text), f"{usage.input_tokens}->{usage.output_tokens}" if usage else "?",
+                    f"${cost:.4f}" if cost is not None else "?",
+                )
             if text:  # save on the server from this thread, so the UI never waits for the network
                 try:
-                    self._api.add_message(chat_id, "assistant", text, provider_id, used, duration)
+                    self._api.add_message(
+                        chat_id, "assistant", text, provider_id, used, duration,
+                        usage.input_tokens if usage else None, usage.output_tokens if usage else None, cost,
+                    )
                 except ServiceError as exc:
                     log.warning("could not save the answer: %s %s", exc.code, exc.detail)
                     code, detail = code or exc.code, detail or exc.detail
-            self._done.emit(chat_id, text, code, detail, duration, used)
+            tokens = (usage.input_tokens, usage.output_tokens, cost) if usage else None
+            self._done.emit(chat_id, text, code, detail, duration, used, tokens)
 
         threading.Thread(target=work, daemon=True).start()
 
@@ -379,15 +429,22 @@ class ChatBridge(QObject):
             self._messages.update_row(last, model=model)
         self.statusChanged.emit()
 
-    @Slot(int, str, str, str, int, str)
-    def _on_done(self, chat_id: int, text: str, code: str, detail: str, duration_ms: int, used_model: str) -> None:
+    @Slot(int, str, str, str, int, str, object)
+    def _on_done(
+        self, chat_id: int, text: str, code: str, detail: str, duration_ms: int, used_model: str, tokens
+    ) -> None:
         if chat_id == self._chat_id:
             last = self._messages.count - 1
             if last >= 0 and self._messages.items[last].get("streaming"):
                 if text:
-                    self._messages.update_row(last, content=text, streaming=False, durationMs=duration_ms, model=used_model)
+                    tin, tout, cost = tokens or (UNKNOWN, UNKNOWN, None)
+                    self._messages.update_row(
+                        last, content=text, streaming=False, durationMs=duration_ms, model=used_model,
+                        inputTokens=tin, outputTokens=tout, costUsd=UNKNOWN if cost is None else cost,
+                    )
                 else:
                     self._messages.remove_row(last)
+            self.usageChanged.emit()
         self._generating = False
         self._stop = None
         self._state, self._attempt = "", 0
@@ -401,3 +458,33 @@ class ChatBridge(QObject):
     def stop(self) -> None:
         if self._stop is not None:
             self._stop.set()
+
+    # --- spending ---------------------------------------------------------------------------
+    @Slot(result="QVariantList")
+    def monthUsage(self) -> list[dict]:
+        """Answers per provider since the 1st of this month (local time), for the Settings page."""
+        if self._uid() is None:
+            return []
+        since = datetime.now().astimezone().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+        try:
+            rows = self._api.usage_summary(since)
+        except Exception as exc:  # noqa: BLE001  (a summary card: no error toast on every visit)
+            log.warning("usage summary unavailable: %s", exc)
+            return []
+        return [
+            {
+                "provider": r.provider, "name": self._agent.providerName(r.provider), "answers": r.answers,
+                "tokens": r.input_tokens + r.output_tokens, "costUsd": r.cost_usd, "unpriced": r.unpriced,
+            }
+            for r in rows
+        ]
+
+    @Slot()
+    def openPricesFile(self) -> None:
+        """Open %APPDATA%/BrainFeeder/prices.json (created from a template) in the default editor."""
+        try:
+            path = pricing.ensure_prices_file()
+        except OSError as exc:
+            self.errorOccurred.emit("unknown", str(exc))
+            return
+        QDesktopServices.openUrl(QUrl.fromLocalFile(str(path)))

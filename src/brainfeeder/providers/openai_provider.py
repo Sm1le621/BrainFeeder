@@ -7,10 +7,25 @@ from collections.abc import Iterator
 
 import openai
 
-from brainfeeder.providers.base import ChatMessage, Provider, map_openai_style_error
+from brainfeeder.providers.base import ChatMessage, Provider, Usage, map_openai_style_error
 
 
 _REASONING = {"fast": "low", "balanced": "medium", "deep": "high"}
+
+
+def openai_usage(usage, model: str = "") -> Usage | None:
+    """Usage from an OpenAI-style `usage` object (OpenAI, OpenRouter, LM Studio)."""
+    if usage is None:
+        return None
+    details = getattr(usage, "prompt_tokens_details", None)
+    cost = getattr(usage, "cost", None)  # OpenRouter reports the price in credits = USD
+    return Usage(
+        input_tokens=getattr(usage, "prompt_tokens", None) or 0,
+        output_tokens=getattr(usage, "completion_tokens", None) or 0,
+        cached_tokens=(getattr(details, "cached_tokens", None) or 0) if details is not None else 0,
+        cost_usd=float(cost) if isinstance(cost, (int, float)) else None,
+        model=model,
+    )
 
 
 class OpenAIProvider(Provider):
@@ -35,9 +50,11 @@ class OpenAIProvider(Provider):
         payload = [{"role": "system", "content": system}] + [
             {"role": m["role"], "content": m["content"]} for m in messages
         ]
+        self.last_usage = None
+        usage, served = None, ""
         try:
             response = self.client.chat.completions.create(
-                model=model, messages=payload, stream=True, **self._speed_params(model, speed)
+                model=model, messages=payload, stream=True, **self._usage_params(self._speed_params(model, speed))
             )
             try:
                 for chunk in response:
@@ -45,10 +62,17 @@ class OpenAIProvider(Provider):
                         return
                     if chunk.choices and chunk.choices[0].delta.content:
                         yield chunk.choices[0].delta.content
+                    if getattr(chunk, "usage", None) is not None:  # the last chunk, choices empty
+                        usage, served = chunk.usage, getattr(chunk, "model", "") or ""
             finally:
                 response.close()
         except openai.OpenAIError as exc:
             raise map_openai_style_error(openai, exc) from exc
+        self.last_usage = openai_usage(usage, served)
+
+    def _usage_params(self, params: dict) -> dict:
+        """Ask for token counts in the last stream chunk."""
+        return {**params, "stream_options": {"include_usage": True}}
 
     def _speed_params(self, model: str, speed: str) -> dict:
         # Only reasoning models accept reasoning_effort; others reject it.
@@ -86,6 +110,12 @@ class OpenRouterProvider(OpenAIProvider):
     def _speed_params(self, model: str, speed: str) -> dict:
         # OpenRouter's unified reasoning parameter; models without reasoning ignore it.
         return {"extra_body": {"reasoning": {"effort": _REASONING.get(speed, "medium")}}}
+
+    def _usage_params(self, params: dict) -> dict:
+        # usage.include adds the request's cost to the usage chunk
+        params = super()._usage_params(params)
+        params["extra_body"] = {**params.get("extra_body", {}), "usage": {"include": True}}
+        return params
 
     def test_connection(self) -> int:
         # /models on OpenRouter is public, so it does not prove the key is valid.

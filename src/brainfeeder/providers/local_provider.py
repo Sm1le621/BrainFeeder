@@ -18,7 +18,8 @@ from collections.abc import Callable, Iterator
 
 import openai
 
-from brainfeeder.providers.base import ChatMessage, Provider, ProviderError, map_openai_style_error
+from brainfeeder.providers.base import ChatMessage, Provider, ProviderError, Usage, map_openai_style_error
+from brainfeeder.providers.openai_provider import openai_usage
 
 OLLAMA_URL = os.environ.get("BRAINFEEDER_OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
 LMSTUDIO_URL = os.environ.get("BRAINFEEDER_LMSTUDIO_URL", "http://127.0.0.1:1234").rstrip("/")
@@ -148,6 +149,7 @@ class LocalProvider(Provider):
         stop: threading.Event,
         speed: str = "balanced",
     ) -> Iterator[str]:
+        self.last_usage = None
         if model.startswith(OLLAMA_PREFIX):
             yield from self._ollama_chat(system, messages, model.removeprefix(OLLAMA_PREFIX), stop)
         elif model.startswith(LMSTUDIO_PREFIX):
@@ -180,7 +182,12 @@ class LocalProvider(Provider):
                     text = (data.get("message") or {}).get("content") or ""
                     if text:
                         yield text
-                    if data.get("done"):
+                    if data.get("done"):  # the last line carries the token counts
+                        self.last_usage = Usage(
+                            input_tokens=int(data.get("prompt_eval_count") or 0),
+                            output_tokens=int(data.get("eval_count") or 0),
+                            model=OLLAMA_PREFIX + name,
+                        )
                         return
             except (TimeoutError, OSError) as exc:
                 raise ProviderError("connection", f"{type(exc).__name__}: {exc}") from exc
@@ -188,17 +195,22 @@ class LocalProvider(Provider):
     def _lmstudio_chat(self, system, messages, name, stop) -> Iterator[str]:
         client = openai.OpenAI(api_key="lm-studio", base_url=f"{LMSTUDIO_URL}/v1", timeout=CHAT_TIMEOUT)
         payload = [{"role": "system", "content": system}] + [dict(m) for m in messages]
+        usage = None
         try:
-            response = client.chat.completions.create(model=name, messages=payload, stream=True)
+            response = client.chat.completions.create(
+                model=name, messages=payload, stream=True, stream_options={"include_usage": True}
+            )
             try:
                 for chunk in response:
                     if stop.is_set():
                         return
                     if chunk.choices and chunk.choices[0].delta.content:
                         yield chunk.choices[0].delta.content
+                    usage = getattr(chunk, "usage", None) or usage
             finally:
                 response.close()
         except openai.APIConnectionError as exc:
             raise ProviderError("local_not_running", str(exc)) from exc
         except openai.OpenAIError as exc:
             raise map_openai_style_error(openai, exc) from exc
+        self.last_usage = openai_usage(usage, LMSTUDIO_PREFIX + name)

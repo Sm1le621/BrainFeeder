@@ -9,7 +9,12 @@ Item {
     required property bool streaming
     required property string model
     required property int durationMs
+    required property int inputTokens   // -1 = unknown
+    required property int outputTokens
+    required property real costUsd      // -1 = unknown
     required property int index
+
+    readonly property bool hasTokens: inputTokens >= 0 && outputTokens >= 0
 
     // A user message without an answer (generation failed) gets a "Retry" button
     readonly property bool unanswered: isUser && !chat.generating && ListView.view && index === ListView.view.count - 1
@@ -153,10 +158,22 @@ Item {
 
             Text {
                 anchors.verticalCenter: parent.verticalCenter
-                visible: root.model !== "" || root.durationMs > 0
-                text: [root.model, root.durationMs > 0 ? qsTr("%1 s").arg(root.seconds(root.durationMs)) : ""].filter(x => x).join(" · ")
+                visible: text !== ""
+                text: [
+                    root.model,
+                    root.durationMs > 0 ? qsTr("%1 s").arg(root.seconds(root.durationMs)) : "",
+                    root.hasTokens ? qsTr("%1 → %2 tokens").arg(Fmt.tokens(root.inputTokens)).arg(Fmt.tokens(root.outputTokens)) : "",
+                    Fmt.usd(root.costUsd)
+                ].filter(x => x).join(" · ")
                 color: Theme.textFaint
                 font.pixelSize: Theme.fontSmall
+                HoverHandler { id: metaHover; enabled: root.hasTokens }
+                ToolTip.visible: metaHover.hovered
+                ToolTip.delay: 400
+                ToolTip.text: qsTr("Input: %1 tokens (prompt, history and materials)").arg(root.inputTokens.toLocaleString(Qt.locale(), "f", 0))
+                              + "\n" + qsTr("Output: %1 tokens").arg(root.outputTokens.toLocaleString(Qt.locale(), "f", 0))
+                              + "\n" + (root.costUsd >= 0 ? qsTr("Cost: %1 (estimate)").arg(Fmt.usd(root.costUsd))
+                                                         : qsTr("Cost unknown: add the model's price in Settings → Usage"))
             }
 
             IconButton {

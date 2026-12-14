@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 
 from sqlalchemy import func, select
 
@@ -28,6 +29,27 @@ class MessageInfo:
     content: str
     model: str | None = None
     duration_ms: int | None = None
+    input_tokens: int | None = None
+    output_tokens: int | None = None
+    cost_usd: float | None = None
+
+
+@dataclass(frozen=True)
+class ProviderUsage:
+    """Answers of one provider since a date: tokens and the known part of the cost."""
+
+    provider: str
+    answers: int
+    input_tokens: int
+    output_tokens: int
+    cost_usd: float
+    unpriced: int  # answers without a known price (not included in cost_usd)
+
+
+def _message(m: Message) -> MessageInfo:
+    return MessageInfo(
+        m.id, m.role, m.content, m.model, m.duration_ms, m.input_tokens, m.output_tokens, m.cost_usd
+    )
 
 
 def _info(chat: Chat) -> ChatInfo:
@@ -85,7 +107,7 @@ def delete_chat(user_id: int, chat_id: int) -> None:
 def get_messages(user_id: int, chat_id: int) -> list[MessageInfo]:
     with session_scope() as s:
         chat = _own_chat(s, user_id, chat_id)
-        return [MessageInfo(m.id, m.role, m.content, m.model, m.duration_ms) for m in chat.messages]
+        return [_message(m) for m in chat.messages]
 
 
 def add_message(
@@ -96,19 +118,22 @@ def add_message(
     provider: str | None = None,
     model: str | None = None,
     duration_ms: int | None = None,
+    input_tokens: int | None = None,
+    output_tokens: int | None = None,
+    cost_usd: float | None = None,
 ) -> MessageInfo:
     with session_scope() as s:
         chat = _own_chat(s, user_id, chat_id)
         msg = Message(
             chat_id=chat.id, role=role, content=content, provider=provider, model=model,
-            duration_ms=duration_ms,
+            duration_ms=duration_ms, input_tokens=input_tokens, output_tokens=output_tokens, cost_usd=cost_usd,
         )
         s.add(msg)
         if role == "user" and not chat.title:
             chat.title = make_title(content)
         chat.updated_at = func.now()
         s.flush()
-        return MessageInfo(msg.id, msg.role, msg.content, msg.model, msg.duration_ms)
+        return _message(msg)
 
 
 def set_chat_skills(user_id: int, chat_id: int, skill_ids: list[int]) -> None:
@@ -136,3 +161,33 @@ def get_context(user_id: int, chat_id: int) -> tuple[list[tuple[str, str]], list
         skills = [(sk.name, sk.content) for sk in chat.skills]
         materials = [(m.filename, m.text_content) for m in chat.materials]
         return skills, materials
+
+
+def usage_summary(user_id: int, since: datetime) -> list[ProviderUsage]:
+    """Assistant answers per provider since `since`, most expensive first."""
+    # UTC: SQLite (guest mode) stores CURRENT_TIMESTAMP in UTC and drops the timezone on compare
+    since = (since if since.tzinfo else since.replace(tzinfo=timezone.utc)).astimezone(timezone.utc)
+    with session_scope() as s:
+        rows = s.execute(
+            select(
+                Message.provider,
+                func.count(Message.id),
+                func.coalesce(func.sum(Message.input_tokens), 0),
+                func.coalesce(func.sum(Message.output_tokens), 0),
+                func.coalesce(func.sum(Message.cost_usd), 0.0),
+                func.count(Message.id) - func.count(Message.cost_usd),
+            )
+            .join(Chat, Chat.id == Message.chat_id)
+            .where(
+                Chat.user_id == user_id,
+                Message.role == "assistant",
+                Message.provider.is_not(None),
+                Message.created_at >= since,
+            )
+            .group_by(Message.provider)
+        ).all()
+    result = [
+        ProviderUsage(provider, int(n), int(tin), int(tout), float(cost), int(unpriced))
+        for provider, n, tin, tout, cost, unpriced in rows
+    ]
+    return sorted(result, key=lambda u: (-u.cost_usd, -u.answers, u.provider))

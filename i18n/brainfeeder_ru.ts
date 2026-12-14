@@ -428,37 +428,52 @@
         <translation>Большой контекст: ответы будут медленнее и дороже, а модель может не вместить его целиком.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="322"/>
+        <location filename="../qml/pages/Composer.qml" line="292"/>
+        <source>chat: %1 tokens · %2</source>
+        <translation>чат: %1 токенов · %2</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Composer.qml" line="293"/>
+        <source>chat: %1 tokens</source>
+        <translation>чат: %1 токенов</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Composer.qml" line="298"/>
+        <source>Tokens and estimated cost of all answers in this chat. The provider&apos;s bill is the exact figure.</source>
+        <translation>Токены и примерная стоимость всех ответов в этом чате. Точная сумма — в счёте провайдера.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Composer.qml" line="335"/>
         <source>Stop</source>
         <translation>Остановить</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="322"/>
+        <location filename="../qml/pages/Composer.qml" line="335"/>
         <source>Send</source>
         <translation>Отправить</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="387"/>
+        <location filename="../qml/pages/Composer.qml" line="400"/>
         <source>Skills</source>
         <translation>Скилы</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="390"/>
+        <location filename="../qml/pages/Composer.qml" line="403"/>
         <source>No skills yet — add them on the Skills page.</source>
         <translation>Скилов пока нет — добавьте их на странице «Скилы».</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="409"/>
+        <location filename="../qml/pages/Composer.qml" line="422"/>
         <source>Additional Materials</source>
         <translation>Доп. материалы</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="412"/>
+        <location filename="../qml/pages/Composer.qml" line="425"/>
         <source>No materials yet — upload them on the Additional Materials page.</source>
         <translation>Материалов пока нет — загрузите их на странице «Доп. материалы».</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="426"/>
+        <location filename="../qml/pages/Composer.qml" line="439"/>
         <source>≈ %1k tokens</source>
         <translation>≈ %1k токенов</translation>
     </message>
@@ -1123,37 +1138,62 @@
 <context>
     <name>MessageItem</name>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="70"/>
+        <location filename="../qml/pages/MessageItem.qml" line="75"/>
         <source>No answer received</source>
         <translation>Ответ не получен</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="77"/>
+        <location filename="../qml/pages/MessageItem.qml" line="82"/>
         <source>Retry</source>
         <translation>Повторить</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="141"/>
+        <location filename="../qml/pages/MessageItem.qml" line="146"/>
         <source>Model is busy, trying %1…</source>
         <translation>Модель перегружена, пробую %1…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="142"/>
+        <location filename="../qml/pages/MessageItem.qml" line="147"/>
         <source>Connection problem, retrying (%1/%2)…</source>
         <translation>Проблема со связью, повторяю (%1/%2)…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="143"/>
+        <location filename="../qml/pages/MessageItem.qml" line="148"/>
         <source>Thinking… %1 s</source>
         <translation>Думает… %1 с</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="157"/>
+        <location filename="../qml/pages/MessageItem.qml" line="164"/>
         <source>%1 s</source>
         <translation>%1 с</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="171"/>
+        <location filename="../qml/pages/MessageItem.qml" line="165"/>
+        <source>%1 → %2 tokens</source>
+        <translation>%1 → %2 токенов</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="173"/>
+        <source>Input: %1 tokens (prompt, history and materials)</source>
+        <translation>Вход: %1 токенов (промпт, история и материалы)</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="174"/>
+        <source>Output: %1 tokens</source>
+        <translation>Выход: %1 токенов</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="175"/>
+        <source>Cost: %1 (estimate)</source>
+        <translation>Стоимость: %1 (примерно)</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="176"/>
+        <source>Cost unknown: add the model&apos;s price in Settings → Usage</source>
+        <translation>Стоимость неизвестна: добавьте цену модели в Настройки → Расходы</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="188"/>
         <source>Copy</source>
         <translation>Копировать</translation>
     </message>
@@ -1485,12 +1525,46 @@
         <translation>Безвозвратно удаляет ваши чаты, скилы, материалы и сохранённые API-ключи.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="494"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="507"/>
+        <source>Usage this month</source>
+        <translation>Расходы за месяц</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="518"/>
+        <source>No answers this month yet.</source>
+        <translation>В этом месяце ответов пока не было.</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../qml/pages/SettingsPage.qml" line="531"/>
+        <source>%n answer(s)</source>
+        <translation>
+            <numerusform>%n ответ</numerusform>
+            <numerusform>%n ответа</numerusform>
+            <numerusform>%n ответов</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="531"/>
+        <source>%1 tokens</source>
+        <translation>%1 токенов</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="547"/>
+        <source>An estimate from token counts and list prices; the provider&apos;s bill is the exact figure. Claude prices are built in. For other models (shown as “—”), add prices to the prices file.</source>
+        <translation>Оценка по числу токенов и прайсу провайдера, точная сумма — в его счёте. Цены Claude уже встроены. Для других моделей (там, где «—») добавьте цены в файл цен.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="555"/>
+        <source>Open prices file</source>
+        <translation>Открыть файл цен</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="571"/>
         <source>About</source>
         <translation>О программе</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="498"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="575"/>
         <source>Chats, skills and materials are stored in PostgreSQL (Docker). API keys are stored in the system credential store.</source>
         <translation>Чаты, скилы и материалы хранятся в PostgreSQL (Docker). API-ключи — в системном хранилище учётных данных.</translation>
     </message>

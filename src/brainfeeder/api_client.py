@@ -12,16 +12,18 @@ import json
 import mimetypes
 import threading
 import urllib.error
+import urllib.parse
 import urllib.request
 import uuid
 from collections.abc import Callable
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
 from brainfeeder.services import ServiceError
 from brainfeeder.services.agent import AgentConfig
 from brainfeeder.services.auth import UserInfo
-from brainfeeder.services.chat import ChatInfo, MessageInfo
+from brainfeeder.services.chat import ChatInfo, MessageInfo, ProviderUsage
 from brainfeeder.services.google_oauth import AuthCode
 from brainfeeder.services.materials import MaterialInfo
 from brainfeeder.services.skills import SkillInfo
@@ -48,7 +50,10 @@ def _chat(d: dict) -> ChatInfo:
 
 
 def _message(d: dict) -> MessageInfo:
-    return MessageInfo(d["id"], d["role"], d["content"], d.get("model"), d.get("duration_ms"))
+    return MessageInfo(
+        d["id"], d["role"], d["content"], d.get("model"), d.get("duration_ms"),
+        d.get("input_tokens"), d.get("output_tokens"), d.get("cost_usd"),
+    )
 
 
 def _material(d: dict) -> MaterialInfo:
@@ -253,8 +258,12 @@ class ApiClient:
     def add_message(
         self, chat_id: int, role: str, content: str,
         provider: str | None = None, model: str | None = None, duration_ms: int | None = None,
+        input_tokens: int | None = None, output_tokens: int | None = None, cost_usd: float | None = None,
     ) -> MessageInfo:
-        body = {"role": role, "content": content, "provider": provider, "model": model, "duration_ms": duration_ms}
+        body = {
+            "role": role, "content": content, "provider": provider, "model": model, "duration_ms": duration_ms,
+            "input_tokens": input_tokens, "output_tokens": output_tokens, "cost_usd": cost_usd,
+        }
         return _message(self._request("POST", f"/chats/{chat_id}/messages", body))
 
     def set_chat_skills(self, chat_id: int, ids: list[int]) -> ChatInfo:
@@ -262,6 +271,10 @@ class ApiClient:
 
     def set_chat_materials(self, chat_id: int, ids: list[int]) -> ChatInfo:
         return _chat(self._request("PUT", f"/chats/{chat_id}/materials", {"ids": list(ids)}))
+
+    def usage_summary(self, since: datetime) -> list[ProviderUsage]:
+        query = urllib.parse.urlencode({"since": since.isoformat()})
+        return [ProviderUsage(**d) for d in self._request("GET", f"/usage?{query}")]
 
     def get_context(self, chat_id: int) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
         d = self._request("GET", f"/chats/{chat_id}/context")

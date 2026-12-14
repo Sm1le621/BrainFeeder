@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from pathlib import Path
 
 from sqlalchemy import select
@@ -18,7 +19,7 @@ from brainfeeder.db.session import session_scope
 from brainfeeder.services import agent, chat, materials, skills
 from brainfeeder.services.agent import AgentConfig
 from brainfeeder.services.auth import UserInfo
-from brainfeeder.services.chat import ChatInfo, MessageInfo
+from brainfeeder.services.chat import ChatInfo, MessageInfo, ProviderUsage
 from brainfeeder.services.materials import MaterialInfo
 from brainfeeder.services.skills import SkillInfo
 
@@ -109,8 +110,15 @@ class LocalApi:
         return chat.get_messages(self._uid, chat_id)
 
     def add_message(self, chat_id: int, role: str, content: str,
-                    provider: str | None = None, model: str | None = None, duration_ms: int | None = None) -> MessageInfo:
-        return chat.add_message(self._uid, chat_id, role, content, provider, model, duration_ms)
+                    provider: str | None = None, model: str | None = None, duration_ms: int | None = None,
+                    input_tokens: int | None = None, output_tokens: int | None = None,
+                    cost_usd: float | None = None) -> MessageInfo:
+        return chat.add_message(
+            self._uid, chat_id, role, content, provider, model, duration_ms, input_tokens, output_tokens, cost_usd
+        )
+
+    def usage_summary(self, since: datetime) -> list[ProviderUsage]:
+        return chat.usage_summary(self._uid, since)
 
     def set_chat_skills(self, chat_id: int, ids: list[int]) -> ChatInfo:
         chat.set_chat_skills(self._uid, chat_id, ids)

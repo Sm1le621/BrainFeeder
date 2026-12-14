@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import threading
 from abc import ABC, abstractmethod
+from dataclasses import dataclass
 from collections.abc import Iterator
 from typing import TypedDict
 
@@ -16,6 +17,24 @@ class ChatMessage(TypedDict):
 # Response speed vs depth chosen by the user; each provider maps it to its own knob.
 SPEEDS = ("fast", "balanced", "deep")
 RETRYABLE_CODES = {"connection", "rate_limit", "server"}
+
+
+@dataclass(frozen=True)
+class Usage:
+    """Tokens of one answer, as the provider reported them.
+
+    input_tokens counts the whole prompt, cached part included; cached_tokens is the part read
+    from the provider's prompt cache and cache_write_tokens the part written to it (both cheaper or
+    dearer than plain input). cost_usd is set only when the provider reports the price itself
+    (OpenRouter); otherwise services/pricing.py estimates it.
+    """
+
+    input_tokens: int = 0
+    output_tokens: int = 0
+    cached_tokens: int = 0
+    cache_write_tokens: int = 0
+    cost_usd: float | None = None
+    model: str = ""  # the model that actually answered, when the provider says (e.g. a fallback)
 
 
 class ProviderError(Exception):
@@ -38,6 +57,8 @@ class Provider(ABC):
     recommend_only_if_listed: bool = False
     needs_key: bool = True   # False for local runtimes (Ollama / LM Studio)
     key_url: str = ""
+    # Set by stream() once the answer is complete; None while streaming, after Stop or on error.
+    last_usage: Usage | None = None
 
     def __init__(self, api_key: str) -> None:
         if not api_key:
@@ -57,6 +78,7 @@ class Provider(ABC):
 
         `speed` ("fast" | "balanced" | "deep") trades answer depth for latency where the model
         supports it (Claude effort, Gemini thinking level, OpenAI reasoning effort).
+        Sets `last_usage` to None at the start and to the token counts once the answer is complete.
         """
 
     @abstractmethod

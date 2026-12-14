@@ -8,7 +8,7 @@ from collections.abc import Iterator
 from google import genai
 from google.genai import errors, types
 
-from brainfeeder.providers.base import ChatMessage, Provider, ProviderError
+from brainfeeder.providers.base import ChatMessage, Provider, ProviderError, Usage
 
 
 def _map_error(exc: Exception) -> ProviderError:
@@ -46,6 +46,18 @@ def thinking_config(model: str, speed: str) -> types.ThinkingConfig | None:
     return None
 
 
+def gemini_usage(meta, model: str = "") -> Usage | None:
+    """Usage from usage_metadata. Thinking tokens are billed as output but counted separately."""
+    if meta is None:
+        return None
+    return Usage(
+        input_tokens=getattr(meta, "prompt_token_count", None) or 0,
+        output_tokens=(getattr(meta, "candidates_token_count", None) or 0) + (getattr(meta, "thoughts_token_count", None) or 0),
+        cached_tokens=getattr(meta, "cached_content_token_count", None) or 0,
+        model=model,
+    )
+
+
 class GeminiProvider(Provider):
     id = "gemini"
     display_name = "Google Gemini"
@@ -76,6 +88,7 @@ class GeminiProvider(Provider):
             for m in messages
         ]
         thinking = thinking_config(model, speed)
+        self.last_usage = None
         try:
             yield from self._stream(model, contents, system, thinking, stop)
         except ProviderError as exc:
@@ -86,6 +99,7 @@ class GeminiProvider(Provider):
 
     def _stream(self, model, contents, system, thinking, stop) -> Iterator[str]:
         config = types.GenerateContentConfig(system_instruction=system, thinking_config=thinking)
+        meta = None
         try:
             for chunk in self.client.models.generate_content_stream(
                 model=model, contents=contents, config=config
@@ -94,6 +108,8 @@ class GeminiProvider(Provider):
                     return
                 if chunk.text:
                     yield chunk.text
+                meta = getattr(chunk, "usage_metadata", None) or meta  # running totals; the last one is final
+            self.last_usage = gemini_usage(meta, model)
         except errors.APIError as exc:
             raise _map_error(exc) from exc
         except Exception as exc:  # transport errors (httpx2 / sockets / TLS)

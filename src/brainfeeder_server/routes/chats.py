@@ -25,7 +25,10 @@ def _chat(c: chat.ChatInfo) -> ChatOut:
 
 
 def _message(m: chat.MessageInfo) -> MessageOut:
-    return MessageOut(id=m.id, role=m.role, content=m.content, model=m.model, duration_ms=m.duration_ms)
+    return MessageOut(
+        id=m.id, role=m.role, content=m.content, model=m.model, duration_ms=m.duration_ms,
+        input_tokens=m.input_tokens, output_tokens=m.output_tokens, cost_usd=m.cost_usd,
+    )
 
 
 @router.get("", response_model=list[ChatOut])
@@ -61,7 +64,10 @@ def get_messages(chat_id: int, user: CurrentUser) -> list[MessageOut]:
 
 @router.post("/{chat_id}/messages", response_model=MessageOut, status_code=201)
 def add_message(chat_id: int, body: MessageIn, user: CurrentUser) -> MessageOut:
-    return _message(chat.add_message(user.id, chat_id, body.role, body.content, body.provider, body.model, body.duration_ms))
+    return _message(chat.add_message(
+        user.id, chat_id, body.role, body.content, body.provider, body.model, body.duration_ms,
+        body.input_tokens, body.output_tokens, body.cost_usd,
+    ))
 
 
 @router.put("/{chat_id}/skills", response_model=ChatOut)

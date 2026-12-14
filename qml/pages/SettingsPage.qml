@@ -481,6 +481,83 @@ Item {
                 }
             }
 
+            // ---- Usage this month ----
+            Card {
+                id: usageCard
+                Layout.fillWidth: true
+                implicitHeight: usage.implicitHeight + 32
+
+                property var rows: []
+                readonly property real total: rows.reduce((s, r) => s + r.costUsd, 0)
+                readonly property bool partial: rows.some(r => r.unpriced > 0)
+                function refresh() { rows = auth.loggedIn ? chat.monthUsage() : [] }
+
+                Component.onCompleted: refresh()
+                Connections { target: page; function onVisibleChanged() { if (page.visible) usageCard.refresh() } }
+                Connections { target: chat; function onUsageChanged() { if (page.visible) usageCard.refresh() } }
+
+                ColumnLayout {
+                    id: usage
+                    anchors.fill: parent
+                    anchors.margins: 16
+                    spacing: 10
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Text { text: qsTr("Usage this month"); font.weight: Font.DemiBold; color: Theme.text; Layout.fillWidth: true }
+                        Text {
+                            visible: usageCard.rows.length > 0
+                            text: (usageCard.partial ? "≥ " : "") + Fmt.usd(usageCard.total)
+                            font.weight: Font.DemiBold
+                            color: Theme.text
+                        }
+                    }
+
+                    Text {
+                        visible: usageCard.rows.length === 0
+                        text: qsTr("No answers this month yet.")
+                        color: Theme.textMuted
+                        font.pixelSize: Theme.fontSmall + 1
+                    }
+
+                    Repeater {
+                        model: usageCard.rows
+                        delegate: RowLayout {
+                            required property var modelData
+                            Layout.fillWidth: true
+                            spacing: 12
+                            Text { text: modelData.name; color: Theme.text; Layout.fillWidth: true; elide: Text.ElideRight }
+                            Text {
+                                text: qsTr("%n answer(s)", "", modelData.answers) + " · " + qsTr("%1 tokens").arg(Fmt.tokens(modelData.tokens))
+                                color: Theme.textMuted
+                                font.pixelSize: Theme.fontSmall + 1
+                            }
+                            Text {
+                                Layout.preferredWidth: 80
+                                horizontalAlignment: Text.AlignRight
+                                text: modelData.unpriced === modelData.answers ? "—"
+                                      : (modelData.unpriced > 0 ? "≥ " : "") + Fmt.usd(modelData.costUsd)
+                                color: Theme.text
+                            }
+                        }
+                    }
+
+                    Text {
+                        Layout.fillWidth: true
+                        text: qsTr("An estimate from token counts and list prices; the provider's bill is the exact figure. Claude prices are built in. For other models (shown as “—”), add prices to the prices file.")
+                        color: Theme.textFaint
+                        font.pixelSize: Theme.fontSmall
+                        wrapMode: Text.Wrap
+                    }
+
+                    BFButton {
+                        iconName: "edit"
+                        text: qsTr("Open prices file")
+                        onClicked: chat.openPricesFile()
+                    }
+                }
+            }
+
             // ---- About ----
             Card {
                 Layout.fillWidth: true
