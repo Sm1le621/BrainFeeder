@@ -4,6 +4,7 @@
 import shiboken6
 from PySide6.QtCore import QtMsgType, qInstallMessageHandler
 from PySide6.QtQml import QQmlApplicationEngine
+from PySide6.QtQuick import QQuickItem
 from PySide6.QtQuickControls2 import QQuickStyle
 
 from brainfeeder import config
@@ -18,7 +19,8 @@ from test_guest import guest_env, make_bridges, wait  # noqa: F401  (fixture)
 
 
 def items(item):
-    """Every visual item under `item` (delegates of views and loaders included)."""
+    """Every visual item under `item` (delegates of views and loaders included). Walk only plain
+    QML subtrees: walking into a WebEngine view crashes on Linux."""
     for child in item.childItems():
         yield child
         yield from items(child)
@@ -89,7 +91,8 @@ def test_main_window_loads_without_qml_warnings(guest_env, qt_app):  # noqa: F81
         assert sim_host.undo(refs[0]) and sim_host.params["length_m"] == 1
         wait(qt_app, lambda: False, timeout=0.3)
         # the answer's widgets are bound to what happened: the change (now undone) and the running task
-        widgets = {o.objectName(): o for o in items(root.contentItem()) if o.objectName() in ("simChange", "simTask")}
+        view = root.findChild(QQuickItem, "messagesView")
+        widgets = {o.objectName(): o for o in items(view) if o.objectName() in ("simChange", "simTask")}
         assert widgets["simChange"].property("undone") is True
         assert widgets["simTask"].property("status") == "active"
         # Menu items (the mode picker too) are created with the menu, so their bindings run here
