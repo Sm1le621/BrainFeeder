@@ -10,7 +10,7 @@ from __future__ import annotations
 import time
 from dataclasses import dataclass
 
-from PySide6.QtCore import QCoreApplication, QUrl
+from PySide6.QtCore import QCoreApplication, QEvent, QUrl
 from PySide6.QtQml import QQmlComponent, QQmlEngine
 
 from brainfeeder import config
@@ -99,8 +99,11 @@ def run_checks(sim_id: str, load_timeout_s: float = 20) -> list[CheckResult]:
             raise RuntimeError(f"{sim_id}: page errors: {host.errors}")
         return results
     finally:
+        # destroy the page now: a page left running would keep calling the deleted simHost
         window.deleteLater()
         engine.deleteLater()
+        QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
         host.close()
         sandbox.deleteLater()
+        QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
         _wait(0.05)
