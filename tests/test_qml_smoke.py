@@ -54,6 +54,13 @@ def test_main_window_loads_without_qml_warnings(guest_env, qt_app):  # noqa: F81
         chat.setMode("socratic")
         chat.send("Hello")
         assert wait(qt_app, lambda: not chat.generating)
+        # an answer with `bf:` blocks: while streaming (pending block), then finished (block + invalid)
+        row = chat.messages.count - 1
+        chat.messages.update_row(row, streaming=True, content='Quiz:\n```bf:quiz\n{"title": "N')
+        wait(qt_app, lambda: False, timeout=0.3)
+        chat.messages.update_row(row, streaming=False, content=(
+            'Quiz:\n```bf:quiz\n{"title": "Newton"}\n```\n```bf:quiz\nnot json\n```\n```bf:teleport\n{}\n```'
+        ))
         # Menu items (the mode picker too) are created with the menu, so their bindings run here
         wait(qt_app, lambda: False, timeout=0.5)  # let the delegates render
         assert problems == []

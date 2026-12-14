@@ -16,7 +16,7 @@ from brainfeeder.bridge.library_bridges import MaterialsBridge, SkillsBridge
 from brainfeeder.bridge.listmodel import DictListModel
 from brainfeeder.providers import ProviderError, make_provider
 from brainfeeder.providers.base import RETRYABLE_CODES, Usage
-from brainfeeder.services import ServiceError, pricing
+from brainfeeder.services import ServiceError, blocks, pricing
 from brainfeeder.services import modes as builtin_modes
 from brainfeeder.services.prompt_builder import (
     CHARS_PER_TOKEN,
@@ -303,6 +303,13 @@ class ChatBridge(QObject):
         """Instructions of a built-in mode, e.g. to copy it into an own skill."""
         mode = builtin_modes.get_mode(mode_id)
         return mode.body if mode else ""
+
+    @Slot(str, bool, result="QVariantList")
+    def answerSegments(self, text: str, streaming: bool) -> list[dict]:
+        """Text and `bf:` block segments of an answer for MessageItem; [] when it has no blocks."""
+        if not blocks.has_blocks(text):
+            return []
+        return [s.to_dict() for s in blocks.split(text, streaming)]
 
     @Slot()
     def _prune_selection(self) -> None:

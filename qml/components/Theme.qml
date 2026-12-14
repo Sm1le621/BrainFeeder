@@ -83,6 +83,19 @@ QtObject {
         default: return fallback || ""
         }
     }
+    // `bf:` blocks in answers (services/blocks.py)
+    function blockLabel(type) {
+        switch (type) {
+        case "sim": return qsTr("Simulation change")
+        case "sim-task": return qsTr("Simulation task")
+        case "sim-file": return qsTr("Simulation file")
+        case "quiz": return qsTr("Quiz")
+        case "grade": return qsTr("Grade")
+        case "cards": return qsTr("Flashcards")
+        case "plan": return qsTr("Study plan")
+        default: return "bf:" + type
+        }
+    }
     function alpha(c, a) { return Qt.rgba(c.r, c.g, c.b, a) }
 
     readonly property int radius: 14

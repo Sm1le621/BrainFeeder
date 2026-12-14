@@ -1158,62 +1158,102 @@
 <context>
     <name>MessageItem</name>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="75"/>
+        <location filename="../qml/pages/MessageItem.qml" line="79"/>
         <source>No answer received</source>
         <translation>Відповідь не отримано</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="82"/>
+        <location filename="../qml/pages/MessageItem.qml" line="86"/>
         <source>Retry</source>
         <translation>Повторити</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="146"/>
+        <location filename="../qml/pages/MessageItem.qml" line="183"/>
+        <source>This block will become interactive in a later version of BrainFeeder.</source>
+        <translation>У наступних версіях BrainFeeder цей блок стане інтерактивним.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="201"/>
+        <source>%1: preparing…</source>
+        <translation>%1: готую…</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="226"/>
+        <source>Could not read the “%1” block: %2</source>
+        <translation>Не вдалося прочитати блок «%1»: %2</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="227"/>
+        <source>this app version does not know this block type</source>
+        <translation>ця версія застосунку не знає такого типу блоку</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="228"/>
+        <source>the answer was cut off</source>
+        <translation>відповідь обірвалася</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="229"/>
+        <source>the data is not valid JSON</source>
+        <translation>дані — некоректний JSON</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="250"/>
+        <source>Ask again</source>
+        <translation>Попросити ще раз</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="251"/>
+        <source>I could not read the bf:%1 block in your last answer. Please send that block again in full, with valid JSON.</source>
+        <translation>Не вдалося прочитати блок bf:%1 у твоїй останній відповіді. Надішли цей блок ще раз повністю, з коректним JSON.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="291"/>
         <source>Model is busy, trying %1…</source>
         <translation>Модель перевантажена, пробую %1…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="147"/>
+        <location filename="../qml/pages/MessageItem.qml" line="292"/>
         <source>Connection problem, retrying (%1/%2)…</source>
         <translation>Проблема зі зв&apos;язком, повторюю (%1/%2)…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="148"/>
+        <location filename="../qml/pages/MessageItem.qml" line="293"/>
         <source>Thinking… %1 s</source>
         <translation>Думає… %1 с</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="164"/>
+        <location filename="../qml/pages/MessageItem.qml" line="309"/>
         <source>%1 s</source>
         <translation>%1 с</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="165"/>
+        <location filename="../qml/pages/MessageItem.qml" line="310"/>
         <source>%1 → %2 tokens</source>
         <translation>%1 → %2 токенів</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="173"/>
+        <location filename="../qml/pages/MessageItem.qml" line="318"/>
         <source>Input: %1 tokens (prompt, history and materials)</source>
         <translation>Вхід: %1 токенів (промпт, історія та матеріали)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="174"/>
+        <location filename="../qml/pages/MessageItem.qml" line="319"/>
         <source>Output: %1 tokens</source>
         <translation>Вихід: %1 токенів</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="175"/>
+        <location filename="../qml/pages/MessageItem.qml" line="320"/>
         <source>Cost: %1 (estimate)</source>
         <translation>Вартість: %1 (приблизно)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="176"/>
+        <location filename="../qml/pages/MessageItem.qml" line="321"/>
         <source>Cost unknown: add the model&apos;s price in Settings → Usage</source>
         <translation>Вартість невідома: додайте ціну моделі в Налаштування → Витрати</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="188"/>
+        <location filename="../qml/pages/MessageItem.qml" line="333"/>
         <source>Copy</source>
         <translation>Копіювати</translation>
     </message>
@@ -1802,6 +1842,41 @@
         <location filename="../qml/components/Theme.qml" line="82"/>
         <source>Learn by experiment: hypothesis, test, conclusion</source>
         <translation>Навчання через досліди: гіпотеза, перевірка, висновок</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Theme.qml" line="89"/>
+        <source>Simulation change</source>
+        <translation>Зміна симуляції</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Theme.qml" line="90"/>
+        <source>Simulation task</source>
+        <translation>Завдання в симуляції</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Theme.qml" line="91"/>
+        <source>Simulation file</source>
+        <translation>Файл симуляції</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Theme.qml" line="92"/>
+        <source>Quiz</source>
+        <translation>Тест</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Theme.qml" line="93"/>
+        <source>Grade</source>
+        <translation>Оцінка</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Theme.qml" line="94"/>
+        <source>Flashcards</source>
+        <translation>Картки</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Theme.qml" line="95"/>
+        <source>Study plan</source>
+        <translation>Навчальний план</translation>
     </message>
 </context>
 <context>
