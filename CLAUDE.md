@@ -64,7 +64,7 @@ docker compose up -d                               # поднять Postgres
 - `packaging/BrainFeeder.spec` — onedir-сборка PyInstaller (зависимости: `requirements-build.txt`); в неё входят `qml/`, `i18n/`, `migrations/`. Модули, которые импортируют только файлы миграций, перечисляются в `hiddenimports`.
 - Пути к ресурсам — только через `config.QML_DIR` / `I18N_DIR` / `MIGRATIONS_DIR` (в exe они лежат в `sys._MEIPASS`).
 - Сборка для Windows и Linux из одного spec; CI собирает обе (Linux — на ubuntu-22.04), тег `v*` публикует Release с обоими архивами.
-- Qt WebEngine входит в сборку. После сборки `tools/build.py` запускает `BrainFeeder.exe --selftest-web` (проверка песочницы); сборка падает, если проверка не прошла (`--no-selftest` — пропустить).
+- Qt WebEngine входит в сборку. После сборки `tools/build.py` запускает `BrainFeeder.exe --selftest-web` (проверка песочницы и `checks` встроенных симуляций); сборка падает, если проверка не прошла (`--no-selftest` — пропустить).
 - Собранное приложение — только клиент: ему не нужны `.env` и Docker; миграции применяет сервер при старте (`db/migrate.py`).
 - Проект лежит в OneDrive: промежуточные файлы сборки уходят во временную папку, старая `dist\BrainFeeder` удаляется с повторами.
 

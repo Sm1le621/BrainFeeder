@@ -47,15 +47,27 @@ def setup_logging() -> None:
 
 
 def selftest_web() -> int:
-    """`BrainFeeder --selftest-web`: check that Qt WebEngine works and the sandbox holds."""
+    """`BrainFeeder --selftest-web`: check that Qt WebEngine works, the sandbox holds and the
+    built-in simulations are bundled and compute what their manifests expect."""
     from brainfeeder.bridge import web_selftest
+    from brainfeeder.bridge.sim_checks import run_checks
+    from brainfeeder.services import simulations
 
     results = web_selftest.run()
     problems = web_selftest.failures(results)
+    sims = simulations.builtin()
+    if not sims:
+        problems.append(f"no built-in simulations in {config.SIMS_DIR}")
+    for pkg in sims:
+        try:
+            problems += [f"{pkg.id}: {r}" for r in run_checks(pkg.id) if not r.ok]
+        except RuntimeError as exc:
+            problems.append(f"{pkg.id}: {exc}")
     log = logging.getLogger("brainfeeder")
     for line in problems:
         log.error("web selftest: %s", line)
-    log.info("web selftest %s (%d checks)", "FAILED" if problems else "passed", len(web_selftest.EXPECTED))
+    log.info("web selftest %s (%d sandbox checks, %d simulations)", "FAILED" if problems else "passed",
+             len(web_selftest.EXPECTED), len(sims))
     return 1 if problems else 0
 
 

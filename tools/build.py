@@ -4,8 +4,9 @@ Usage:  .venv\\Scripts\\python.exe tools\\build.py [--no-selftest]   (Linux: .ve
 Result: dist/BrainFeeder/BrainFeeder.exe + dist/BrainFeeder-<version>-win64.zip, or
         dist/BrainFeeder/BrainFeeder + dist/BrainFeeder-<version>-linux-x86_64.tar.gz
 
-After building, `BrainFeeder --selftest-web` checks that Qt WebEngine is bundled and the
-simulation sandbox holds; the build fails if it doesn't.
+After building, `BrainFeeder --selftest-web` checks that Qt WebEngine is bundled, the
+simulation sandbox holds and the built-in simulations pass their manifest checks; the build
+fails if they don't.
 
 The build contains no secrets. On the target computer the app reads its settings from
 %APPDATA%\\BrainFeeder\\.env (DATABASE_URL, optional GOOGLE_CLIENT_ID/SECRET) — see .env.example.
@@ -60,7 +61,7 @@ def selftest(exe: Path) -> None:
         print("Skipping the web selftest (--no-selftest)")
         return
     print(f"Running {exe.name} --selftest-web ...")
-    code = subprocess.run([str(exe), "--selftest-web"], timeout=180).returncode
+    code = subprocess.run([str(exe), "--selftest-web"], timeout=420).returncode
     if code != 0:
         raise SystemExit(f"Web selftest failed (exit code {code}); details in BrainFeeder/logs/brainfeeder.log "
                          "in the app data folder (%APPDATA% on Windows, ~/.local/share on Linux)")
