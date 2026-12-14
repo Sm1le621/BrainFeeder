@@ -51,8 +51,10 @@ def test_main_window_loads_without_qml_warnings(guest_env, qt_app):  # noqa: F81
 
         engine.load(str(config.QML_DIR / "Main.qml"))
         assert engine.rootObjects()
+        chat.setMode("socratic")
         chat.send("Hello")
         assert wait(qt_app, lambda: not chat.generating)
+        # Menu items (the mode picker too) are created with the menu, so their bindings run here
         wait(qt_app, lambda: False, timeout=0.5)  # let the delegates render
         assert problems == []
     finally:

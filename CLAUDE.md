@@ -35,6 +35,7 @@ src/brainfeeder/
   db/                    модели SQLAlchemy и сессия
   services/              бизнес-логика без Qt (auth, secrets, skills, materials, chat, prompt_builder)
   providers/             адаптеры ИИ-провайдеров с общим интерфейсом Provider
+  modes/                 встроенные режимы агента (*.md), в exe — папка modes (config.MODES_DIR)
   bridge/                QObject-мосты и list-модели для QML
   platform/              интеграция с ОС (размытие окна на Windows)
 qml/                     интерфейс: Main.qml, components/, pages/

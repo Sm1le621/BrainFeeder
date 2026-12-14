@@ -10,6 +10,7 @@ ROOT = Path(SPECPATH).parent
 datas = [
     (str(ROOT / "qml"), "qml"),            # QML UI, icons, BrainFeederStyle
     (str(ROOT / "i18n"), "i18n"),          # compiled translations (.qm)
+    (str(ROOT / "src" / "brainfeeder" / "modes"), "modes"),  # built-in agent modes (config.MODES_DIR)
     (str(ROOT / ".env.example"), "."),
 ]
 

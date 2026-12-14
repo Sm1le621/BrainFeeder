@@ -27,9 +27,19 @@ def build_system_prompt(
     rules: str,
     skills: Sequence[tuple[str, str]],
     materials: Sequence[tuple[str, str]],
+    mode: tuple[str, str] | None = None,
 ) -> str:
-    """skills: (name, markdown content); materials: (filename, extracted text)."""
+    """skills: (name, markdown content); materials: (filename, extracted text);
+    mode: (name, instructions) of the chat's built-in mode."""
     parts = [rules.strip() or DEFAULT_RULES]
+
+    if mode:
+        name, body = mode
+        parts.append(
+            "The user chose a teaching mode for this chat. Follow it for the whole conversation "
+            "unless the user asks otherwise:\n\n"
+            f'<mode name="{escape(name)}">\n{body.strip()}\n</mode>'
+        )
 
     if skills:
         skill_blocks = []

@@ -117,6 +117,11 @@ class ChatOut(BaseModel):
     title: str
     skill_ids: list[int]
     material_ids: list[int]
+    mode: str | None = None
+
+
+class ChatModeIn(BaseModel):
+    mode: str | None = Field(default=None, max_length=32, pattern=r"^[a-z0-9][a-z0-9-]*$")
 
 
 class ChatRenameIn(BaseModel):

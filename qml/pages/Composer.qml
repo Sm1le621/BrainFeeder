@@ -140,6 +140,10 @@ Rectangle {
                 objectName: "modelChip"
                 implicitWidth: modelLabel.implicitWidth + 34
                 implicitHeight: 28
+                // the first to shrink (with "…") when the window is narrow
+                Layout.fillWidth: true
+                Layout.minimumWidth: 90
+                Layout.maximumWidth: implicitWidth
                 radius: 14
                 color: chatPicker.opened ? Theme.accentSoft : modelArea.containsMouse ? Theme.hover : "transparent"
                 Behavior on color { ColorAnimation { duration: Theme.animMs } }
@@ -148,6 +152,8 @@ Rectangle {
                     anchors.left: parent.left
                     anchors.leftMargin: 10
                     anchors.verticalCenter: parent.verticalCenter
+                    width: Math.min(implicitWidth, parent.width - 34)
+                    elide: Text.ElideRight
                     text: agent.providerName(agent.provider) + " · " + (agent.model || qsTr("no model"))
                     color: chatPicker.opened ? Theme.text : Theme.textMuted
                     font.pixelSize: Theme.fontSmall
@@ -276,27 +282,105 @@ Rectangle {
                 }
             }
 
-            Text {
-                visible: chat.contextTokens > 0
-                text: qsTr("context ≈ %1k tokens").arg(Math.round(chat.contextTokens / 100) / 10)
-                color: root.overBudget ? Theme.warning : Theme.textFaint
-                font.pixelSize: Theme.fontSmall
-                ToolTip.visible: root.overBudget && warnHover.hovered
-                ToolTip.text: qsTr("Large context: answers will be slower and more expensive, and the model may not fit it all.")
-                HoverHandler { id: warnHover }
-            }
+            Rectangle {
+                id: modeChip
+                objectName: "modeChip"
+                implicitWidth: modeLabel.implicitWidth + 34
+                implicitHeight: 28
+                radius: 14
+                color: modeMenu.opened ? Theme.accentSoft : chat.chatMode !== "" ? Theme.alpha(Theme.accent, 0.12)
+                       : modeArea.containsMouse ? Theme.hover : "transparent"
+                Behavior on color { ColorAnimation { duration: Theme.animMs } }
+                Text {
+                    id: modeLabel
+                    anchors.left: parent.left
+                    anchors.leftMargin: 10
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: chat.chatMode === "" ? qsTr("Mode") : Theme.modeLabel(chat.chatMode)
+                    color: modeMenu.opened || chat.chatMode !== "" ? Theme.text : Theme.textMuted
+                    font.pixelSize: Theme.fontSmall
+                }
+                Icon {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 9
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: "chevron-down"
+                    width: 13
+                    height: 13
+                    rotation: modeMenu.opened ? 180 : 0
+                    Behavior on rotation { NumberAnimation { duration: 160 } }
+                }
+                MouseArea {
+                    id: modeArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: modeMenu.opened ? modeMenu.close() : modeMenu.open()
+                }
+                ToolTip.visible: modeArea.containsMouse && !modeMenu.opened
+                ToolTip.text: qsTr("How the tutor teaches in this chat: %1").arg(Theme.modeHint(chat.chatMode))
 
-            Text {
-                visible: chat.chatTokens > 0
-                text: chat.chatCostUsd >= 0
-                      ? qsTr("chat: %1 tokens · %2").arg(Fmt.tokens(chat.chatTokens)).arg(Fmt.usd(chat.chatCostUsd))
-                      : qsTr("chat: %1 tokens").arg(Fmt.tokens(chat.chatTokens))
-                color: Theme.textFaint
-                font.pixelSize: Theme.fontSmall
-                ToolTip.visible: chatCostHover.hovered
-                ToolTip.delay: 400
-                ToolTip.text: qsTr("Tokens and estimated cost of all answers in this chat. The provider's bill is the exact figure.")
-                HoverHandler { id: chatCostHover }
+                Menu {
+                    id: modeMenu
+                    objectName: "modeMenu"
+                    closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent  // the chip toggles it
+                    y: -implicitHeight - 8
+                    width: 320
+                    Repeater {
+                        model: [{ modeId: "", name: "", description: "" }].concat(chat.modes)
+                        delegate: MenuItem {
+                            id: modeItem
+                            required property var modelData
+                            readonly property bool active: chat.chatMode === modelData.modeId
+                            text: Theme.modeLabel(modelData.modeId, modelData.name)
+                            topPadding: 8
+                            bottomPadding: 8
+                            onTriggered: chat.setMode(modelData.modeId)
+
+                            contentItem: RowLayout {
+                                spacing: 10
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 2
+                                    Text {
+                                        Layout.fillWidth: true
+                                        text: modeItem.text
+                                        color: Theme.text
+                                        font.pixelSize: 13
+                                        font.weight: modeItem.active ? Font.DemiBold : Font.Normal
+                                        elide: Text.ElideRight
+                                    }
+                                    Text {
+                                        Layout.fillWidth: true
+                                        text: Theme.modeHint(modeItem.modelData.modeId, modeItem.modelData.description)
+                                        color: Theme.textMuted
+                                        font.pixelSize: 11
+                                        wrapMode: Text.Wrap
+                                    }
+                                }
+                                Icon {
+                                    Layout.alignment: Qt.AlignVCenter
+                                    name: "check"
+                                    width: 16
+                                    height: 16
+                                    opacity: modeItem.active ? 1 : 0
+                                }
+                            }
+                        }
+                    }
+                    MenuSeparator { visible: chat.chatMode !== ""; height: visible ? implicitHeight : 0 }
+                    MenuItem {
+                        objectName: "copyModeItem"
+                        visible: chat.chatMode !== ""
+                        height: visible ? implicitHeight : 0
+                        text: qsTr("Copy to my skills to edit")
+                        onTriggered: {
+                            const id = chat.chatMode
+                            if (skills.create(Theme.modeLabel(id), Theme.modeHint(id), chat.modeText(id)))
+                                win.notify(qsTr("“%1” is now in Skills: edit it there and turn it on in a chat").arg(Theme.modeLabel(id)), "success")
+                        }
+                    }
+                }
             }
 
             Item { Layout.fillWidth: true }
@@ -442,6 +526,38 @@ Rectangle {
                     }
                 }
             }
+        }
+    }
+
+    // Context size and the chat's tokens/cost: a faint line under the box, so the controls row stays free
+    Row {
+        anchors.top: parent.bottom
+        anchors.topMargin: 4
+        anchors.right: parent.right
+        anchors.rightMargin: 14
+        spacing: 12
+
+        Text {
+            visible: chat.contextTokens > 0
+            text: qsTr("context ≈ %1k tokens").arg(Math.round(chat.contextTokens / 100) / 10)
+            color: root.overBudget ? Theme.warning : Theme.textFaint
+            font.pixelSize: Theme.fontSmall
+            ToolTip.visible: root.overBudget && warnHover.hovered
+            ToolTip.text: qsTr("Large context: answers will be slower and more expensive, and the model may not fit it all.")
+            HoverHandler { id: warnHover }
+        }
+
+        Text {
+            visible: chat.chatTokens > 0
+            text: chat.chatCostUsd >= 0
+                  ? qsTr("chat: %1 tokens · %2").arg(Fmt.tokens(chat.chatTokens)).arg(Fmt.usd(chat.chatCostUsd))
+                  : qsTr("chat: %1 tokens").arg(Fmt.tokens(chat.chatTokens))
+            color: Theme.textFaint
+            font.pixelSize: Theme.fontSmall
+            ToolTip.visible: chatCostHover.hovered
+            ToolTip.delay: 400
+            ToolTip.text: qsTr("Tokens and estimated cost of all answers in this chat. The provider's bill is the exact figure.")
+            HoverHandler { id: chatCostHover }
         }
     }
 }

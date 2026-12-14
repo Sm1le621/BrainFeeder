@@ -403,77 +403,97 @@
         <translation>Подключить скилы и материалы</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="151"/>
+        <location filename="../qml/pages/Composer.qml" line="157"/>
         <source>no model</source>
         <translation>модель не выбрана</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="185"/>
+        <location filename="../qml/pages/Composer.qml" line="191"/>
         <source>Model: %1</source>
         <translation>Модель: %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="225"/>
+        <location filename="../qml/pages/Composer.qml" line="231"/>
         <source>Response speed: %1</source>
         <translation>Скорость ответа: %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="281"/>
+        <location filename="../qml/pages/Composer.qml" line="299"/>
+        <source>Mode</source>
+        <translation>Режим</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Composer.qml" line="321"/>
+        <source>How the tutor teaches in this chat: %1</source>
+        <translation>Как репетитор учит в этом чате: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Composer.qml" line="376"/>
+        <source>Copy to my skills to edit</source>
+        <translation>Скопировать в мои скилы, чтобы изменить</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Composer.qml" line="380"/>
+        <source>“%1” is now in Skills: edit it there and turn it on in a chat</source>
+        <translation>«%1» теперь в скилах: измените его там и включите в чате</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Composer.qml" line="542"/>
         <source>context ≈ %1k tokens</source>
         <translation>контекст ≈ %1k токенов</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="285"/>
+        <location filename="../qml/pages/Composer.qml" line="546"/>
         <source>Large context: answers will be slower and more expensive, and the model may not fit it all.</source>
         <translation>Большой контекст: ответы будут медленнее и дороже, а модель может не вместить его целиком.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="292"/>
+        <location filename="../qml/pages/Composer.qml" line="553"/>
         <source>chat: %1 tokens · %2</source>
         <translation>чат: %1 токенов · %2</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="293"/>
+        <location filename="../qml/pages/Composer.qml" line="554"/>
         <source>chat: %1 tokens</source>
         <translation>чат: %1 токенов</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="298"/>
+        <location filename="../qml/pages/Composer.qml" line="559"/>
         <source>Tokens and estimated cost of all answers in this chat. The provider&apos;s bill is the exact figure.</source>
         <translation>Токены и примерная стоимость всех ответов в этом чате. Точная сумма — в счёте провайдера.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="335"/>
+        <location filename="../qml/pages/Composer.qml" line="419"/>
         <source>Stop</source>
         <translation>Остановить</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="335"/>
+        <location filename="../qml/pages/Composer.qml" line="419"/>
         <source>Send</source>
         <translation>Отправить</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="400"/>
+        <location filename="../qml/pages/Composer.qml" line="484"/>
         <source>Skills</source>
         <translation>Скилы</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="403"/>
+        <location filename="../qml/pages/Composer.qml" line="487"/>
         <source>No skills yet — add them on the Skills page.</source>
         <translation>Скилов пока нет — добавьте их на странице «Скилы».</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="422"/>
+        <location filename="../qml/pages/Composer.qml" line="506"/>
         <source>Additional Materials</source>
         <translation>Доп. материалы</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="425"/>
+        <location filename="../qml/pages/Composer.qml" line="509"/>
         <source>No materials yet — upload them on the Additional Materials page.</source>
         <translation>Материалов пока нет — загрузите их на странице «Доп. материалы».</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="439"/>
+        <location filename="../qml/pages/Composer.qml" line="523"/>
         <source>≈ %1k tokens</source>
         <translation>≈ %1k токенов</translation>
     </message>
@@ -1722,6 +1742,66 @@
         <location filename="../qml/components/Theme.qml" line="61"/>
         <source>Good balance of speed and quality</source>
         <translation>Баланс скорости и качества</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Theme.qml" line="66"/>
+        <source>No mode</source>
+        <translation>Без режима</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Theme.qml" line="67"/>
+        <source>Socrates</source>
+        <translation>Сократ</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Theme.qml" line="68"/>
+        <source>Examiner</source>
+        <translation>Экзаменатор</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Theme.qml" line="69"/>
+        <source>Explain simply</source>
+        <translation>Объясни просто</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Theme.qml" line="70"/>
+        <source>Conversation partner</source>
+        <translation>Собеседник</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Theme.qml" line="71"/>
+        <source>Researcher</source>
+        <translation>Исследователь</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Theme.qml" line="77"/>
+        <source>The usual tutor, following your agent rules and skills</source>
+        <translation>Обычный репетитор: по правилам агента и вашим скилам</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Theme.qml" line="78"/>
+        <source>Leads you to the answer with questions instead of giving it</source>
+        <translation>Подводит к ответу вопросами, а не даёт его готовым</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Theme.qml" line="79"/>
+        <source>Tests your knowledge with questions and grades the answers</source>
+        <translation>Проверяет знания вопросами и оценивает ответы</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Theme.qml" line="80"/>
+        <source>Plain words, everyday analogies, no jargon</source>
+        <translation>Простые слова, бытовые аналогии, без терминов</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Theme.qml" line="81"/>
+        <source>Practise a foreign language in a natural conversation</source>
+        <translation>Практика иностранного языка в живом разговоре</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Theme.qml" line="82"/>
+        <source>Learn by experiment: hypothesis, test, conclusion</source>
+        <translation>Учиться через опыт: гипотеза, проверка, вывод</translation>
     </message>
 </context>
 <context>

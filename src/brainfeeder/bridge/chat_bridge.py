@@ -17,6 +17,7 @@ from brainfeeder.bridge.listmodel import DictListModel
 from brainfeeder.providers import ProviderError, make_provider
 from brainfeeder.providers.base import RETRYABLE_CODES, Usage
 from brainfeeder.services import ServiceError, pricing
+from brainfeeder.services import modes as builtin_modes
 from brainfeeder.services.prompt_builder import (
     CHARS_PER_TOKEN,
     CONTEXT_WARN_TOKENS,
@@ -91,6 +92,7 @@ class ChatBridge(QObject):
         self._chat_id = 0
         self._skill_ids: list[int] = []
         self._material_ids: list[int] = []
+        self._mode = ""            # built-in mode id of the open chat (or of the next new chat)
         self._generating = False
         self._stop: threading.Event | None = None
         self._run_provider = ""
@@ -125,6 +127,16 @@ class ChatBridge(QObject):
         "QVariantList", lambda self: list(self._material_ids), notify=contextChanged
     )
 
+    chatMode = Property(str, lambda self: self._mode, notify=contextChanged)
+    # [{modeId, name, description}]: built-in modes in picker order (QML shows translated names)
+    modes = Property(
+        "QVariantList",
+        lambda self: [
+            {"modeId": m.id, "name": m.name, "description": m.description} for m in builtin_modes.all_modes()
+        ],
+        constant=True,
+    )
+
     def _current_title(self) -> str:
         row = self._chats.find("chatId", self._chat_id)
         return self._chats.items[row]["title"] if row >= 0 else ""
@@ -133,6 +145,8 @@ class ChatBridge(QObject):
 
     def _context_tokens(self) -> int:
         chars = len(self._agent.config.rules_text)
+        mode = builtin_modes.get_mode(self._mode)
+        chars += len(mode.body) if mode else 0
         for sid in self._skill_ids:
             s = self._skills.by_id(sid)
             chars += len(s["content"]) if s else 0
@@ -189,6 +203,7 @@ class ChatBridge(QObject):
         uid = self._uid()
         self._chat_id = 0
         self._skill_ids, self._material_ids = [], []
+        self._mode = ""
         messages = []
         if uid is not None and chat_id:
             try:
@@ -196,6 +211,7 @@ class ChatBridge(QObject):
                 messages = [_row(m) for m in self._api.get_messages(chat_id)]
                 self._chat_id = info.id
                 self._skill_ids, self._material_ids = info.skill_ids, info.material_ids
+                self._mode = info.mode or ""
             except Exception as exc:  # noqa: BLE001
                 self._fail(exc)
         self._messages.reset(messages)
@@ -265,6 +281,29 @@ class ChatBridge(QObject):
         self._persist_selection()
         self.contextChanged.emit()
 
+    @Slot(str)
+    def setMode(self, mode_id: str) -> None:
+        """Choose the built-in mode of the open chat ("" = none); a new chat gets it on the first message."""
+        if mode_id and builtin_modes.get_mode(mode_id) is None:
+            return
+        self._mode = mode_id
+        self._persist_mode()
+        self.contextChanged.emit()
+
+    def _persist_mode(self) -> None:
+        if self._uid() is None or not self._chat_id:
+            return
+        try:
+            self._api.set_chat_mode(self._chat_id, self._mode or None)
+        except Exception as exc:  # noqa: BLE001
+            self._fail(exc)
+
+    @Slot(str, result=str)
+    def modeText(self, mode_id: str) -> str:
+        """Instructions of a built-in mode, e.g. to copy it into an own skill."""
+        mode = builtin_modes.get_mode(mode_id)
+        return mode.body if mode else ""
+
     @Slot()
     def _prune_selection(self) -> None:
         """Drop ids of skills/materials that were deleted."""
@@ -298,6 +337,7 @@ class ChatBridge(QObject):
             if not self._chat_id:
                 self._chat_id = self._api.create_chat().id
                 self._persist_selection()
+                self._persist_mode()
             self._api.add_message(self._chat_id, "user", text)
         except Exception as exc:  # noqa: BLE001
             self._fail(exc)
@@ -330,6 +370,8 @@ class ChatBridge(QObject):
 
         cfg = self._agent.config
         chat_id, stop, rules, speed = self._chat_id, self._stop, cfg.rules_text, cfg.speed
+        mode = builtin_modes.get_mode(self._mode)
+        mode_ctx = (mode.name, mode.body) if mode else None
         backup = fallback_model(model, self._agent.modelsFor(provider_id))
 
         def work() -> None:
@@ -340,7 +382,7 @@ class ChatBridge(QObject):
             usage: Usage | None = None
             try:
                 skills_ctx, materials_ctx = self._api.get_context(chat_id)
-                system = build_system_prompt(rules, skills_ctx, materials_ctx)
+                system = build_system_prompt(rules, skills_ctx, materials_ctx, mode_ctx)
                 history = [{"role": m.role, "content": m.content} for m in self._api.get_messages(chat_id)]
                 provider = make_provider(provider_id, api_key)
                 for attempt in range(1, MAX_ATTEMPTS + 1):

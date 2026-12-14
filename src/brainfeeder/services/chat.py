@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 
@@ -12,6 +13,7 @@ from brainfeeder.db.session import session_scope
 from brainfeeder.services import ServiceError
 
 TITLE_LEN = 60
+MODE_RE = re.compile(r"[a-z0-9][a-z0-9-]{0,31}")
 
 
 @dataclass(frozen=True)
@@ -20,6 +22,7 @@ class ChatInfo:
     title: str
     skill_ids: list[int] = field(default_factory=list)
     material_ids: list[int] = field(default_factory=list)
+    mode: str | None = None
 
 
 @dataclass(frozen=True)
@@ -58,6 +61,7 @@ def _info(chat: Chat) -> ChatInfo:
         chat.title,
         [s.id for s in chat.skills],
         [m.id for m in chat.materials],
+        chat.mode,
     )
 
 
@@ -134,6 +138,14 @@ def add_message(
         chat.updated_at = func.now()
         s.flush()
         return _message(msg)
+
+
+def set_chat_mode(user_id: int, chat_id: int, mode: str | None) -> None:
+    """Built-in agent mode of the chat (an id from modes/); None or "" for no mode."""
+    if mode and not MODE_RE.fullmatch(mode):
+        raise ServiceError("bad_input", "mode")
+    with session_scope() as s:
+        _own_chat(s, user_id, chat_id).mode = mode or None
 
 
 def set_chat_skills(user_id: int, chat_id: int, skill_ids: list[int]) -> None:

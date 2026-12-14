@@ -60,6 +60,29 @@ QtObject {
              : speed === "deep" ? qsTr("Thinks longer for hard questions")
              : qsTr("Good balance of speed and quality")
     }
+    // Built-in agent modes (src/brainfeeder/modes/*.md); fallback: the English name from the file
+    function modeLabel(mode, fallback) {
+        switch (mode) {
+        case "": return qsTr("No mode")
+        case "socratic": return qsTr("Socrates")
+        case "examiner": return qsTr("Examiner")
+        case "simple": return qsTr("Explain simply")
+        case "conversation": return qsTr("Conversation partner")
+        case "researcher": return qsTr("Researcher")
+        default: return fallback || mode
+        }
+    }
+    function modeHint(mode, fallback) {
+        switch (mode) {
+        case "": return qsTr("The usual tutor, following your agent rules and skills")
+        case "socratic": return qsTr("Leads you to the answer with questions instead of giving it")
+        case "examiner": return qsTr("Tests your knowledge with questions and grades the answers")
+        case "simple": return qsTr("Plain words, everyday analogies, no jargon")
+        case "conversation": return qsTr("Practise a foreign language in a natural conversation")
+        case "researcher": return qsTr("Learn by experiment: hypothesis, test, conclusion")
+        default: return fallback || ""
+        }
+    }
     function alpha(c, a) { return Qt.rgba(c.r, c.g, c.b, a) }
 
     readonly property int radius: 14

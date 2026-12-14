@@ -24,6 +24,8 @@ RESOURCE_ROOT = Path(getattr(sys, "_MEIPASS", PROJECT_ROOT)) if FROZEN else PROJ
 QML_DIR = RESOURCE_ROOT / "qml"
 I18N_DIR = RESOURCE_ROOT / "i18n"
 MIGRATIONS_DIR = RESOURCE_ROOT / "migrations"
+# Built-in agent modes (*.md): inside the package in development, a data folder in the exe
+MODES_DIR = RESOURCE_ROOT / "modes" if FROZEN else Path(__file__).resolve().parent / "modes"
 
 
 def data_dir() -> Path:

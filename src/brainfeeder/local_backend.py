@@ -128,6 +128,10 @@ class LocalApi:
         chat.set_chat_materials(self._uid, chat_id, ids)
         return chat.get_chat(self._uid, chat_id)
 
+    def set_chat_mode(self, chat_id: int, mode: str | None) -> ChatInfo:
+        chat.set_chat_mode(self._uid, chat_id, mode)
+        return chat.get_chat(self._uid, chat_id)
+
     def get_context(self, chat_id: int) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
         return chat.get_context(self._uid, chat_id)
 

@@ -265,7 +265,7 @@ Item {
             Composer {
                 id: composer
                 anchors.bottom: parent.bottom
-                anchors.bottomMargin: 16
+                anchors.bottomMargin: 26  // room for the context / cost line under it
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: Math.min(parent.width - 48, 800)
                 onOpenAgentPage: page.openAgentPage()
