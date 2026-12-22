@@ -73,7 +73,7 @@ def test_old_files_are_cut_from_the_history():
 
 def test_reference_and_prompt():
     full, compact = sim_builder.reference(), sim_builder.reference(compact=True)
-    assert "BF.loop(step, draw)" in full and "Example: earth-moon" in full
+    assert "BF.loop(step, draw)" in full and "createStage(container, options)" in compact and "Example: earth-moon" in full
     assert "Example: pendulum" in compact and "earth-moon" not in compact.split("## Example")[-1]
     system = build_system_prompt("Rules.", [], [], ("B", full), "<simulation/>", sim_builder.draft_context(package()))
     assert system.index("## Example") < system.index("<draft>\n<file path=\"manifest.json\">") < system.index("<simulation/>")

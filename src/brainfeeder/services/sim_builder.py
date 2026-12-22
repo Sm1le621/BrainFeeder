@@ -43,7 +43,8 @@ Earlier files in the conversation are replaced by a note in square brackets. Nev
 
 _RULES = f'''## Page rules
 - The page runs offline in a sandbox: no network, CDNs, external fonts or images, no alert() / prompt(), no localStorage. Only its own files and `/_bf/bf-sim.js`.
-- No libraries are available ("libs" must be empty or absent): draw with Canvas 2D or SVG.
+- Draw with Canvas 2D or SVG by default. Use 3D only when depth matters for understanding (orbits, fields, crystals, molecules) or the user asks for it: then set "libs": ["three"] in the manifest and import from "/_bf/bf-three.js" in a <script type="module"> (see "3D" below). There are no other libraries.
+- In 3D: compute the model separately from the scene, so outputs and checks work even without WebGL. Create geometries, materials and textures once and only move them in draw. Paint textures on a canvas, there are no image files. Add lights, or use MeshBasicMaterial.
 - Load the SDK in <head>: <script src="/_bf/bf-sim.js"></script>, and start everything inside BF.ready(...).
 - Do not build sliders or play / pause buttons: the app shows the controls for all "params" and the readings of all "outputs" itself.
 - Take colours from BF.theme (bg, text, muted, border, accent) with fallbacks, or from CSS var(--bf-bg) etc., so the page works in light and dark themes. Use BF.lang for text inside the page.
@@ -62,12 +63,17 @@ _RULES = f'''## Page rules
 def reference(compact: bool = False) -> str:
     """What the model must know to build a simulation. compact: one example instead of two."""
     sdk = (config.SIM_LIB_DIR / "bf-sim.js").read_text(encoding="utf-8")
-    parts = [_FORMAT, _RULES, "## SDK\n" + sdk[sdk.index("/*"):sdk.index("*/") + 2]]
+    three = (config.SIM_LIB_DIR / "bf-three.js").read_text(encoding="utf-8")
+    parts = [_FORMAT, _RULES, "## SDK\n" + _header(sdk), "## 3D\n" + _header(three)]
     for sim_id in EXAMPLES[:1] if compact else EXAMPLES:
         pkg = simulations.get_builtin(sim_id)
         if pkg is not None:
             parts.append(f'## Example: {sim_id}\n' + _files_xml(user_sims.read_package(pkg.folder)))
     return "\n\n".join(parts)
+
+
+def _header(source: str) -> str:
+    return source[source.index("/*"):source.index("*/") + 2]
 
 
 def _files_xml(files: dict[str, str]) -> str:
