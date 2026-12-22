@@ -6,11 +6,13 @@
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bf-bg, #fff); color: var(--bf-text, #222);
                font: 12px system-ui, sans-serif; }
-  canvas { display: block; width: 100%; height: 100%; }
+  canvas#c { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
+  #space { position: absolute; inset: 0; }
 </style>
 <script src="/_bf/bf-sim.js"></script>
 </head>
 <body>
+<div id="space"></div>
 <canvas id="c"></canvas>
 <script>
 "use strict";
@@ -28,17 +30,17 @@ const canvas = document.getElementById("c");
 const ctx = canvas.getContext("2d");
 
 const TEXT = {
-  en: { sun: "Sun", top: "From above (north of the ecliptic)", side: "From the side: the Moon's height above the ecliptic, ×%1",
+  en: { sun: "Sun", earth: "Earth", moon: "Moon", scale: "Sizes and tilt ×%1 · drag to rotate, wheel to zoom", top: "From above (north of the ecliptic)", side: "From the side: the Moon's height above the ecliptic, ×%1",
         solar: "Solar eclipse", lunar: "Lunar eclipse", day: "day %1", zoneS: "solar eclipse zone", zoneL: "Earth's shadow",
         node: "node", phases: ["New moon", "Waxing crescent", "First quarter", "Waxing gibbous", "Full moon",
         "Waning gibbous", "Last quarter", "Waning crescent"],
   },
-  ru: { sun: "Солнце", top: "Вид сверху (с севера эклиптики)", side: "Вид сбоку: высота Луны над эклиптикой, ×%1",
+  ru: { sun: "Солнце", earth: "Земля", moon: "Луна", scale: "Размеры и наклон ×%1 · тяни мышью, колесо — масштаб", top: "Вид сверху (с севера эклиптики)", side: "Вид сбоку: высота Луны над эклиптикой, ×%1",
         solar: "Солнечное затмение", lunar: "Лунное затмение", day: "день %1", zoneS: "зона солнечных затмений", zoneL: "тень Земли",
         node: "узел", phases: ["Новолуние", "Растущий серп", "Первая четверть", "Растущая луна", "Полнолуние",
         "Убывающая луна", "Последняя четверть", "Убывающий серп"],
   },
-  uk: { sun: "Сонце", top: "Вигляд згори (з півночі екліптики)", side: "Вигляд збоку: висота Місяця над екліптикою, ×%1",
+  uk: { sun: "Сонце", earth: "Земля", moon: "Місяць", scale: "Розміри й нахил ×%1 · тягни мишею, колесо — масштаб", top: "Вигляд згори (з півночі екліптики)", side: "Вигляд збоку: висота Місяця над екліптикою, ×%1",
         solar: "Сонячне затемнення", lunar: "Місячне затемнення", day: "день %1", zoneS: "зона сонячних затемнень", zoneL: "тінь Землі",
         node: "вузол", phases: ["Новий місяць", "Молодик", "Перша чверть", "Прибуваючий місяць", "Повня",
         "Спадний місяць", "Остання чверть", "Старий місяць"],
@@ -47,7 +49,20 @@ const TEXT = {
 function tr(key) { return (TEXT[BF.lang] || TEXT.en)[key]; }
 function fmt(s, ...args) { return args.reduce((acc, a, i) => acc.replace("%" + (i + 1), a), s); }
 function p(id) { return BF.param(id); }
-function color(name, fallback) { return BF.theme[name] || fallback; }
+const ON_SPACE = { text: "#e8e9f2", muted: "#9da0b5", border: "#5a5d78", accent: "#6c5ce7" };   // over the dark 3D view
+function color(name, fallback) { return p("view") === "3d" && space && space.webgl ? ON_SPACE[name] : BF.theme[name] || fallback; }
+
+// The 3D view is a separate module, loaded when it is first needed; the model does not depend on it
+let space = null, spaceModule = null;
+function drawSpace() {
+  if (!spaceModule) {
+    spaceModule = import("./view3d.js").then(m => {
+      space = m.create(document.getElementById("space"), { solarLimit: SOLAR_LIMIT, lunarLimit: LUNAR_LIMIT, text: tr, latitude });
+      space.scale = m.K;
+    });
+  }
+  if (space) space.draw({ moonLon, sunLon, nodeLon, tilt: p("inclination_deg") });
+}
 
 let time, moonLon, sunLon, nodeLon, solar, lunar, lastNew, lastSid, synodic, sidereal, banner, sideTrail;
 
@@ -210,7 +225,13 @@ function draw() {
   ctx.font = "12px system-ui, sans-serif";
   const view = p("view");
   const topH = view === "both" ? Math.round(h * 0.62) : h;
-  if (view === "top") drawTop(0, 0, w, h);
+  document.getElementById("space").style.visibility = view === "3d" ? "visible" : "hidden";
+  if (view === "3d") {
+    drawSpace();
+    if (space && space.webgl) {
+      ctx.fillStyle = color("muted"); ctx.fillText(fmt(tr("scale"), space.scale), 10, h - 12);
+    }
+  } else if (view === "top") drawTop(0, 0, w, h);
   else if (view === "side") drawSide(0, 0, w, h);
   else {
     drawTop(0, 0, w, topH);
@@ -225,7 +246,7 @@ function draw() {
     ctx.font = "600 14px system-ui, sans-serif";
     const tw = ctx.measureText(banner.text).width;
     ctx.fillStyle = color("accent", "#6c5ce7");
-    const by = view === "side" ? 26 : topH - 42;   // under the orbit, clear of the labels
+    const by = view === "side" ? 26 : topH - (view === "3d" ? 66 : 42);   // under the orbit, clear of the labels
     ctx.beginPath(); ctx.roundRect(w / 2 - tw / 2 - 12, by, tw + 24, 28, 8); ctx.fill();
     ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.fillText(banner.text, w / 2, by + 19); ctx.textAlign = "left";
   }
