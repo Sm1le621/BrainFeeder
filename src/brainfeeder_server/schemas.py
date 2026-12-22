@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -109,6 +110,39 @@ class MaterialOut(BaseModel):
 class MaterialTextOut(BaseModel):
     id: int
     text: str
+
+
+# --- simulations ---------------------------------------------------------------------------------
+class SimulationIn(BaseModel):
+    files: dict[str, str] = Field(max_length=100)   # path -> text; limits: services/user_sims.py
+    checks_passed: int = Field(default=0, ge=0, le=1000)
+    checks_total: int = Field(default=0, ge=0, le=1000)
+
+
+class SimulationOut(BaseModel):
+    id: int
+    package_id: str
+    name: dict[str, str]
+    description: dict[str, str]
+    subject: str
+    version: int
+    sha256: str
+    checks_passed: int
+    checks_total: int
+    updated_at: datetime
+
+
+class SimulationPackageOut(BaseModel):
+    files: dict[str, str]
+
+
+class SimulationVersionOut(BaseModel):
+    number: int
+    sha256: str
+    checks_passed: int
+    checks_total: int
+    created_at: datetime
+    restored_from: int | None = None
 
 
 # --- chats ---------------------------------------------------------------------------------------

@@ -16,12 +16,13 @@ from brainfeeder.api_client import ApiClient
 from brainfeeder.db.local import open_local_db
 from brainfeeder.db.models import User
 from brainfeeder.db.session import session_scope
-from brainfeeder.services import agent, chat, materials, skills
+from brainfeeder.services import agent, chat, materials, skills, user_sims
 from brainfeeder.services.agent import AgentConfig
 from brainfeeder.services.auth import UserInfo
 from brainfeeder.services.chat import ChatInfo, MessageInfo, ProviderUsage
 from brainfeeder.services.materials import MaterialInfo
 from brainfeeder.services.skills import SkillInfo
+from brainfeeder.services.user_sims import SimulationInfo, VersionInfo
 
 GUEST_NICKNAME = "guest"
 GUEST_USER_ID = 0  # what the app sees; keeps the guest's API keys apart from server accounts
@@ -88,6 +89,29 @@ class LocalApi:
 
     def delete_material(self, material_id: int) -> None:
         materials.delete_material(self._uid, material_id)
+
+    # --- own simulations ---------------------------------------------------------------------
+    def list_simulations(self) -> list[SimulationInfo]:
+        return user_sims.list_simulations(self._uid)
+
+    def create_simulation(self, files: dict[str, str], checks_passed: int = 0, checks_total: int = 0) -> SimulationInfo:
+        return user_sims.create_simulation(self._uid, files, checks_passed, checks_total)
+
+    def update_simulation(self, sim_id: int, files: dict[str, str], checks_passed: int = 0,
+                          checks_total: int = 0) -> SimulationInfo:
+        return user_sims.update_simulation(self._uid, sim_id, files, checks_passed, checks_total)
+
+    def simulation_package(self, sim_id: int, version: int | None = None) -> dict[str, str]:
+        return user_sims.get_package(self._uid, sim_id, version)
+
+    def simulation_versions(self, sim_id: int) -> list[VersionInfo]:
+        return user_sims.list_versions(self._uid, sim_id)
+
+    def restore_simulation(self, sim_id: int, version: int) -> SimulationInfo:
+        return user_sims.restore_version(self._uid, sim_id, version)
+
+    def delete_simulation(self, sim_id: int) -> None:
+        user_sims.delete_simulation(self._uid, sim_id)
 
     # --- chats -------------------------------------------------------------------------------
     def list_chats(self) -> list[ChatInfo]:

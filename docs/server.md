@@ -38,6 +38,9 @@ docker compose up -d --build      # PostgreSQL + API-сервер
 | `GET/PUT /agent`, `PUT /agent/speed` | настройки агента |
 | `GET/POST /skills`, `POST /skills/import`, `PUT/DELETE /skills/{id}` | скилы |
 | `GET/POST /materials` (multipart), `GET /materials/{id}/text`, `DELETE /materials/{id}` | материалы |
+| `GET/POST /simulations`, `PUT/DELETE /simulations/{id}` | свои симуляции; `PUT` сохраняет новую версию (`{"files": {путь: текст}, "checks_passed", "checks_total"}`) |
+| `GET /simulations/{id}/package?version=N` | файлы симуляции (без `version` — текущая версия) |
+| `GET /simulations/{id}/versions`, `POST /simulations/{id}/versions/{n}/restore` | история версий и откат |
 | `GET/POST /chats`, `GET/PATCH/DELETE /chats/{id}` | чаты |
 | `GET/POST /chats/{id}/messages`, `PUT /chats/{id}/skills`, `PUT /chats/{id}/materials`, `GET /chats/{id}/context` | сообщения и контекст для модели |
 | `PUT /chats/{id}/mode` | встроенный режим агента в чате (`{"mode": "socratic"}` или `null`) |

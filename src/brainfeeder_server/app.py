@@ -13,7 +13,7 @@ from brainfeeder.db.migrate import upgrade_to_head
 from brainfeeder.db.session import engine
 from brainfeeder.services import ServiceError
 from brainfeeder_server.errors import service_error_handler
-from brainfeeder_server.routes import auth, chats, library, usage
+from brainfeeder_server.routes import auth, chats, library, simulations, usage
 
 log = logging.getLogger("brainfeeder.server")
 API_PREFIX = "/api/v1"
@@ -29,7 +29,7 @@ def create_app(run_migrations: bool = True) -> FastAPI:
 
     app = FastAPI(title="BrainFeeder API", version=config.VERSION, lifespan=lifespan)
     app.add_exception_handler(ServiceError, service_error_handler)
-    for module in (auth, library, chats, usage):
+    for module in (auth, library, simulations, chats, usage):
         app.include_router(module.router, prefix=API_PREFIX)
 
     @app.get("/health", tags=["meta"])

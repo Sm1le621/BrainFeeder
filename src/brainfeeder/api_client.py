@@ -27,6 +27,7 @@ from brainfeeder.services.chat import ChatInfo, MessageInfo, ProviderUsage
 from brainfeeder.services.google_oauth import AuthCode
 from brainfeeder.services.materials import MaterialInfo
 from brainfeeder.services.skills import SkillInfo
+from brainfeeder.services.user_sims import SimulationInfo, VersionInfo
 
 DEFAULT_SERVER_URL = "http://127.0.0.1:8000"
 API_PREFIX = "/api/v1"
@@ -69,6 +70,10 @@ def _skill(d: dict) -> SkillInfo:
 
 def _agent(d: dict) -> AgentConfig:
     return AgentConfig(d["provider"], d["model"], d.get("rules_text", ""), d.get("speed", "balanced"))
+
+
+def _simulation(d: dict) -> SimulationInfo:
+    return SimulationInfo(**{**d, "updated_at": datetime.fromisoformat(d["updated_at"])})
 
 
 def _code(code: AuthCode) -> dict:
@@ -238,6 +243,33 @@ class ApiClient:
 
     def delete_material(self, material_id: int) -> None:
         self._request("DELETE", f"/materials/{material_id}")
+
+    # --- own simulations ---------------------------------------------------------------------
+    def list_simulations(self) -> list[SimulationInfo]:
+        return [_simulation(d) for d in self._request("GET", "/simulations")]
+
+    def create_simulation(self, files: dict[str, str], checks_passed: int = 0, checks_total: int = 0) -> SimulationInfo:
+        body = {"files": files, "checks_passed": checks_passed, "checks_total": checks_total}
+        return _simulation(self._request("POST", "/simulations", body))
+
+    def update_simulation(self, sim_id: int, files: dict[str, str], checks_passed: int = 0,
+                          checks_total: int = 0) -> SimulationInfo:
+        body = {"files": files, "checks_passed": checks_passed, "checks_total": checks_total}
+        return _simulation(self._request("PUT", f"/simulations/{sim_id}", body))
+
+    def simulation_package(self, sim_id: int, version: int | None = None) -> dict[str, str]:
+        query = f"?version={version}" if version is not None else ""
+        return self._request("GET", f"/simulations/{sim_id}/package{query}")["files"]
+
+    def simulation_versions(self, sim_id: int) -> list[VersionInfo]:
+        return [VersionInfo(**{**d, "created_at": datetime.fromisoformat(d["created_at"])})
+                for d in self._request("GET", f"/simulations/{sim_id}/versions")]
+
+    def restore_simulation(self, sim_id: int, version: int) -> SimulationInfo:
+        return _simulation(self._request("POST", f"/simulations/{sim_id}/versions/{version}/restore"))
+
+    def delete_simulation(self, sim_id: int) -> None:
+        self._request("DELETE", f"/simulations/{sim_id}")
 
     # --- chats -------------------------------------------------------------------------------
     def list_chats(self) -> list[ChatInfo]:
