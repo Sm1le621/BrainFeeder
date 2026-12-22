@@ -21,7 +21,7 @@ ID_RE = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$")
 KEY_RE = re.compile(r"^[a-z_][a-z0-9_]{0,39}$")
 LANGS = ("en", "ru", "uk")
 PARAM_TYPES = ("number", "bool", "choice")
-LIBS: frozenset[str] = frozenset()  # libraries served at /_bf/ besides the SDK (none yet: stage 3)
+LIBS: frozenset[str] = frozenset({"three"})  # libraries served at /_bf/ besides the SDK
 MAX_CHECK_SECONDS = 30
 
 

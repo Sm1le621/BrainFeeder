@@ -131,6 +131,11 @@
 
   window.BF = BF;
   window.addEventListener("error", e => send({ t: "error", message: `${e.message} (${(e.filename || "").split("/").pop()}:${e.lineno})` }));
+  // a script or module that could not be loaded (such errors don't bubble)
+  window.addEventListener("error", e => {
+    const el = e.target;
+    if (el && el !== window && el.tagName === "SCRIPT") send({ t: "error", message: `could not load ${el.getAttribute("src") || "a module imported by the page"}` });
+  }, true);
   window.addEventListener("unhandledrejection", e => reportError(e.reason));
   setInterval(() => send({ t: "alive" }), 1000);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => send({ t: "hello" }));

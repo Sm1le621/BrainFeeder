@@ -53,7 +53,7 @@ def test_param_clamp():
     (lambda d: d["params"].append(dict(d["params"][0])), "duplicate"),
     (lambda d: d["checks"][0].update(expect={"nope": [1, 0]}), "expect"),
     (lambda d: d["checks"][0].update(params={"speed": 99}), "params"),
-    (lambda d: d.update(libs=["three"]), "libs"),
+    (lambda d: d.update(libs=["jquery"]), "libs"),
 ])
 def test_bad_manifests_are_rejected(patch, problem):
     data = copy.deepcopy(GOOD)
