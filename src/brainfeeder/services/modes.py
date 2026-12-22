@@ -12,7 +12,7 @@ from brainfeeder import config
 from brainfeeder.services.skills import split_frontmatter
 
 # Order in the mode picker
-ORDER = ["socratic", "examiner", "simple", "conversation", "researcher"]
+ORDER = ["socratic", "examiner", "simple", "conversation", "researcher", "builder"]
 
 
 @dataclass(frozen=True)

@@ -15,6 +15,7 @@ from brainfeeder.bridge.sim_host import SimHost
 from brainfeeder.bridge.web_sandbox import WebSandbox
 from brainfeeder.local_backend import GUEST_USER_ID
 from brainfeeder.services import keystore
+from test_sim_builder import edit_block
 from test_guest import guest_env, make_bridges, wait  # noqa: F401  (fixture)
 
 
@@ -56,7 +57,7 @@ def test_main_window_loads_without_qml_warnings(guest_env, qt_app):  # noqa: F81
         settings = SettingsBridge(qt_app, engine)
         ctx = engine.rootContext()
         for name, obj in {
-            "webSandbox": sandbox, "simHost": sim_host, "appState": state, "settings": settings, "auth": auth,
+            "webSandbox": sandbox, "simHost": sim_host, "simLibrary": chat.sim_library, "simDraft": chat.sim_draft, "appState": state, "settings": settings, "auth": auth,
             "agent": agent, "skills": skills, "materials": materials, "chat": chat,
             "localModels": LocalBridge(agent),
         }.items():
@@ -95,6 +96,25 @@ def test_main_window_loads_without_qml_warnings(guest_env, qt_app):  # noqa: F81
         widgets = {o.objectName(): o for o in items(view) if o.objectName() in ("simChange", "simTask")}
         assert widgets["simChange"].property("undone") is True
         assert widgets["simTask"].property("status") == "active"
+        # the builder: an own copy, then an answer with an edit that breaks its check (Echo repeats it)
+        own = chat.sim_library.fork("pendulum")
+        root.setProperty("currentPage", 5)
+        wait(qt_app, lambda: False, timeout=0.3)
+        root.setProperty("currentPage", 0)
+        chat.setSimulation(own)
+        chat.setMode("builder")
+        chat.send("Change it\n" + edit_block("index.html", ("period_small_s: 2 * Math.PI", "period_small_s: 3 * Math.PI")))
+        assert wait(qt_app, lambda: not chat.generating)
+        draft = chat.sim_draft
+        assert draft.active and draft.checking and draft.isUpdate
+        wait(qt_app, lambda: False, timeout=0.3)
+        assert wait(qt_app, lambda: not draft.checking, timeout=30)
+        assert draft.checksPassed == 1 and len(draft.problems) == 2
+        wait(qt_app, lambda: False, timeout=0.3)
+        bar = root.findChild(QQuickItem, "builderBar")
+        assert bar.property("visible") and bar.property("problemCount") == 2 and bar.property("height") > 60
+        assert root.findChild(QQuickItem, "builderSave").property("enabled")
+        assert chat.saveDraft() and not draft.active
         # Menu items (the mode picker too) are created with the menu, so their bindings run here
         wait(qt_app, lambda: False, timeout=0.5)  # let the delegates render
         assert problems == []

@@ -181,12 +181,12 @@ ApplicationWindow {
                         Layout.fillHeight: true
                         currentIndex: win.currentPage
 
-                        ChatPage { onOpenAgentPage: win.currentPage = 3 }
+                        ChatPage { id: chatPage; onOpenAgentPage: win.currentPage = 3 }
                         SkillsPage {}
                         MaterialsPage {}
                         AgentPage { objectName: "agentPage" }
                         SettingsPage {}
-                        SimulationsPage { onOpened: win.currentPage = 0 }
+                        SimulationsPage { onOpened: { win.currentPage = 0; chatPage.focusInput() } }
                     }
                 }
             }
@@ -326,6 +326,7 @@ ApplicationWindow {
     // Global error routing
     Connections { target: chat; function onErrorOccurred(code, detail) { win.showError(code, detail) } }
     Connections { target: skills; function onErrorOccurred(code, detail) { win.showError(code, detail) } }
+    Connections { target: simLibrary; function onErrorOccurred(code, detail) { win.showError(code, detail) } }
     Connections { target: materials; function onErrorOccurred(code, detail) { win.showError(code, detail) } }
     Connections { target: agent; function onErrorOccurred(code) { win.showError(code, "") } }
     Connections {

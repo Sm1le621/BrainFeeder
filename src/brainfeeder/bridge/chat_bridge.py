@@ -17,7 +17,9 @@ from brainfeeder.bridge.listmodel import DictListModel
 from brainfeeder.providers import ProviderError, make_provider
 from brainfeeder.providers.base import RETRYABLE_CODES, Usage
 from brainfeeder.bridge.sim_host import SimHost
-from brainfeeder.services import ServiceError, blocks, pricing, simulations
+from brainfeeder.bridge.sim_draft import MAX_AUTO_FIXES, SimDraft
+from brainfeeder.bridge.sim_library import SimLibrary, own_id
+from brainfeeder.services import ServiceError, blocks, pricing, sim_builder
 from brainfeeder.services import modes as builtin_modes
 from brainfeeder.services.prompt_builder import (
     CHARS_PER_TOKEN,
@@ -83,6 +85,7 @@ class ChatBridge(QObject):
         skills_bridge: SkillsBridge,
         materials_bridge: MaterialsBridge,
         sim_host: SimHost | None = None,
+        sim_library: SimLibrary | None = None,
         parent=None,
     ) -> None:
         super().__init__(parent)
@@ -92,6 +95,10 @@ class ChatBridge(QObject):
         self._skills = skills_bridge
         self._materials = materials_bridge
         self._sim = sim_host
+        # own simulations and the builder's draft (nothing to show them in without a SimHost)
+        self.sim_library = sim_library or SimLibrary(auth_bridge)
+        self.sim_draft = SimDraft(self.sim_library, sim_host, self) if sim_host is not None else None
+        self.sim_library.packageChanged.connect(self._on_package_changed)
         self._sim_id = ""          # simulation of the open chat (or of the next new chat)
         self._chats = DictListModel(["chatId", "title"], self)
         self._messages = DictListModel(
@@ -157,8 +164,9 @@ class ChatBridge(QObject):
         chars = len(self._agent.config.rules_text)
         if self._sim is not None:
             chars += len(self._sim.prompt_context() or "")
-        mode = builtin_modes.get_mode(self._mode)
-        chars += len(mode.body) if mode else 0
+        mode = self._mode_context()
+        chars += len(mode[1]) if mode else 0
+        chars += len(self._draft_context() or "")
         for sid in self._skill_ids:
             s = self._skills.by_id(sid)
             chars += len(s["content"]) if s else 0
@@ -166,6 +174,43 @@ class ChatBridge(QObject):
             m = self._materials.by_id(mid)
             chars += m["charCount"] if m else 0
         return chars // CHARS_PER_TOKEN
+
+    def _mode_context(self) -> tuple[str, str] | None:
+        """(name, instructions) of the chat's mode; the builder mode brings its reference along."""
+        mode = builtin_modes.get_mode(self._mode)
+        if mode is None:
+            return None
+        if mode.id != sim_builder.MODE_ID:
+            return mode.name, mode.body
+        local = not self._agent.needsKey(self._agent.config.provider)   # small context: one example
+        return mode.name, mode.body + "\n\n" + sim_builder.reference(compact=local)
+
+    def _draft_base(self) -> tuple[dict[str, str], int]:
+        """(files, own simulation number) the builder works on: what is open in the panel, else the draft."""
+        if self.sim_draft is None:
+            return {}, 0
+        if self._sim.active and self._sim.simId != self.sim_draft.simId:
+            return self.sim_library.files(self._sim.simId), own_id(self._sim.simId)
+        return self.sim_draft.files, self.sim_draft._origin
+
+    def _draft_context(self) -> str | None:
+        if self._mode != sim_builder.MODE_ID:
+            return None
+        files, _ = self._draft_base()
+        return sim_builder.draft_context(files) if files else None
+
+    def _builder_cost(self) -> float:
+        """Rough USD for the next answer in the builder mode; -1 if the price is unknown."""
+        if self._mode != sim_builder.MODE_ID:
+            return UNKNOWN
+        cfg = self._agent.config
+        history = sum(len(sim_builder.strip_files(m["content"])) for m in self._messages.items) // CHARS_PER_TOKEN
+        output = sim_builder.EDIT_OUTPUT_TOKENS if self._draft_base()[0] else sim_builder.NEW_OUTPUT_TOKENS
+        cost = pricing.estimate_cost(
+            cfg.provider, cfg.model, Usage(input_tokens=self._context_tokens() + history, output_tokens=output))
+        return UNKNOWN if cost is None else cost
+
+    builderCostUsd = Property(float, _builder_cost, notify=contextChanged)
 
     contextTokens = Property(int, _context_tokens, notify=contextChanged)
     contextWarnTokens = Property(int, lambda self: CONTEXT_WARN_TOKENS, constant=True)
@@ -229,7 +274,14 @@ class ChatBridge(QObject):
             except Exception as exc:  # noqa: BLE001
                 self._fail(exc)
         self._messages.reset(messages)
-        self._show_simulation()
+        if self.sim_draft is not None:
+            if self._chat_id:
+                self.sim_draft.load(uid, self._chat_id, self._sim_id,
+                                    [m["content"] for m in messages if m["role"] == "assistant"])
+            else:
+                self.sim_draft.clear()
+            self.sim_draft.auto_fixes = 0
+        self._show_simulation(reopen=self._sim_id.startswith("draft"))   # each chat has its own draft
         self.chatChanged.emit()
         self.contextChanged.emit()
         self.usageChanged.emit()
@@ -255,6 +307,9 @@ class ChatBridge(QObject):
             self._api.delete_chat(chat_id)
         except Exception as exc:  # noqa: BLE001
             self._fail(exc)
+        else:
+            if self.sim_draft is not None:
+                self.sim_draft.forget(uid, chat_id)
         self._reload_chats()
         if chat_id == self._chat_id:
             self._open(0)
@@ -315,8 +370,9 @@ class ChatBridge(QObject):
 
     @Slot(str)
     def setSimulation(self, sim_id: str) -> None:
-        """Show a built-in simulation next to the open chat ("" closes it); a new chat keeps it."""
-        if sim_id and simulations.get_builtin(sim_id) is None:
+        """Show a simulation (built-in, own or this chat's draft) next to the chat ("" closes it)."""
+        is_draft = self.sim_draft is not None and sim_id == self.sim_draft.simId
+        if sim_id and not is_draft and not self.sim_library.has(sim_id):
             return
         self._sim_id = sim_id
         self._persist_simulation()
@@ -331,13 +387,60 @@ class ChatBridge(QObject):
         except Exception as exc:  # noqa: BLE001
             self._fail(exc)
 
-    def _show_simulation(self) -> None:
+    def _show_simulation(self, reopen: bool = False) -> None:
         if self._sim is None:
             return
-        if self._sim_id and not self._sim.open(self._sim_id):
+        if self._sim_id and self._sim_id == self._sim.simId and not reopen:
+            return
+        is_draft = self._sim_id != "" and self._sim_id == self.sim_draft.simId
+        pkg = self.sim_draft.package if is_draft else self.sim_library.package(self._sim_id) if self._sim_id else None
+        if pkg is not None:
+            old = self._sim.manifest_obj   # an edited, saved or copied model keeps the values the user set
+            keep = self._sim.params if old is not None and old.id == pkg.manifest.id else None
+            self._sim.open_package(self._sim_id, pkg, keep)
+            return
+        self._sim.close()
+        if not is_draft:         # a broken draft stays chosen: the next answer may repair it
             self._sim_id = ""
-        if not self._sim_id:
-            self._sim.close()
+
+    @Slot(str)
+    def _on_package_changed(self, sim_id: str) -> None:
+        """An own simulation was saved, rolled back or deleted while it is open."""
+        if sim_id and sim_id == self._sim_id:
+            if self.sim_library.has(sim_id):
+                self._show_simulation(reopen=True)
+            else:
+                self.setSimulation("")
+
+    # --- the simulation builder ----------------------------------------------------------------
+    @Slot(result=bool)
+    def saveDraft(self) -> bool:
+        """Save the draft to "My simulations" and show the saved one instead."""
+        uid = self._uid()
+        if self.sim_draft is None or uid is None or not self._chat_id:
+            return False
+        sim_id = self.sim_draft.save()
+        if not sim_id:
+            return False
+        self.setSimulation(sim_id)
+        self.sim_draft.forget(uid, self._chat_id)
+        self.contextChanged.emit()
+        return True
+
+    @Slot(str, bool)
+    def fixDraft(self, intro: str, automatic: bool) -> None:
+        """Send the draft's errors to the agent. `intro`: the first line in the user's language."""
+        draft = self.sim_draft
+        if draft is None or self._generating or not draft.problem_list():
+            return
+        fixes = draft.auto_fixes + 1 if automatic else 0
+        if fixes > MAX_AUTO_FIXES:
+            return
+        if self._mode != sim_builder.MODE_ID:
+            self.setMode(sim_builder.MODE_ID)
+        self.setSimulation(draft.simId)
+        self.send(intro + "\n" + "\n".join(f"- {p}" for p in draft.problem_list()))
+        draft.auto_fixes = fixes
 
     @Slot(str, result=str)
     def modeText(self, mode_id: str) -> str:
@@ -394,6 +497,8 @@ class ChatBridge(QObject):
         self._reload_chats()
         self.chatChanged.emit()
         self._messages.append(_new_row("user", text))
+        if self.sim_draft is not None:
+            self.sim_draft.auto_fixes = 0
         self._start_generation(uid, *ready)
 
     @Slot()
@@ -419,8 +524,8 @@ class ChatBridge(QObject):
 
         cfg = self._agent.config
         chat_id, stop, rules, speed = self._chat_id, self._stop, cfg.rules_text, cfg.speed
-        mode = builtin_modes.get_mode(self._mode)
-        mode_ctx = (mode.name, mode.body) if mode else None
+        mode_ctx = self._mode_context()
+        draft_ctx = self._draft_context()
         # the simulation as the user sees it right now (read in the GUI thread)
         sim_ctx = self._sim.prompt_context() if self._sim is not None else None
         if sim_ctx:
@@ -435,8 +540,11 @@ class ChatBridge(QObject):
             usage: Usage | None = None
             try:
                 skills_ctx, materials_ctx = self._api.get_context(chat_id)
-                system = build_system_prompt(rules, skills_ctx, materials_ctx, mode_ctx, sim_ctx)
-                history = [{"role": m.role, "content": m.content} for m in self._api.get_messages(chat_id)]
+                system = build_system_prompt(rules, skills_ctx, materials_ctx, mode_ctx, sim_ctx, draft_ctx)
+                history = [
+                    {"role": m.role, "content": sim_builder.strip_files(m.content) if m.role == "assistant" else m.content}
+                    for m in self._api.get_messages(chat_id)
+                ]
                 provider = make_provider(provider_id, api_key)
                 for attempt in range(1, MAX_ATTEMPTS + 1):
                     # Last attempt after overload / rate limit: switch to the lighter sibling model
@@ -555,10 +663,14 @@ class ChatBridge(QObject):
         """Apply the tutor's `bf:sim` changes and register `bf:sim-task` tasks of a finished answer.
 
         Returns one id per block segment (SimHost change / task id, -1 for other blocks)."""
-        if self._sim is None or not self._sim.active or not blocks.has_blocks(text):
+        if self._sim is None or not blocks.has_blocks(text):
+            return []
+        segments = blocks.split(text)
+        self._apply_files(segments)
+        if not self._sim.active:
             return []
         refs = []
-        for seg in blocks.split(text):
+        for seg in segments:
             if seg.kind != "block":
                 continue
             ref = None
@@ -568,6 +680,14 @@ class ChatBridge(QObject):
                 ref = self._sim.add_task(seg.data)
             refs.append(-1 if ref is None else ref)
         return refs
+
+    def _apply_files(self, segments: list[blocks.Segment]) -> None:
+        """Files from the simulation builder: update the draft and show it in the panel."""
+        if self.sim_draft.apply(self._uid(), self._chat_id, segments, *self._draft_base()) and self.sim_draft.simId:
+            self._sim_id = self.sim_draft.simId
+            self._persist_simulation()
+            self._show_simulation(reopen=True)
+            self.contextChanged.emit()
 
     @Slot()
     def stop(self) -> None:

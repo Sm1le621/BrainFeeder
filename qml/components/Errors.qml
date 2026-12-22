@@ -49,6 +49,8 @@ QtObject {
         case "unreadable_file": return qsTr("Could not read the file: %1").arg(detail)
         case "empty_text": return qsTr("No text found in %1 (a scanned PDF needs OCR).").arg(detail)
         case "empty_skill": return qsTr("Skill text cannot be empty.")
+        case "bad_package": return qsTr("The simulation can't be saved: %1").arg(detail)
+        case "too_many_simulations": return qsTr("You already have %1 simulations. Delete the ones you don't need.").arg(detail)
         case "not_found": return qsTr("Item not found.")
         default: return detail ? qsTr("Error: %1").arg(detail) : qsTr("Something went wrong.")
         }

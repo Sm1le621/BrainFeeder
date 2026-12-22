@@ -285,7 +285,7 @@ Rectangle {
             Rectangle {
                 id: modeChip
                 objectName: "modeChip"
-                implicitWidth: modeLabel.implicitWidth + 34
+                implicitWidth: modeLabel.width + 34
                 implicitHeight: 28
                 radius: 14
                 color: modeMenu.opened ? Theme.accentSoft : chat.chatMode !== "" ? Theme.alpha(Theme.accent, 0.12)
@@ -293,6 +293,8 @@ Rectangle {
                 Behavior on color { ColorAnimation { duration: Theme.animMs } }
                 Text {
                     id: modeLabel
+                    width: Math.min(implicitWidth, Math.max(40, root.width - 320))  // keep the send button inside
+                    elide: Text.ElideRight
                     anchors.left: parent.left
                     anchors.leftMargin: 10
                     anchors.verticalCenter: parent.verticalCenter

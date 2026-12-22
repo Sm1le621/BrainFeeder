@@ -7,6 +7,8 @@ Item {
     id: page
     signal openAgentPage()
 
+    function focusInput() { composer.focusInput() }
+
     function switchChat(chatId) {
         if (chat.generating || chatId === chat.currentChatId && chatId !== 0)
             return
@@ -214,7 +216,7 @@ Item {
                     anchors.top: parent.top
                     anchors.left: parent.left
                     anchors.right: parent.right
-                    anchors.bottom: composer.top
+                    anchors.bottom: builderBar.top
                     anchors.bottomMargin: 8
                     clip: true
                     spacing: 18
@@ -279,6 +281,14 @@ Item {
                         font.pixelSize: Theme.fontSmall
                         Layout.alignment: Qt.AlignHCenter
                     }
+                }
+
+                BuilderBar {
+                    id: builderBar
+                    anchors.bottom: composer.top
+                    anchors.bottomMargin: height > 0 ? 8 : 0
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: composer.width
                 }
 
                 Composer {

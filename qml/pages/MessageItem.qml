@@ -148,7 +148,8 @@ Item {
                     width: segmentsColumn.width
                     sourceComponent: modelData.kind === "text" ? textSegment
                                    : modelData.kind === "block" ? (modelData.type === "sim" ? simChangeSegment
-                                                                 : modelData.type === "sim-task" ? simTaskSegment : blockSegment)
+                                                                 : modelData.type === "sim-task" ? simTaskSegment
+                                                                 : modelData.type === "sim-file" || modelData.type === "sim-edit" ? fileSegment : blockSegment)
                                    : modelData.kind === "pending" ? pendingSegment : invalidSegment
                     onLoaded: {
                         // a binding: blockRefs arrives with the finished answer, after the segments
@@ -176,7 +177,79 @@ Item {
             }
         }
 
-        // Placeholder until the block's widget exists (simulations: stage 2, quizzes and cards: stage 6)
+        // `bf:sim-file` / `bf:sim-edit`: a file of the simulation builder, its code folded
+        Component {
+            id: fileSegment
+            Rectangle {
+                id: fileCard
+                objectName: "simFile"
+                property var seg: ({})
+                property bool open: false
+                readonly property int lines: (seg.text || "").split("\n").length
+                implicitHeight: fileCol.implicitHeight + 16
+                radius: Theme.radiusSmall
+                color: Theme.card
+                border.width: 1
+                border.color: Theme.border
+                Column {
+                    id: fileCol
+                    x: 12
+                    y: 8
+                    width: parent.width - 24
+                    spacing: 8
+                    Item {
+                        width: parent.width
+                        height: 22
+                        Icon { id: fileIcon; name: fileCard.seg.type === "sim-edit" ? "edit" : "file"; width: 16; height: 16; anchors.verticalCenter: parent.verticalCenter }
+                        Text {
+                            anchors.left: fileIcon.right
+                            anchors.leftMargin: 8
+                            anchors.right: foldText.left
+                            anchors.rightMargin: 8
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: (fileCard.seg.attrs && fileCard.seg.attrs.path || "?") + " · "
+                                  + (fileCard.seg.type === "sim-edit" ? qsTr("edits") : qsTr("%n line(s)", "", fileCard.lines))
+                            textFormat: Text.PlainText
+                            color: Theme.text
+                            font.pixelSize: Theme.fontSmall + 1
+                            elide: Text.ElideRight
+                        }
+                        Text {
+                            id: foldText
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: fileCard.open ? qsTr("Hide code") : qsTr("Show code")
+                            color: Theme.accent
+                            font.pixelSize: Theme.fontSmall
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: fileCard.open = !fileCard.open
+                        }
+                    }
+                    Loader {
+                        width: parent.width
+                        active: fileCard.open
+                        visible: active
+                        sourceComponent: TextEdit {
+                            text: fileCard.seg.text || ""
+                            readOnly: true
+                            selectByMouse: true
+                            wrapMode: TextEdit.WrapAnywhere
+                            textFormat: TextEdit.PlainText
+                            color: Theme.textMuted
+                            selectionColor: Theme.accentSoft
+                            selectedTextColor: Theme.text
+                            font.family: Theme.monoFamily
+                            font.pixelSize: Theme.fontSmall
+                        }
+                    }
+                }
+            }
+        }
+
+        // Placeholder until the block's widget exists (quizzes and cards: stage 6)
         Component {
             id: blockSegment
             Rectangle {
@@ -429,7 +502,8 @@ Item {
                 Spinner { size: 16; anchors.verticalCenter: parent.verticalCenter }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: qsTr("%1: preparing…").arg(Theme.blockLabel(seg.type))
+                    text: qsTr("%1: preparing…").arg(Theme.blockLabel(seg.type) + (seg.attrs && seg.attrs.path ? " " + seg.attrs.path : ""))
+                          + (seg.text ? " " + qsTr("%n line(s)", "", seg.text.split("\n").length) : "")
                     color: Theme.textMuted
                     font.pixelSize: Theme.fontSmall + 1
                 }
@@ -464,7 +538,8 @@ Item {
                     }
                     TextEdit {
                         width: parent.width
-                        text: seg.text || ""
+                        visible: seg.type !== "sim-file" && seg.type !== "sim-edit"   // whole files: too long to show
+                        text: visible ? seg.text || "" : ""
                         readOnly: true
                         selectByMouse: true
                         wrapMode: TextEdit.WrapAnywhere
@@ -476,6 +551,7 @@ Item {
                     }
                     BFButton {
                         visible: root.isLast && !chat.generating && seg.error !== "unknown_type"
+                                 && seg.type !== "sim-file" && seg.type !== "sim-edit"   // BuilderBar offers "Fix"
                         implicitHeight: 30
                         iconName: "refresh"
                         text: qsTr("Ask again")

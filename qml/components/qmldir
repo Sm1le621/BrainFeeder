@@ -24,3 +24,4 @@ KeyGuideDialog 1.0 KeyGuideDialog.qml
 OptionPicker 1.0 OptionPicker.qml
 SandboxedWebView 1.0 SandboxedWebView.qml
 singleton Fmt 1.0 Fmt.qml
+BFSwitch 1.0 BFSwitch.qml

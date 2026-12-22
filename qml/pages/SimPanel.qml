@@ -79,29 +79,11 @@ Item {
         id: pw
         property var p: ({})
         Text { text: Fmt.loc(pw.p.label, panel.lang); color: Theme.text; font.pixelSize: Theme.fontSmall + 1; elide: Text.ElideRight; Layout.fillWidth: true }
-        Switch {
+        BFSwitch {
             id: sw
             objectName: "param_" + pw.p.id
             checked: simHost.params[pw.p.id] === true
             onToggled: simHost.setParam(pw.p.id, checked)
-            indicator: Rectangle {
-                implicitWidth: 36
-                implicitHeight: 20
-                x: sw.leftPadding
-                y: (sw.height - height) / 2
-                radius: 10
-                color: sw.checked ? Theme.accent : Theme.pressed
-                Behavior on color { ColorAnimation { duration: Theme.animMs } }
-                Rectangle {
-                    x: sw.checked ? parent.width - width - 3 : 3
-                    y: 3
-                    width: 14
-                    height: 14
-                    radius: 7
-                    color: Theme.accentInk
-                    Behavior on x { NumberAnimation { duration: Theme.animMs } }
-                }
-            }
         }
     }
 
@@ -168,6 +150,20 @@ Item {
                 elide: Text.ElideRight
             }
             Spinner { size: 14; visible: simHost.status === "loading" }
+            IconButton {
+                objectName: "simFork"
+                visible: !simHost.simId.startsWith("draft")
+                icon: "edit"
+                iconSize: 16
+                tooltip: simHost.simId.startsWith("my-") ? qsTr("Change with the builder") : qsTr("Make your own version")
+                enabled: !chat.generating
+                onClicked: {
+                    const own = simHost.simId.startsWith("my-") ? simHost.simId : simLibrary.fork(simHost.simId)
+                    if (own === "") return
+                    chat.setSimulation(own)
+                    chat.setMode("builder")
+                }
+            }
             IconButton {
                 objectName: "simPlay"
                 icon: simHost.playing ? "pause" : "play"

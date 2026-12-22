@@ -25,6 +25,7 @@ from brainfeeder.bridge.settings_bridge import SettingsBridge
 from brainfeeder.bridge import web_sandbox
 from brainfeeder.bridge.web_sandbox import WebSandbox
 from brainfeeder.bridge.sim_host import SimHost
+from brainfeeder.bridge.sim_library import SimLibrary
 
 
 def setup_logging() -> None:
@@ -107,13 +108,16 @@ def main() -> int:
     materials = MaterialsBridge(auth)
     sandbox = WebSandbox()
     sim_host = SimHost(sandbox)
-    chat = ChatBridge(auth, agent, skills, materials, sim_host)
+    sim_library = SimLibrary(auth)
+    chat = ChatBridge(auth, agent, skills, materials, sim_host, sim_library)
     local_models = LocalBridge(agent)
 
     ctx = engine.rootContext()
     for name, obj in {
         "webSandbox": sandbox,
         "simHost": sim_host,
+        "simLibrary": sim_library,
+        "simDraft": chat.sim_draft,
         "appState": app_state,
         "settings": settings,
         "auth": auth,

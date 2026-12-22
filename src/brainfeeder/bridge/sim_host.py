@@ -97,6 +97,7 @@ class SimHost(QObject):
         super().__init__(parent)
         self._sandbox = sandbox
         self._pkg: Package | None = None
+        self._id = ""                # a built-in's id, "my-<n>" or "draft[-<n>]"
         self._url = QUrl()
         self._params: dict = {}
         self._outputs: dict = {}
@@ -116,7 +117,7 @@ class SimHost(QObject):
 
     # --- properties ------------------------------------------------------------------------
     active = Property(bool, lambda self: self._pkg is not None, notify=changed)
-    simId = Property(str, lambda self: self._pkg.id if self._pkg else "", notify=changed)
+    simId = Property(str, lambda self: self._id, notify=changed)
     url = Property(QUrl, lambda self: self._url, notify=changed)
     manifest = Property("QVariantMap", lambda self: self._pkg.manifest.raw if self._pkg else {}, notify=changed)
     status = Property(str, lambda self: self._status, notify=changed)
@@ -147,30 +148,39 @@ class SimHost(QObject):
     @Slot(str, result=bool)
     def open(self, sim_id: str) -> bool:
         """Open a built-in simulation (the same id again keeps its state)."""
-        if self._pkg and self._pkg.id == sim_id:
+        if self._pkg and self._id == sim_id:
             return True
         pkg = simulations.get_builtin(sim_id)
         if pkg is None:
             log.warning("simulation %r not found", sim_id)
             self.close()
             return False
+        self.open_package(sim_id, pkg)
+        return True
+
+    def open_package(self, sim_id: str, pkg: Package, params: dict | None = None) -> None:
+        """Open any package under `sim_id`; `params` that still fit the manifest replace the defaults."""
         self.close()
-        self._pkg = pkg
-        self._url = self._sandbox.mount(f"sim-{pkg.id}", pkg.folder)
+        self._pkg, self._id = pkg, sim_id
+        self._url = self._sandbox.mount(f"sim-{sim_id}", pkg.folder)
         self._params = pkg.manifest.defaults()
+        for pid, value in (params or {}).items():
+            param = pkg.manifest.param(pid)
+            value = param.clamp(value) if param else None
+            if value is not None:
+                self._params[pid] = value
         self._status = "loading"
         self._last_alive = time.monotonic()
         self._watchdog.start()
         self.changed.emit()
         self.valuesChanged.emit()
-        return True
 
     @Slot()
     def close(self) -> None:
         if self._pkg is None:
             return
-        self._sandbox.unmount(f"sim-{self._pkg.id}")
-        self._pkg, self._url = None, QUrl()
+        self._sandbox.unmount(f"sim-{self._id}")
+        self._pkg, self._id, self._url = None, "", QUrl()
         self._params, self._outputs, self._errors = {}, {}, []
         self._changes, self._tasks, self._recent = {}, {}, []
         self._playing, self._status = True, ""

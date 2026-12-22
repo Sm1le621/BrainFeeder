@@ -13,14 +13,16 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
 # Known block types. "json": the body is a JSON object; "text": the body is raw text (a file).
-# Widgets come with their stages: sim / sim-task / sim-file (2), quiz / grade (6), cards (6), plan (7).
+# Widgets come with their stages: sim / sim-task (2), sim-file / sim-edit (3), quiz / grade (6), cards (6), plan (7).
 TYPES: dict[str, str] = {
     "sim": "json",
     "sim-task": "json",
     "sim-file": "text",
+    "sim-edit": "text",
     "quiz": "json",
     "grade": "json",
     "cards": "json",
@@ -65,8 +67,7 @@ def split(text: str, streaming: bool = False) -> list[Segment]:
         _add_text(segments, text[pos:m.start()])
         fence = m.group("fence")
         body_start = m.end() + 1 if m.end() < len(text) else m.end()
-        close = re.compile(rf"^[ \t]{{0,3}}{re.escape(fence[0])}{{{len(fence)},}}[ \t]*$", re.M)
-        end = close.search(text, body_start)
+        end = _closing(fence).search(text, body_start)
         btype, attrs = m.group("type").lower(), dict(_ATTR.findall(m.group("attrs")))
         if end is None:
             body = text[body_start:]
@@ -80,6 +81,23 @@ def split(text: str, streaming: bool = False) -> list[Segment]:
         pos = end.end() + 1
     _add_text(segments, text[pos:])
     return segments
+
+
+def replace(text: str, types: tuple[str, ...], note: Callable[[str, dict], str]) -> str:
+    """`text` with every block of `types` replaced by note(type, attributes)."""
+    out, pos = [], 0
+    while (m := _OPEN.search(text, pos)) is not None:
+        end = _closing(m.group("fence")).search(text, m.end())
+        stop = end.end() if end else len(text)
+        btype = m.group("type").lower()
+        out.append(text[pos:m.start()])
+        out.append(note(btype, dict(_ATTR.findall(m.group("attrs")))) if btype in types else text[m.start():stop])
+        pos = stop
+    return "".join(out) + text[pos:]
+
+
+def _closing(fence: str) -> re.Pattern:
+    return re.compile(rf"^[ \t]{{0,3}}{re.escape(fence[0])}{{{len(fence)},}}[ \t]*$", re.M)
 
 
 def _add_text(segments: list[Segment], chunk: str) -> None:

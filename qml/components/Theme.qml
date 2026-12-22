@@ -69,6 +69,7 @@ QtObject {
         case "simple": return qsTr("Explain simply")
         case "conversation": return qsTr("Conversation partner")
         case "researcher": return qsTr("Researcher")
+        case "builder": return qsTr("Builder")
         default: return fallback || mode
         }
     }
@@ -80,6 +81,7 @@ QtObject {
         case "simple": return qsTr("Plain words, everyday analogies, no jargon")
         case "conversation": return qsTr("Practise a foreign language in a natural conversation")
         case "researcher": return qsTr("Learn by experiment: hypothesis, test, conclusion")
+        case "builder": return qsTr("Describe a model and get a working interactive simulation")
         default: return fallback || ""
         }
     }
@@ -89,6 +91,7 @@ QtObject {
         case "sim": return qsTr("Simulation change")
         case "sim-task": return qsTr("Simulation task")
         case "sim-file": return qsTr("Simulation file")
+        case "sim-edit": return qsTr("Simulation edits")
         case "quiz": return qsTr("Quiz")
         case "grade": return qsTr("Grade")
         case "cards": return qsTr("Flashcards")
