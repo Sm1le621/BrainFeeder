@@ -67,9 +67,9 @@ def test_to_dict_for_qml():
     assert d["kind"] == "block" and d["type"] == "quiz" and d["data"]["title"] == "Newton"
 
 
-def test_bridge_gives_qml_segments_only_for_answers_with_blocks(bridges):  # noqa: F811
+def test_bridge_gives_qml_segments(bridges):  # noqa: F811
     ch = bridges[4]
-    assert ch.answerSegments("Plain **answer**", False) == []
+    assert [s["kind"] for s in ch.answerSegments("Plain **answer**", False)] == ["text"]
     segs = ch.answerSegments(f"Try this:\n{QUIZ}", False)
     assert [s["kind"] for s in segs] == ["text", "block"] and segs[1]["data"]["title"] == "Newton"
     assert ch.answerSegments('```bf:quiz\n{"ti', True)[0]["kind"] == "pending"
