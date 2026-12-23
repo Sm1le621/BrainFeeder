@@ -349,6 +349,93 @@ Item {
                 }
             }
 
+            // ---- Voice ----
+            Card {
+                Layout.fillWidth: true
+                visible: voice.canSpeak || voice.canRecord
+                implicitHeight: voiceBox.implicitHeight + 32
+                ColumnLayout {
+                    id: voiceBox
+                    anchors.fill: parent
+                    anchors.margins: 16
+                    spacing: 14
+
+                    Text { text: qsTr("Voice"); font.weight: Font.DemiBold; color: Theme.text }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        visible: voice.canSpeak
+                        spacing: 12
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 2
+                            Text { text: qsTr("Read answers aloud"); color: Theme.text }
+                            Text {
+                                Layout.fillWidth: true
+                                text: qsTr("Every new answer is read with a voice of your system: free and without the internet")
+                                color: Theme.textMuted
+                                font.pixelSize: Theme.fontSmall
+                                wrapMode: Text.Wrap
+                            }
+                        }
+                        ThemedSwitch { objectName: "autoRead"; checked: voice.autoRead; onToggled: voice.setAutoRead(checked) }
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        visible: voice.canRecord
+                        spacing: 12
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 2
+                            Text { text: qsTr("Dictation"); color: Theme.text }
+                            Text {
+                                Layout.fillWidth: true
+                                text: voice.recognizer !== ""
+                                      ? qsTr("Your recording is sent to %1 with your key. The provider bills it; it is not included in Usage below.").arg(agent.providerName(voice.recognizer))
+                                      : qsTr("Needs an OpenAI or Google Gemini key: add one on the Agent page.")
+                                color: Theme.textMuted
+                                font.pixelSize: Theme.fontSmall
+                                wrapMode: Text.Wrap
+                            }
+                        }
+                        Rectangle {
+                            implicitWidth: 300
+                            implicitHeight: 38
+                            radius: Theme.radiusMedium
+                            color: Theme.hover
+                            Row {
+                                anchors.fill: parent
+                                anchors.margins: 3
+                                Repeater {
+                                    model: [
+                                        { value: "", label: qsTr("Automatic") },
+                                        { value: "openai", label: "OpenAI" },
+                                        { value: "gemini", label: "Gemini" }
+                                    ]
+                                    delegate: Rectangle {
+                                        required property var modelData
+                                        readonly property bool active: voice.provider === modelData.value
+                                        width: parent.width / 3
+                                        height: parent.height
+                                        radius: Theme.radiusSmall
+                                        color: active ? Theme.surfaceRaised : voiceOpt.containsMouse ? Theme.hover : "transparent"
+                                        Behavior on color { ColorAnimation { duration: Theme.animMs } }
+                                        Text {
+                                            anchors.centerIn: parent
+                                            text: modelData.label
+                                            color: Theme.text
+                                            font.weight: parent.active ? Font.DemiBold : Font.Normal
+                                        }
+                                        MouseArea { id: voiceOpt; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: voice.setProvider(modelData.value) }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
             // ---- Account ----
             Card {
                 Layout.fillWidth: true
@@ -569,7 +656,7 @@ Item {
                     anchors.margins: 16
                     spacing: 6
                     Text { text: qsTr("About"); font.weight: Font.DemiBold; color: Theme.text }
-                    Text { text: "BrainFeeder 0.1.0"; color: Theme.textMuted }
+                    Text { text: "BrainFeeder " + settings.version; color: Theme.textMuted }
                     Text {
                         Layout.fillWidth: true
                         text: qsTr("Chats, skills and materials are stored in PostgreSQL (Docker). API keys are stored in the system credential store.")

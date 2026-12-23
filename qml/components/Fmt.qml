@@ -19,6 +19,9 @@ QtObject {
         return "$" + v.toLocaleString(Qt.locale(), "f", v < 1 ? 3 : 2)
     }
 
+    // seconds → "0:07", "4:30"
+    function clock(s) { return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") }
+
     // A simulation reading or parameter: about 4 significant digits, trailing zeros dropped
     // 2.00993 → "2.01", 0.01234 → "0.01234", 1500 → "1500", true → "on"
     function num(v) {

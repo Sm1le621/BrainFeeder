@@ -57,6 +57,7 @@ class Provider(ABC):
     recommend_only_if_listed: bool = False
     needs_key: bool = True   # False for local runtimes (Ollama / LM Studio)
     key_url: str = ""
+    can_transcribe: bool = False   # transcribe() works: dictation can use this provider
     # Set by stream() once the answer is complete; None while streaming, after Stop or on error.
     last_usage: Usage | None = None
 
@@ -80,6 +81,10 @@ class Provider(ABC):
         supports it (Claude effort, Gemini thinking level, OpenAI reasoning effort).
         Sets `last_usage` to None at the start and to the token counts once the answer is complete.
         """
+
+    def transcribe(self, wav: bytes) -> str:
+        """Text of a speech recording; "" if there are no words in it."""
+        raise ProviderError("bad_request", f"{self.display_name} does not recognise speech here")
 
     @abstractmethod
     def list_models(self) -> list[str]: ...

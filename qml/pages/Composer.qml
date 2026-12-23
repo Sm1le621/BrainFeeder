@@ -15,6 +15,19 @@ Rectangle {
         input.text = ""
     }
 
+    // dictated text goes where the cursor is, separated from the words around it
+    function insertDictated(text) {
+        if (input.selectedText !== "") input.remove(input.selectionStart, input.selectionEnd)
+        const at = input.cursorPosition
+        const before = at > 0 && !/\s/.test(input.text[at - 1]) ? " " : ""
+        const after = at < input.text.length && !/\s/.test(input.text[at]) ? " " : ""
+        input.insert(at, before + text + after)
+        input.cursorPosition = at + before.length + text.length
+        root.focusInput()
+    }
+    Connections { target: voice; function onRecognized(text) { root.insertDictated(text) } }
+
+    readonly property bool narrow: width < 430        // the smallest window: the speed chip shows only its sign
     readonly property bool overBudget: chat.contextTokens > chat.contextWarnTokens
 
     implicitHeight: layout.implicitHeight + 20
@@ -125,6 +138,52 @@ Rectangle {
             }
         }
 
+        // Dictation: level and time while recording, then waiting for the text
+        RowLayout {
+            objectName: "dictation"
+            Layout.fillWidth: true
+            Layout.leftMargin: 6
+            spacing: 10
+            visible: voice.state !== ""
+
+            Row {
+                visible: voice.state === "recording"
+                spacing: 3
+                Layout.preferredHeight: 20
+                Repeater {
+                    model: 5
+                    delegate: Rectangle {
+                        required property int index
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 3
+                        radius: 1.5
+                        height: 4 + 16 * Math.max(0, voice.level - 0.3) / 0.7 * [0.55, 0.85, 1, 0.8, 0.5][index]
+                        color: Theme.danger
+                        Behavior on height { NumberAnimation { duration: 60 } }
+                    }
+                }
+            }
+            Spinner { visible: voice.state === "recognizing"; size: 16 }
+            Text {
+                Layout.fillWidth: true
+                elide: Text.ElideRight
+                color: Theme.textMuted
+                font.pixelSize: Theme.fontSmall + 1
+                text: voice.state === "recognizing"
+                      ? qsTr("Recognizing speech…")
+                      : qsTr("Recording %1 · it will be sent to %2").arg(Fmt.clock(voice.seconds)).arg(agent.providerName(voice.recognizer))
+            }
+            BFButton { objectName: "dictationCancel"; kind: "ghost"; implicitHeight: 30; text: qsTr("Cancel"); onClicked: voice.cancelRecording() }
+            BFButton {
+                objectName: "dictationDone"
+                visible: voice.state === "recording"
+                kind: "primary"
+                implicitHeight: 30
+                text: qsTr("Done")
+                onClicked: voice.finishRecording()
+            }
+        }
+
         RowLayout {
             Layout.fillWidth: true
             spacing: 6
@@ -206,7 +265,7 @@ Rectangle {
                     anchors.left: parent.left
                     anchors.leftMargin: 10
                     anchors.verticalCenter: parent.verticalCenter
-                    text: (agent.speed === "fast" ? "⚡ " : agent.speed === "deep" ? "◆ " : "◐ ") + Theme.speedLabel(agent.speed)
+                    text: (agent.speed === "fast" ? "⚡ " : agent.speed === "deep" ? "◆ " : "◐ ") + (root.narrow ? "" : Theme.speedLabel(agent.speed))
                     color: speedMenu.opened ? Theme.text : Theme.textMuted
                     font.pixelSize: Theme.fontSmall
                 }
@@ -293,7 +352,7 @@ Rectangle {
                 Behavior on color { ColorAnimation { duration: Theme.animMs } }
                 Text {
                     id: modeLabel
-                    width: Math.min(implicitWidth, Math.max(40, root.width - 320))  // keep the send button inside
+                    width: Math.min(implicitWidth, Math.max(40, root.width - (root.narrow ? 316 : 358)))  // keep the send button inside
                     elide: Text.ElideRight
                     anchors.left: parent.left
                     anchors.leftMargin: 10
@@ -386,6 +445,17 @@ Rectangle {
             }
 
             Item { Layout.fillWidth: true }
+
+            IconButton {
+                objectName: "micButton"
+                visible: voice.canRecord
+                enabled: voice.state === ""
+                icon: "mic"
+                tooltip: voice.recognizer !== ""
+                         ? qsTr("Dictate. The recording goes to %1 with your key and is paid.").arg(agent.providerName(voice.recognizer))
+                         : qsTr("Dictate (needs an OpenAI or Gemini key)")
+                onClicked: voice.startRecording()
+            }
 
             Rectangle {
                 width: 34

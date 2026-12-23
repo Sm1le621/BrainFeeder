@@ -51,6 +51,12 @@ QtObject {
         case "empty_skill": return qsTr("Skill text cannot be empty.")
         case "bad_package": return qsTr("The simulation can't be saved: %1").arg(detail)
         case "too_many_simulations": return qsTr("You already have %1 simulations. Delete the ones you don't need.").arg(detail)
+        case "no_microphone": return qsTr("No microphone found. Connect one and try again.")
+        case "microphone_failed": return qsTr("The microphone does not work. Check that it is connected and that apps are allowed to use it in the system settings.")
+        case "nothing_heard": return qsTr("No speech was heard. Check the microphone and try again.")
+        case "no_voice_key": return qsTr("Dictation needs an OpenAI or Google Gemini key. Add one on the Agent page.")
+        case "no_voices": return qsTr("The system has no voices for reading aloud.")
+        case "nothing_to_read": return qsTr("There is no text to read here.")
         case "not_found": return qsTr("Item not found.")
         default: return detail ? qsTr("Error: %1").arg(detail) : qsTr("Something went wrong.")
         }

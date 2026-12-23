@@ -330,6 +330,16 @@ ApplicationWindow {
     Connections { target: materials; function onErrorOccurred(code, detail) { win.showError(code, detail) } }
     Connections { target: agent; function onErrorOccurred(code) { win.showError(code, "") } }
     Connections {
+        target: voice
+        function onErrorOccurred(code, detail) { win.showError(code, detail) }
+        function onVoiceMissing(language) {
+            const text = language === "uk" ? qsTr("There is no Ukrainian voice in the system.")
+                       : language === "ru" ? qsTr("There is no Russian voice in the system.")
+                       : qsTr("There is no English voice in the system.")
+            win.notify(voice.onWindows ? text + " " + qsTr("Add one in Windows Settings → Time & language → Speech.") : text, "info")
+        }
+    }
+    Connections {
         target: localModels
         function onErrorOccurred(code, detail) { win.showError(code, detail) }
         function onPulled(name) { win.notify(qsTr("Model downloaded: %1").arg(name), "success") }

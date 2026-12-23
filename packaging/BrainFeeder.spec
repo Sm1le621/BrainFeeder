@@ -30,6 +30,7 @@ hiddenimports = (
         # which needs the QtWidgets bindings (Qt6Widgets.dll is bundled anyway)
         "PySide6.QtWebEngineCore", "PySide6.QtWebEngineQuick", "PySide6.QtWebChannel", "PySide6.QtNetwork",
         "PySide6.QtPrintSupport", "PySide6.QtWidgets",
+        "PySide6.QtTextToSpeech", "PySide6.QtMultimedia",   # reading aloud and dictation (bridge/voice.py)
     ]
 )
 
@@ -38,7 +39,7 @@ excludes = [
     "tkinter", "pytest", "PyInstaller",
     "PySide6.QtWebEngineWidgets", "PySide6.QtWebView",
     "PySide6.Qt3DCore", "PySide6.Qt3DRender", "PySide6.QtQuick3D", "PySide6.QtCharts", "PySide6.QtDataVisualization",
-    "PySide6.QtGraphs", "PySide6.QtMultimedia", "PySide6.QtPdf", "PySide6.QtPdfQuick", "PySide6.QtLocation",
+    "PySide6.QtGraphs", "PySide6.QtPdf", "PySide6.QtPdfQuick", "PySide6.QtLocation",
     "PySide6.QtPositioning", "PySide6.QtSensors", "PySide6.QtBluetooth", "PySide6.QtNfc", "PySide6.QtSerialPort",
     "PySide6.QtDesigner", "PySide6.QtHelp", "PySide6.QtTest",
 ]

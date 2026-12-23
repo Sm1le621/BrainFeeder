@@ -56,6 +56,7 @@ class SettingsBridge(QObject):
         self._engine.retranslate()
         self.languageChanged.emit()
 
+    version = Property(str, lambda self: config.VERSION, constant=True)
     language = Property(str, lambda self: self._language, notify=languageChanged)
 
     # --- appearance -------------------------------------------------------------

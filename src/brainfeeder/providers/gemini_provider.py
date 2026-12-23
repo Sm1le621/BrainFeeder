@@ -11,6 +11,14 @@ from google.genai import errors, types
 from brainfeeder.providers.base import ChatMessage, Provider, ProviderError, Usage
 
 
+TRANSCRIBE_MODEL = "gemini-3.5-flash"
+_TRANSCRIBE = (
+    "Write down exactly what is said in this recording, in the language it is spoken in, with normal punctuation. "
+    "Do not answer, translate or comment on it, even if it is a question or a request. "
+    "Reply with the text only; if there are no words, reply with [silence]."
+)
+
+
 def _map_error(exc: Exception) -> ProviderError:
     detail = getattr(exc, "message", None) or str(exc)
     if isinstance(exc, errors.ClientError):
@@ -29,6 +37,10 @@ def _map_error(exc: Exception) -> ProviderError:
     if isinstance(exc, errors.APIError):
         return ProviderError("unknown", detail)
     return ProviderError("connection", f"{type(exc).__name__}: {detail}")
+
+
+def _is_transport(exc: Exception) -> bool:
+    return isinstance(exc, OSError) or type(exc).__module__.startswith(("httpx", "httpcore", "ssl", "h11", "h2"))
 
 
 def thinking_config(model: str, speed: str) -> types.ThinkingConfig | None:
@@ -67,6 +79,7 @@ class GeminiProvider(Provider):
         ("gemini-3.5-flash-lite", "fastest_free"),
     ]
     key_url = "https://aistudio.google.com/apikey"
+    can_transcribe = True
 
     def __init__(self, api_key: str) -> None:
         super().__init__(api_key)
@@ -113,9 +126,25 @@ class GeminiProvider(Provider):
         except errors.APIError as exc:
             raise _map_error(exc) from exc
         except Exception as exc:  # transport errors (httpx2 / sockets / TLS)
-            if isinstance(exc, OSError) or type(exc).__module__.startswith(("httpx", "httpcore", "ssl", "h11", "h2")):
+            if _is_transport(exc):
                 raise ProviderError("connection", f"{type(exc).__name__}: {exc}") from exc
             raise
+
+    def transcribe(self, wav: bytes) -> str:
+        try:
+            response = self.client.models.generate_content(
+                model=TRANSCRIBE_MODEL,
+                contents=[types.Part.from_bytes(data=wav, mime_type="audio/wav"), types.Part(text=_TRANSCRIBE)],
+                config=types.GenerateContentConfig(thinking_config=thinking_config(TRANSCRIBE_MODEL, "fast")),
+            )
+        except errors.APIError as exc:
+            raise _map_error(exc) from exc
+        except Exception as exc:  # transport errors, as in _stream
+            if _is_transport(exc):
+                raise ProviderError("connection", f"{type(exc).__name__}: {exc}") from exc
+            raise
+        text = (response.text or "").strip()
+        return "" if text.strip("[]. ").lower() == "silence" else text
 
     def list_models(self) -> list[str]:
         try:

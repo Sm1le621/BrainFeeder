@@ -74,6 +74,7 @@ class ChatBridge(QObject):
     errorOccurred = Signal(str, str)  # code, detail
     statusChanged = Signal()
     usageChanged = Signal()
+    answered = Signal(int, str)              # a complete new answer: message id, text
     branchChanged = Signal(int)              # another version is shown from this row on
 
     _chunk = Signal(str)
@@ -737,6 +738,7 @@ class ChatBridge(QObject):
     def _on_done(
         self, chat_id: int, text: str, code: str, detail: str, duration_ms: int, used_model: str, tokens, saved
     ) -> None:
+        complete = None
         if chat_id == self._chat_id:
             last = self._messages.count - 1
             if last >= 0 and self._messages.items[last].get("streaming"):
@@ -750,6 +752,8 @@ class ChatBridge(QObject):
                         inputTokens=tin, outputTokens=tout, costUsd=UNKNOWN if cost is None else cost,
                         blockRefs=self._apply_blocks(text) if finished else [],
                     )
+                    if finished and saved:
+                        complete = (saved.id, text)
                 else:
                     self._messages.remove_row(last)
                     if self._replaced:             # no new answer: the old one is still there
@@ -765,6 +769,8 @@ class ChatBridge(QObject):
         self.generatingChanged.emit()
         self.statusChanged.emit()
         self._reload_chats()
+        if complete:
+            self.answered.emit(*complete)
         if code:
             self.errorOccurred.emit(code, detail)
 

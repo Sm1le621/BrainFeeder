@@ -23,6 +23,7 @@ from brainfeeder.bridge.library_bridges import MaterialsBridge, SkillsBridge
 from brainfeeder.bridge.local_bridge import LocalBridge
 from brainfeeder.bridge.rich_renderer import RichImageProvider, RichRenderer
 from brainfeeder.bridge.settings_bridge import SettingsBridge
+from brainfeeder.bridge.voice import VoiceBridge
 from brainfeeder.bridge import web_sandbox
 from brainfeeder.bridge.web_sandbox import WebSandbox
 from brainfeeder.bridge.sim_host import SimHost
@@ -50,10 +51,13 @@ def setup_logging() -> None:
 
 def selftest_web() -> int:
     """`BrainFeeder --selftest-web`: check that Qt WebEngine works, the sandbox holds, the
-    built-in simulations are bundled and compute what their manifests expect, and formulas are drawn."""
+    built-in simulations are bundled and compute what their manifests expect, formulas are drawn,
+    and the speech and microphone modules are there."""
     from brainfeeder.bridge import web_selftest
     from brainfeeder.bridge import rich_renderer
+    from brainfeeder.bridge.recorder import Recorder
     from brainfeeder.bridge.sim_checks import run_checks
+    from brainfeeder.bridge.voice import Speaker
     from brainfeeder.services import simulations
 
     results = web_selftest.run()
@@ -67,6 +71,10 @@ def selftest_web() -> int:
         except RuntimeError as exc:
             problems.append(f"{pkg.id}: {exc}")
     problems += [f"formulas and diagrams: {p}" for p in rich_renderer.selftest()]
+    if not Recorder.available():
+        problems.append("voice: Qt Multimedia can't be loaded")
+    if not Speaker.names():
+        problems.append("voice: no Qt TextToSpeech engine")
     log = logging.getLogger("brainfeeder")
     for line in problems:
         log.error("web selftest: %s", line)
@@ -117,6 +125,7 @@ def main() -> int:
     sim_library = SimLibrary(auth)
     chat = ChatBridge(auth, agent, skills, materials, sim_host, sim_library)
     local_models = LocalBridge(agent)
+    voice = VoiceBridge(agent, chat)
 
     ctx = engine.rootContext()
     for name, obj in {
@@ -133,6 +142,7 @@ def main() -> int:
         "materials": materials,
         "chat": chat,
         "localModels": local_models,
+        "voice": voice,
     }.items():
         ctx.setContextProperty(name, obj)
 
@@ -151,6 +161,7 @@ def main() -> int:
         settings.attach_window(window)
 
     code = app.exec()
+    voice.close()
     rich.close()
     shiboken6.delete(engine)  # QML must go before the bridges it references
     return code

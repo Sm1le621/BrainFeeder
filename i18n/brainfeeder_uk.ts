@@ -471,107 +471,137 @@
 <context>
     <name>Composer</name>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="107"/>
+        <location filename="../qml/pages/Composer.qml" line="120"/>
         <source>Ask anything… (Enter to send, Shift+Enter for a new line)</source>
         <translation>Запитайте що завгодно… (Enter — надіслати, Shift+Enter — новий рядок)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="134"/>
+        <location filename="../qml/pages/Composer.qml" line="173"/>
+        <source>Recognizing speech…</source>
+        <translation>Розпізнаю мовлення…</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Composer.qml" line="174"/>
+        <source>Recording %1 · it will be sent to %2</source>
+        <translation>Запис %1 · піде до %2</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Composer.qml" line="176"/>
+        <source>Cancel</source>
+        <translation>Скасувати</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Composer.qml" line="182"/>
+        <source>Done</source>
+        <translation>Готово</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Composer.qml" line="193"/>
         <source>Attach skills and materials</source>
         <translation>Підключити скіли та матеріали</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="157"/>
+        <location filename="../qml/pages/Composer.qml" line="216"/>
         <source>no model</source>
         <translation>модель не обрано</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="191"/>
+        <location filename="../qml/pages/Composer.qml" line="250"/>
         <source>Model: %1</source>
         <translation>Модель: %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="231"/>
+        <location filename="../qml/pages/Composer.qml" line="290"/>
         <source>Response speed: %1</source>
         <translation>Швидкість відповіді: %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="301"/>
+        <location filename="../qml/pages/Composer.qml" line="360"/>
         <source>Mode</source>
         <translation>Режим</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="323"/>
+        <location filename="../qml/pages/Composer.qml" line="382"/>
         <source>How the tutor teaches in this chat: %1</source>
         <translation>Як репетитор навчає в цьому чаті: %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="378"/>
+        <location filename="../qml/pages/Composer.qml" line="437"/>
         <source>Copy to my skills to edit</source>
         <translation>Скопіювати до моїх скілів, щоб змінити</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="382"/>
+        <location filename="../qml/pages/Composer.qml" line="441"/>
         <source>“%1” is now in Skills: edit it there and turn it on in a chat</source>
         <translation>«%1» тепер у скілах: змініть його там і ввімкніть у чаті</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="544"/>
+        <location filename="../qml/pages/Composer.qml" line="455"/>
+        <source>Dictate. The recording goes to %1 with your key and is paid.</source>
+        <translation>Продиктувати. Запис іде до %1 за вашим ключем і коштує грошей.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Composer.qml" line="456"/>
+        <source>Dictate (needs an OpenAI or Gemini key)</source>
+        <translation>Продиктувати (потрібен ключ OpenAI або Gemini)</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/Composer.qml" line="614"/>
         <source>context ≈ %1k tokens</source>
         <translation>контекст ≈ %1k токенів</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="548"/>
+        <location filename="../qml/pages/Composer.qml" line="618"/>
         <source>Large context: answers will be slower and more expensive, and the model may not fit it all.</source>
         <translation>Великий контекст: відповіді будуть повільнішими й дорожчими, а модель може не вмістити його повністю.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="555"/>
+        <location filename="../qml/pages/Composer.qml" line="625"/>
         <source>chat: %1 tokens · %2</source>
         <translation>чат: %1 токенів · %2</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="556"/>
+        <location filename="../qml/pages/Composer.qml" line="626"/>
         <source>chat: %1 tokens</source>
         <translation>чат: %1 токенів</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="561"/>
+        <location filename="../qml/pages/Composer.qml" line="631"/>
         <source>Tokens and estimated cost of all answers in this chat. The provider&apos;s bill is the exact figure.</source>
         <translation>Токени й приблизна вартість усіх відповідей у цьому чаті. Точна сума — у рахунку провайдера.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="421"/>
+        <location filename="../qml/pages/Composer.qml" line="491"/>
         <source>Stop</source>
         <translation>Зупинити</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="421"/>
+        <location filename="../qml/pages/Composer.qml" line="491"/>
         <source>Send</source>
         <translation>Надіслати</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="486"/>
+        <location filename="../qml/pages/Composer.qml" line="556"/>
         <source>Skills</source>
         <translation>Скіли</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="489"/>
+        <location filename="../qml/pages/Composer.qml" line="559"/>
         <source>No skills yet — add them on the Skills page.</source>
         <translation>Скілів поки немає — додайте їх на сторінці «Скіли».</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="508"/>
+        <location filename="../qml/pages/Composer.qml" line="578"/>
         <source>Additional Materials</source>
         <translation>Дод. матеріали</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="511"/>
+        <location filename="../qml/pages/Composer.qml" line="581"/>
         <source>No materials yet — upload them on the Additional Materials page.</source>
         <translation>Матеріалів поки немає — завантажте їх на сторінці «Дод. матеріали».</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="525"/>
+        <location filename="../qml/pages/Composer.qml" line="595"/>
         <source>≈ %1k tokens</source>
         <translation>≈ %1k токенів</translation>
     </message>
@@ -803,16 +833,46 @@
     </message>
     <message>
         <location filename="../qml/components/Errors.qml" line="54"/>
+        <source>No microphone found. Connect one and try again.</source>
+        <translation>Мікрофон не знайдено. Підключіть його та спробуйте ще раз.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Errors.qml" line="55"/>
+        <source>The microphone does not work. Check that it is connected and that apps are allowed to use it in the system settings.</source>
+        <translation>Мікрофон не працює. Перевірте, що його підключено і що застосункам дозволено доступ до нього в налаштуваннях системи.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Errors.qml" line="56"/>
+        <source>No speech was heard. Check the microphone and try again.</source>
+        <translation>Мовлення не чути. Перевірте мікрофон і спробуйте ще раз.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Errors.qml" line="57"/>
+        <source>Dictation needs an OpenAI or Google Gemini key. Add one on the Agent page.</source>
+        <translation>Для диктування потрібен ключ OpenAI або Google Gemini. Додайте його на сторінці «Агент».</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Errors.qml" line="58"/>
+        <source>The system has no voices for reading aloud.</source>
+        <translation>У системі немає голосів для читання вголос.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Errors.qml" line="59"/>
+        <source>There is no text to read here.</source>
+        <translation>Тут немає тексту для читання.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Errors.qml" line="60"/>
         <source>Item not found.</source>
         <translation>Елемент не знайдено.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="55"/>
+        <location filename="../qml/components/Errors.qml" line="61"/>
         <source>Error: %1</source>
         <translation>Помилка: %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/Errors.qml" line="55"/>
+        <location filename="../qml/components/Errors.qml" line="61"/>
         <source>Something went wrong.</source>
         <translation>Щось пішло не так.</translation>
     </message>
@@ -820,12 +880,12 @@
 <context>
     <name>Fmt</name>
     <message>
-        <location filename="../qml/components/Fmt.qml" line="25"/>
+        <location filename="../qml/components/Fmt.qml" line="28"/>
         <source>on</source>
         <translation>увімк.</translation>
     </message>
     <message>
-        <location filename="../qml/components/Fmt.qml" line="25"/>
+        <location filename="../qml/components/Fmt.qml" line="28"/>
         <source>off</source>
         <translation>вимк.</translation>
     </message>
@@ -1158,7 +1218,27 @@
         <translation>Продовжити як гість (офлайн)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="376"/>
+        <location filename="../qml/Main.qml" line="336"/>
+        <source>There is no Ukrainian voice in the system.</source>
+        <translation>У системі немає українського голосу.</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="337"/>
+        <source>There is no Russian voice in the system.</source>
+        <translation>У системі немає російського голосу.</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="338"/>
+        <source>There is no English voice in the system.</source>
+        <translation>У системі немає англійського голосу.</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="339"/>
+        <source>Add one in Windows Settings → Time &amp; language → Speech.</source>
+        <translation>Додати його можна в Параметрах Windows → Час і мова → Мовлення.</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="386"/>
         <source>Your session has expired. Please sign in again.</source>
         <translation>Сесія завершилася. Увійдіть знову.</translation>
     </message>
@@ -1173,22 +1253,22 @@
         <translation>Вихід</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="335"/>
+        <location filename="../qml/Main.qml" line="345"/>
         <source>Model downloaded: %1</source>
         <translation>Модель завантажено: %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="341"/>
+        <location filename="../qml/Main.qml" line="351"/>
         <source>Google account linked</source>
         <translation>Google-акаунт прив&apos;язано</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="342"/>
+        <location filename="../qml/Main.qml" line="352"/>
         <source>Google account unlinked</source>
         <translation>Google-акаунт відв&apos;язано</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="343"/>
+        <location filename="../qml/Main.qml" line="353"/>
         <source>Account deleted</source>
         <translation>Обліковий запис видалено</translation>
     </message>
@@ -1494,7 +1574,17 @@
         <translation>Вартість невідома: додайте ціну моделі в Налаштування → Витрати</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="751"/>
+        <location filename="../qml/pages/MessageItem.qml" line="754"/>
+        <source>Stop reading</source>
+        <translation>Зупинити читання</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="754"/>
+        <source>Read aloud</source>
+        <translation>Озвучити</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="761"/>
         <source>Answer again</source>
         <translation>Відповісти знову</translation>
     </message>
@@ -1663,7 +1753,7 @@
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="121"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="427"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="514"/>
         <source>Cancel</source>
         <translation>Скасувати</translation>
     </message>
@@ -1674,7 +1764,7 @@
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="135"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="441"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="528"/>
         <source>Unlink</source>
         <translation>Відв&apos;язати</translation>
     </message>
@@ -1749,113 +1839,148 @@
         <translation>Розмивати фон під вікном</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="362"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="363"/>
+        <source>Voice</source>
+        <translation>Голос</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="372"/>
+        <source>Read answers aloud</source>
+        <translation>Читати відповіді вголос</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="375"/>
+        <source>Every new answer is read with a voice of your system: free and without the internet</source>
+        <translation>Кожна нова відповідь читається голосом вашої системи: безкоштовно й без інтернету</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="391"/>
+        <source>Dictation</source>
+        <translation>Диктування</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="395"/>
+        <source>Your recording is sent to %1 with your key. The provider bills it; it is not included in Usage below.</source>
+        <translation>Запис надсилається до %1 за вашим ключем. Його оплачує ваш рахунок у провайдера, до витрат нижче він не входить.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="396"/>
+        <source>Needs an OpenAI or Google Gemini key: add one on the Agent page.</source>
+        <translation>Потрібен ключ OpenAI або Google Gemini: додайте його на сторінці «Агент».</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="412"/>
+        <source>Automatic</source>
+        <translation>Авто</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="449"/>
         <source>Account</source>
         <translation>Обліковий запис</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="370"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="457"/>
         <source>Not signed in</source>
         <translation>Вхід не виконано</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="370"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="457"/>
         <source>Guest</source>
         <translation>Гість</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="371"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="458"/>
         <source>Offline, on this device</source>
         <translation>Офлайн, на цьому пристрої</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="373"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="460"/>
         <source>Sign out</source>
         <translation>Вийти</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="373"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="460"/>
         <source>Leave guest mode</source>
         <translation>Вийти з гостьового режиму</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="378"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="465"/>
         <source>Guest mode: chats, skills and materials are stored only on this computer (no server or internet needed). Cloud models still need internet; local models work fully offline.</source>
         <translation>Гостьовий режим: чати, скіли та матеріали зберігаються лише на цьому комп&apos;ютері (сервер та інтернет не потрібні). Хмарним моделям інтернет усе одно потрібен, локальні працюють повністю офлайн.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="386"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="473"/>
         <source>Server: %1 — to switch servers, sign out and change it in the sign-in window.</source>
         <translation>Сервер: %1 — щоб змінити сервер, вийдіть з облікового запису й змініть адресу у вікні входу.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="411"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="498"/>
         <source>Google account</source>
         <translation>Google-акаунт</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="414"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="501"/>
         <source>Continue in the browser window…</source>
         <translation>Продовжте вхід у вікні браузера…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="415"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="502"/>
         <source>Linked — you can sign in with Google</source>
         <translation>Прив&apos;язано — можна входити через Google</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="416"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="503"/>
         <source>Google sign-in is not configured</source>
         <translation>Вхід через Google не налаштовано</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="417"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="504"/>
         <source>Not linked</source>
         <translation>Не прив&apos;язано</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="434"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="521"/>
         <source>Link</source>
         <translation>Прив&apos;язати</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="442"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="529"/>
         <source>Unlink Google account?</source>
         <translation>Відв&apos;язати Google-акаунт?</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="443"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="530"/>
         <source>You will still be able to sign in with your nickname or email and password.</source>
         <translation>Ви й надалі зможете входити за ніком або поштою та паролем.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="449"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="536"/>
         <source>This account has no password, so Google cannot be unlinked.</source>
         <translation>У цього облікового запису немає пароля, тому Google не можна відв&apos;язати.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="465"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="477"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="552"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="564"/>
         <source>Delete account</source>
         <translation>Видалити обліковий запис</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="468"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="555"/>
         <source>Permanently deletes your chats, skills, materials and saved API keys.</source>
         <translation>Назавжди видаляє ваші чати, скіли, матеріали та збережені API-ключі.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="507"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="594"/>
         <source>Usage this month</source>
         <translation>Витрати за місяць</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="518"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="605"/>
         <source>No answers this month yet.</source>
         <translation>Цього місяця відповідей ще не було.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/pages/SettingsPage.qml" line="531"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="618"/>
         <source>%n answer(s)</source>
         <translation>
             <numerusform>%n відповідь</numerusform>
@@ -1864,27 +1989,27 @@
         </translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="531"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="618"/>
         <source>%1 tokens</source>
         <translation>%1 токенів</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="547"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="634"/>
         <source>An estimate from token counts and list prices; the provider&apos;s bill is the exact figure. Claude prices are built in. For other models (shown as “—”), add prices to the prices file.</source>
         <translation>Оцінка за кількістю токенів і прайсом провайдера, точна сума — у його рахунку. Ціни Claude вже вбудовані. Для інших моделей (там, де «—») додайте ціни у файл цін.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="555"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="642"/>
         <source>Open prices file</source>
         <translation>Відкрити файл цін</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="571"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="658"/>
         <source>About</source>
         <translation>Про програму</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="575"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="662"/>
         <source>Chats, skills and materials are stored in PostgreSQL (Docker). API keys are stored in the system credential store.</source>
         <translation>Чати, скіли та матеріали зберігаються в PostgreSQL (Docker). API-ключі — у системному сховищі облікових даних.</translation>
     </message>

@@ -14,11 +14,13 @@ from brainfeeder.bridge.local_bridge import LocalBridge
 from brainfeeder.bridge.rich_renderer import RichImageProvider, RichRenderer
 from brainfeeder.bridge.settings_bridge import SettingsBridge
 from brainfeeder.bridge.sim_host import SimHost
+from brainfeeder.bridge.voice import VoiceBridge
 from brainfeeder.bridge.web_sandbox import WebSandbox
 from brainfeeder.local_backend import GUEST_USER_ID
 from brainfeeder.services import keystore
 from test_sim_builder import edit_block
 from test_guest import guest_env, make_bridges, wait  # noqa: F401  (fixture)
+from test_voice import FakeRecorder, FakeSpeaker
 
 
 def items(item):
@@ -41,6 +43,10 @@ def test_main_window_loads_without_qml_warnings(guest_env, qt_app, monkeypatch, 
     agent.save("echo", "echo-1", "")
     keystore.set_api_key(GUEST_USER_ID, "echo", "k")
 
+    monkeypatch.setattr(VoiceBridge, "_settings", staticmethod(settings_bridge.QSettings))
+    voice = VoiceBridge(agent, chat, speaker=FakeSpeaker(), recorder=FakeRecorder())
+
+    local_models = LocalBridge(agent)          # keep a reference: QML does not own it
     problems: list[str] = []
     # Qt 6.9+ notes that creating QQuickWebEngineProfile directly (web_sandbox) will be deprecated
     # in favour of WebEngineProfilePrototype; it still works and keeps the profile off the record.
@@ -66,7 +72,7 @@ def test_main_window_loads_without_qml_warnings(guest_env, qt_app, monkeypatch, 
         for name, obj in {
             "webSandbox": sandbox, "rich": rich, "simHost": sim_host, "simLibrary": chat.sim_library, "simDraft": chat.sim_draft, "appState": state, "settings": settings, "auth": auth,
             "agent": agent, "skills": skills, "materials": materials, "chat": chat,
-            "localModels": LocalBridge(agent),
+            "localModels": local_models, "voice": voice,
         }.items():
             ctx.setContextProperty(name, obj)
 
@@ -89,6 +95,23 @@ def test_main_window_loads_without_qml_warnings(guest_env, qt_app, monkeypatch, 
         assert [len(m["siblings"]) for m in chat.messages.items] == [2, 2]
         wait(qt_app, lambda: False, timeout=0.3)
         assert sum(o.objectName() == "versions" and o.isVisible() for o in items(view)) == 2
+        # reading aloud, and dictation into the middle of the typed text
+        answer = next(o for o in view.property("contentItem").childItems() if o.property("index") == 1)
+        speak = next(o for o in items(answer) if o.objectName() == "speak")
+        speak.clicked.emit()
+        assert voice.speakingId == chat.messages.items[1]["messageId"] and speak.property("speaking")
+        speak.clicked.emit()
+        assert voice.speakingId == 0
+        keystore.set_api_key(GUEST_USER_ID, "openai", "k")
+        composer = root.findChild(QQuickItem, "composerInput")
+        composer.setProperty("text", "Why the Moon?")
+        composer.setProperty("cursorPosition", 3)
+        voice.startRecording()
+        assert voice.state == "recording" and root.findChild(QQuickItem, "dictation").isVisible()
+        voice.cancelRecording()
+        voice.recognized.emit("does")
+        assert composer.property("text") == "Why does the Moon?"
+        composer.setProperty("text", "")
         # an answer with `bf:` blocks: while streaming (pending block), then finished (block + invalid)
         row = chat.messages.count - 1
         chat.messages.update_row(row, streaming=True, content='Quiz:\n```bf:quiz\n{"title": "N')

@@ -10,6 +10,7 @@ import openai
 from brainfeeder.providers.base import ChatMessage, Provider, Usage, map_openai_style_error
 
 
+TRANSCRIBE_MODEL = "gpt-transcribe"   # $0.0045 a minute; the older models shut down on 2027-02-26
 _REASONING = {"fast": "low", "balanced": "medium", "deep": "high"}
 
 
@@ -33,6 +34,7 @@ class OpenAIProvider(Provider):
     display_name = "OpenAI"
     default_models: list[str] = []
     key_url = "https://platform.openai.com/api-keys"
+    can_transcribe = True
     base_url: str | None = None
 
     def __init__(self, api_key: str) -> None:
@@ -80,6 +82,14 @@ class OpenAIProvider(Provider):
             return {"reasoning_effort": _REASONING.get(speed, "medium")}
         return {}
 
+    def transcribe(self, wav: bytes) -> str:
+        try:
+            return self.client.audio.transcriptions.create(
+                model=TRANSCRIBE_MODEL, file=("speech.wav", wav, "audio/wav"), timeout=120
+            ).text
+        except openai.OpenAIError as exc:
+            raise map_openai_style_error(openai, exc) from exc
+
     def _filter_models(self, ids: list[str]) -> list[str]:
         chat_prefixes = ("gpt-", "o1", "o3", "o4", "o5", "chatgpt-")
         excluded = ("audio", "realtime", "transcribe", "tts", "image", "search", "embedding")
@@ -97,6 +107,7 @@ class OpenRouterProvider(OpenAIProvider):
     id = "openrouter"
     display_name = "OpenRouter"
     key_url = "https://openrouter.ai/settings/keys"
+    can_transcribe = False   # its API has no /audio/transcriptions
     recommended = [
         ("anthropic/claude-sonnet-5-5", "balanced"),
         ("google/gemini-3.5-flash", "balanced"),

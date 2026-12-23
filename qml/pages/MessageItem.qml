@@ -746,6 +746,16 @@ Item {
             Versions {}
             HoverButton { icon: "copy"; tooltip: qsTr("Copy"); onClicked: root.copyText() }
             HoverButton {
+                objectName: "speak"
+                readonly property bool speaking: root.messageId > 0 && voice.speakingId === root.messageId
+                visible: voice.canSpeak && root.messageId > 0
+                icon: speaking ? "stop" : "speaker"
+                iconSize: speaking ? 14 : 16
+                tooltip: speaking ? qsTr("Stop reading") : qsTr("Read aloud")
+                opacity: speaking || itemHover.hovered ? 1 : 0      // stays while it is reading
+                onClicked: speaking ? voice.stopSpeaking() : voice.speak(root.messageId, root.content)
+            }
+            HoverButton {
                 objectName: "regenerate"
                 icon: "refresh"
                 tooltip: qsTr("Answer again")
