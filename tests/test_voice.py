@@ -240,7 +240,10 @@ def test_recorder_understands_the_state_of_a_real_source(qt_app):
     from PySide6 import QtMultimedia        # not skipped: on Linux it needs system libraries, see build.yml
 
     assert Recorder.available() and Speaker.names()
+    # the machine may have no sound device, so only the type of the codes is taken from a real source
+    codes = type(QtMultimedia.QAudioSource(QtMultimedia.QAudioFormat()).error())
     r = rec.Recorder()
-    r._source = QtMultimedia.QAudioSource(QtMultimedia.QAudioFormat())
-    assert r._works()
-    r.cancel()
+    for code, works in ((codes.NoError, True), (codes.UnderrunError, True), (codes.OpenError, False), (codes.IOError, False)):
+        r._source = SimpleNamespace(error=lambda c=code: c)
+        assert r._works() is works
+    r._source = None
