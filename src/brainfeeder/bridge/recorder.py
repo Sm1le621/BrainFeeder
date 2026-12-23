@@ -10,6 +10,8 @@ from array import array
 
 from PySide6.QtCore import QObject, QTimer, Signal
 
+from brainfeeder.bridge import log
+
 TARGET_RATE = 16_000        # enough for speech recognition
 MAX_SECONDS = 300           # 5 minutes: about 10 MB, below the request limits of the providers
 
@@ -65,10 +67,11 @@ class Recorder(QObject):
 
     @staticmethod
     def available() -> bool:
-        """False if Qt Multimedia can't be loaded (Linux without the PulseAudio libraries)."""
+        """False if Qt Multimedia can't be loaded (Linux without the PulseAudio or VA-API libraries)."""
         try:
             import PySide6.QtMultimedia  # noqa: F401
-        except ImportError:
+        except ImportError as exc:
+            log.warning("no dictation: %s", exc)
             return False
         return True
 

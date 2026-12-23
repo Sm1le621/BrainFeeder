@@ -13,7 +13,8 @@ from PySide6.QtCore import QObject, QSettings, Signal
 
 from brainfeeder import providers
 from brainfeeder.bridge import recorder as rec
-from brainfeeder.bridge.voice import VoiceBridge, text_language
+from brainfeeder.bridge.recorder import Recorder
+from brainfeeder.bridge.voice import Speaker, VoiceBridge, text_language
 from brainfeeder.local_backend import GUEST_USER_ID
 from brainfeeder.providers import ProviderError
 from brainfeeder.providers.gemini_provider import GeminiProvider
@@ -236,8 +237,10 @@ def test_openai_and_gemini_requests():
 
 def test_recorder_understands_the_state_of_a_real_source(qt_app):
     """QAudioSource.error() has its own enum type; comparing it with QAudio.Error always said "broken"."""
-    multimedia = pytest.importorskip("PySide6.QtMultimedia", exc_type=ImportError)
+    from PySide6 import QtMultimedia        # not skipped: on Linux it needs system libraries, see build.yml
+
+    assert Recorder.available() and Speaker.names()
     r = rec.Recorder()
-    r._source = multimedia.QAudioSource(multimedia.QAudioFormat())
+    r._source = QtMultimedia.QAudioSource(QtMultimedia.QAudioFormat())
     assert r._works()
     r.cancel()

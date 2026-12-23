@@ -48,7 +48,8 @@ class Speaker(QObject):
     def names() -> list[str]:
         try:
             from PySide6.QtTextToSpeech import QTextToSpeech
-        except ImportError:
+        except ImportError as exc:
+            log.warning("no reading aloud: %s", exc)
             return []
         return [n for n in QTextToSpeech.availableEngines() if n != "mock"]
 

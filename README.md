@@ -60,7 +60,7 @@ python -m venv .venv
 
 Результат: `dist\BrainFeeder\BrainFeeder.exe` и архив `dist\BrainFeeder-<версия>-win64.zip`. На Linux та же команда (`.venv/bin/python tools/build.py`) даёт `dist/BrainFeeder/BrainFeeder` и `BrainFeeder-<версия>-linux-x86_64.tar.gz`. На GitHub обе сборки выполняются автоматически при каждом push (вкладка Actions), а тег `v*` публикует Release с обоими архивами.
 
-Linux-сборка собирается на Ubuntu 22.04 и запускается на дистрибутивах с glibc 2.35+. Ключи API хранятся в системном хранилище (GNOME Keyring / KWallet через Secret Service).
+Linux-сборка собирается на Ubuntu 22.04 и запускается на дистрибутивах с glibc 2.35+. Ключи API хранятся в системном хранилище (GNOME Keyring / KWallet через Secret Service). Чтобы ответы читались вслух, на Linux нужен speech-dispatcher с установленным голосом (например, `speech-dispatcher-espeak-ng`).
 
 ## Тесты
 
