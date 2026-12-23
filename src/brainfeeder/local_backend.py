@@ -136,10 +136,14 @@ class LocalApi:
     def add_message(self, chat_id: int, role: str, content: str,
                     provider: str | None = None, model: str | None = None, duration_ms: int | None = None,
                     input_tokens: int | None = None, output_tokens: int | None = None,
-                    cost_usd: float | None = None) -> MessageInfo:
+                    cost_usd: float | None = None, parent_id: int | None = None) -> MessageInfo:
         return chat.add_message(
-            self._uid, chat_id, role, content, provider, model, duration_ms, input_tokens, output_tokens, cost_usd
+            self._uid, chat_id, role, content, provider, model, duration_ms, input_tokens, output_tokens, cost_usd,
+            parent_id,
         )
+
+    def select_branch(self, chat_id: int, message_id: int) -> list[MessageInfo]:
+        return chat.select_branch(self._uid, chat_id, message_id)
 
     def usage_summary(self, since: datetime) -> list[ProviderUsage]:
         return chat.usage_summary(self._uid, since)

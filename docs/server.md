@@ -43,6 +43,7 @@ docker compose up -d --build      # PostgreSQL + API-сервер
 | `GET /simulations/{id}/versions`, `POST /simulations/{id}/versions/{n}/restore` | история версий и откат |
 | `GET/POST /chats`, `GET/PATCH/DELETE /chats/{id}` | чаты |
 | `GET/POST /chats/{id}/messages`, `PUT /chats/{id}/skills`, `PUT /chats/{id}/materials`, `GET /chats/{id}/context` | сообщения и контекст для модели |
+| `PUT /chats/{id}/active-leaf` | показать другую ветку диалога (`{"message_id": 12}`), в ответе — её сообщения. Новая ветка создаётся через `parent_id` в `POST /chats/{id}/messages` (`0` — новое первое сообщение, без `parent_id` — продолжить текущую ветку) |
 | `PUT /chats/{id}/mode` | встроенный режим агента в чате (`{"mode": "socratic"}` или `null`) |
 | `PUT /chats/{id}/simulation` | симуляция рядом с чатом (`{"simulation": "pendulum"}` или `null`) |
 | `GET /usage?since=<ISO-время>` | ответы, токены и стоимость по провайдерам с указанной даты |

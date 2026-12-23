@@ -13,6 +13,8 @@ Item {
     required property int outputTokens
     required property real costUsd      // -1 = unknown
     required property int index
+    required property int messageId     // 0: not saved
+    required property var siblings      // ids of all versions of this message
     required property var blockRefs     // fresh answers: SimHost change / task id per `bf:` block (-1: none)
 
     readonly property bool hasTokens: inputTokens >= 0 && outputTokens >= 0
@@ -49,7 +51,53 @@ Item {
     readonly property real column: Math.min(width - 48, 780)
     readonly property real columnX: (width - column) / 2
 
-    height: isUser ? bubble.height + (unanswered ? retryRow.height + 8 : 0) : assistant.height
+    height: isUser ? (editing ? editor.height : bubble.height + 28 + (unanswered ? retryRow.height + 8 : 0)) : assistant.height
+
+    // ---- versions: an edited question or another answer, "‹ 2/3 ›" ----
+    // the edit lives in the view: a delegate scrolled out of sight is destroyed
+    readonly property bool editing: isUser && ListView.view !== null && ListView.view.editRow === index
+    HoverHandler { id: itemHover }
+
+    component Versions: Row {
+        objectName: "versions"
+        readonly property int current: root.siblings ? root.siblings.indexOf(root.messageId) : -1
+        visible: root.siblings !== undefined && root.siblings.length > 1 && current >= 0
+        enabled: !chat.generating
+        spacing: 0
+        IconButton {
+            width: 24; height: 26; icon: "chevron-left"; iconSize: 13
+            enabled: parent.current > 0
+            tooltip: qsTr("Previous version")
+            onClicked: chat.selectBranch(root.index, root.siblings[parent.current - 1])
+        }
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            text: (parent.current + 1) + "/" + (root.siblings ? root.siblings.length : 0)
+            color: Theme.textMuted
+            font.pixelSize: Theme.fontSmall
+        }
+        IconButton {
+            width: 24; height: 26; icon: "chevron-right"; iconSize: 13
+            enabled: root.siblings !== undefined && parent.current < root.siblings.length - 1
+            tooltip: qsTr("Next version")
+            onClicked: chat.selectBranch(root.index, root.siblings[parent.current + 1])
+        }
+    }
+
+    // shown while the pointer is over the message
+    component HoverButton: IconButton {
+        width: 26
+        height: 26
+        iconSize: 14
+        opacity: itemHover.hovered && enabled ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: 120 } }
+    }
+
+    function copyText() {
+        clip.text = root.content
+        clip.selectAll()
+        clip.copy()
+    }
 
     // ---- user bubble ----
     Text {
@@ -62,7 +110,7 @@ Item {
 
     Rectangle {
         id: bubble
-        visible: root.isUser
+        visible: root.isUser && !root.editing
         width: Math.min(root.column * 0.8, measure.implicitWidth + 32)
         height: userText.implicitHeight + 22
         x: root.columnX + root.column - width
@@ -88,9 +136,87 @@ Item {
     }
 
     Row {
-        id: retryRow
-        visible: root.unanswered
+        id: userActions
+        visible: bubble.visible
         anchors.top: bubble.bottom
+        anchors.topMargin: 2
+        x: root.columnX + root.column - width
+        height: 26
+        spacing: 2
+        HoverButton { icon: "copy"; tooltip: qsTr("Copy"); onClicked: root.copyText() }
+        HoverButton {
+            objectName: "editMessage"
+            icon: "edit"
+            tooltip: qsTr("Edit and ask again")
+            enabled: !chat.generating
+            onClicked: root.ListView.view.startEdit(root.index, root.content)
+        }
+        Versions {}
+    }
+
+    Loader {
+        id: editor
+        active: root.editing
+        x: root.columnX + root.column - width
+        width: Math.max(root.column * 0.8, Math.min(root.column, 320))
+        sourceComponent: Rectangle {
+            readonly property var view: root.ListView.view
+            function save() { if (chat.editMessage(root.index, editArea.text)) view.stopEdit() }
+            height: editColumn.implicitHeight + 24
+            radius: 16
+            color: Theme.accentSoft
+            border.width: 1
+            border.color: Theme.accent
+            Column {
+                id: editColumn
+                x: 14
+                y: 12
+                width: parent.width - 28
+                spacing: 8
+                ScrollView {
+                    width: parent.width
+                    height: Math.min(editArea.implicitHeight, 260)
+                    TextArea {
+                        id: editArea
+                        objectName: "editArea"
+                        wrapMode: TextArea.Wrap
+                        padding: 2
+                        background: null
+                        color: Theme.text
+                        selectionColor: Theme.selection
+                        selectedTextColor: Theme.text
+                        font.pixelSize: Theme.fontBody + 1
+                        ContextMenu.menu: BFTextMenu { editor: editArea }
+                        onTextChanged: if (root.editing) root.ListView.view.editText = text
+                        Component.onCompleted: { text = root.ListView.view.editText; cursorPosition = length; forceActiveFocus() }
+                        Keys.onEscapePressed: root.ListView.view.stopEdit()
+                        Keys.onReturnPressed: event => {
+                            if (event.modifiers & Qt.ShiftModifier) event.accepted = false
+                            else save()
+                        }
+                    }
+                }
+                Row {
+                    anchors.right: parent.right
+                    spacing: 8
+                    BFButton { implicitHeight: 30; text: qsTr("Cancel"); onClicked: view.stopEdit() }
+                    BFButton {
+                        objectName: "saveEdit"
+                        implicitHeight: 30
+                        kind: "primary"
+                        text: qsTr("Send")
+                        enabled: editArea.text.trim() !== "" && !chat.generating
+                        onClicked: save()
+                    }
+                }
+            }
+        }
+    }
+
+    Row {
+        id: retryRow
+        visible: root.unanswered && !root.editing
+        anchors.top: userActions.bottom
         anchors.topMargin: 8
         x: root.columnX + root.column - width
         spacing: 8
@@ -131,7 +257,7 @@ Item {
             font.pixelSize: Theme.fontBody + 1
             onLinkActivated: link => Qt.openUrlExternally(link)
             ContextMenu.menu: BFTextMenu { editor: answer }
-            HoverHandler { id: answerHover; cursorShape: answer.hoveredLink ? Qt.PointingHandCursor : Qt.IBeamCursor }
+            HoverHandler { cursorShape: answer.hoveredLink ? Qt.PointingHandCursor : Qt.IBeamCursor }
         }
 
         // An answer with `bf:` blocks: Markdown parts and a widget per block
@@ -628,25 +754,17 @@ Item {
                                                          : qsTr("Cost unknown: add the model's price in Settings → Usage"))
             }
 
-            IconButton {
-                id: copyBtn
-                property bool hovered: false
-                opacity: answerHover.hovered || hovered ? 1 : 0.0
-                Behavior on opacity { NumberAnimation { duration: 120 } }
-                width: 26
-                height: 26
-                icon: "copy"
-                iconSize: 14
-                tooltip: qsTr("Copy")
-                onClicked: {
-                    clip.text = root.content
-                    clip.selectAll()
-                    clip.copy()
-                }
-                HoverHandler { onHoveredChanged: copyBtn.hovered = hovered }
+            Versions {}
+            HoverButton { icon: "copy"; tooltip: qsTr("Copy"); onClicked: root.copyText() }
+            HoverButton {
+                objectName: "regenerate"
+                icon: "refresh"
+                tooltip: qsTr("Answer again")
+                enabled: !chat.generating
+                onClicked: chat.regenerate(root.index)
             }
         }
-
-        TextEdit { id: clip; visible: false }
     }
+
+    TextEdit { id: clip; visible: false }
 }

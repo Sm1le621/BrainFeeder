@@ -210,3 +210,61 @@ def test_fallback_model_helper():
     assert fallback_model("gemini-3.5-flash", ["gemini-3.5-flash", "gemini-3.5-flash-lite"]) == "gemini-3.5-flash-lite"
     assert fallback_model("gemini-3.5-flash-lite", ["gemini-3.5-flash-lite"]) is None
     assert fallback_model("claude-opus-5-5", ["claude-opus-5-5"]) is None
+
+
+def contents(ch):
+    return [m["content"] for m in ch.messages.items]
+
+
+def ask(qapp, ch, text, answer):
+    FakeProvider.chunks = [answer]
+    ch.send(text)
+    assert wait_until(qapp, lambda: not ch.generating)
+
+
+def test_branches_edit_regenerate_switch(bridges, qapp, monkeypatch):
+    user, _, _, _, ch = bridges
+    monkeypatch.setattr(FakeProvider, "chunks", ["a1"])
+    ask(qapp, ch, "q1", "a1")
+    ask(qapp, ch, "q2", "a2")
+
+    # another answer to q1: the model sees only q1; the old branch can be opened again
+    FakeProvider.chunks = ["a1b"]
+    ch.regenerate(1)
+    assert contents(ch) == ["q1", ""] and ch.generating
+    assert wait_until(qapp, lambda: not ch.generating)
+    assert contents(ch) == ["q1", "a1b"]
+    assert FakeProvider.seen["messages"] == [{"role": "user", "content": "q1"}]
+    versions = ch.messages.items[1]["siblings"]
+    assert len(versions) == 2 and versions[1] == ch.messages.items[1]["messageId"]
+    rows = []
+    ch.branchChanged.connect(rows.append)
+    ch.selectBranch(1, versions[0])
+    assert contents(ch) == ["q1", "a1", "q2", "a2"] and rows == [1]
+
+    # an edited question gets its own answer; the first message can be edited too
+    FakeProvider.chunks = ["a2b"]
+    assert ch.editMessage(2, " q2 better ")
+    assert wait_until(qapp, lambda: not ch.generating)
+    assert contents(ch) == ["q1", "a1", "q2 better", "a2b"] and len(ch.messages.items[2]["siblings"]) == 2
+    assert [m["content"] for m in FakeProvider.seen["messages"]] == ["q1", "a1", "q2 better"]
+    assert not ch.editMessage(1, "not a question") and not ch.editMessage(0, "  ")
+    FakeProvider.chunks = ["new"]
+    assert ch.editMessage(0, "q0")
+    assert wait_until(qapp, lambda: not ch.generating)
+    assert contents(ch) == ["q0", "new"]
+    assert [m.content for m in chat.get_messages(user.id, ch.currentChatId)] == ["q0", "new"]
+
+
+def test_failed_regenerate_brings_the_old_answer_back(bridges, qapp, monkeypatch):
+    _, _, _, _, ch = bridges
+    monkeypatch.setattr(FakeProvider, "chunks", ["a1"])
+    ask(qapp, ch, "q1", "a1")
+    ask(qapp, ch, "q2", "a2")
+    FakeProvider.script = [("fail", "auth")]
+    ch.regenerate(1)
+    assert wait_until(qapp, lambda: not ch.generating)
+    assert contents(ch) == ["q1", "a1", "q2", "a2"]
+    ask(qapp, ch, "q3", "a3")                      # and the chat goes on from there
+    assert contents(ch) == ["q1", "a1", "q2", "a2", "q3", "a3"]
+    assert len(FakeProvider.seen["messages"]) == 5

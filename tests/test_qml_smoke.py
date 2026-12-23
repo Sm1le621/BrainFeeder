@@ -2,7 +2,7 @@
 (guest mode, no server)."""
 
 import shiboken6
-from PySide6.QtCore import QtMsgType, qInstallMessageHandler
+from PySide6.QtCore import Q_ARG, QMetaObject, QtMsgType, qInstallMessageHandler
 from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtQuick import QQuickItem
 from PySide6.QtQuickControls2 import QQuickStyle
@@ -68,6 +68,20 @@ def test_main_window_loads_without_qml_warnings(guest_env, qt_app):  # noqa: F81
         chat.setMode("socratic")
         chat.send("Hello")
         assert wait(qt_app, lambda: not chat.generating)
+        # edit the question and answer it again: both messages get a version switch
+        root = engine.rootObjects()[0]
+        view = root.findChild(QQuickItem, "messagesView")
+        QMetaObject.invokeMethod(view, "startEdit", Q_ARG("QVariant", 0), Q_ARG("QVariant", "Hello"))
+        wait(qt_app, lambda: False, timeout=0.3)
+        parts = {o.objectName(): o for o in items(view)}
+        parts["editArea"].setProperty("text", "Hello again")
+        parts["saveEdit"].click()
+        assert wait(qt_app, lambda: not chat.generating and view.property("editRow") == -1)
+        chat.regenerate(1)
+        assert wait(qt_app, lambda: not chat.generating)
+        assert [len(m["siblings"]) for m in chat.messages.items] == [2, 2]
+        wait(qt_app, lambda: False, timeout=0.3)
+        assert sum(o.objectName() == "versions" and o.isVisible() for o in items(view)) == 2
         # an answer with `bf:` blocks: while streaming (pending block), then finished (block + invalid)
         row = chat.messages.count - 1
         chat.messages.update_row(row, streaming=True, content='Quiz:\n```bf:quiz\n{"title": "N')
@@ -76,7 +90,6 @@ def test_main_window_loads_without_qml_warnings(guest_env, qt_app):  # noqa: F81
             'Quiz:\n```bf:quiz\n{"title": "Newton"}\n```\n```bf:quiz\nnot json\n```\n```bf:teleport\n{}\n```'
         ))
         # a simulation next to the chat, and an answer that changes it and gives a task (Echo repeats it)
-        root = engine.rootObjects()[0]
         root.setProperty("currentPage", 5)  # the Simulations page
         wait(qt_app, lambda: False, timeout=0.3)
         root.setProperty("currentPage", 0)
@@ -92,7 +105,6 @@ def test_main_window_loads_without_qml_warnings(guest_env, qt_app):  # noqa: F81
         assert sim_host.undo(refs[0]) and sim_host.params["length_m"] == 1
         wait(qt_app, lambda: False, timeout=0.3)
         # the answer's widgets are bound to what happened: the change (now undone) and the running task
-        view = root.findChild(QQuickItem, "messagesView")
         widgets = {o.objectName(): o for o in items(view) if o.objectName() in ("simChange", "simTask")}
         assert widgets["simChange"].property("undone") is True
         assert widgets["simTask"].property("status") == "active"

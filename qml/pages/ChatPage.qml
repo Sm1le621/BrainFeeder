@@ -212,7 +212,7 @@ Item {
 
                 ListView {
                     id: messagesView
-                objectName: "messagesView"
+                    objectName: "messagesView"
                     anchors.top: parent.top
                     anchors.left: parent.left
                     anchors.right: parent.right
@@ -226,6 +226,21 @@ Item {
                     ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
                     header: Item { height: 12 }
                     footer: Item { height: 12 }
+
+                    // the question being edited (-1: none) and its new text
+                    property int editRow: -1
+                    property string editText: ""
+                    function startEdit(row, text) { editText = text; editRow = row }
+                    function stopEdit() { editRow = -1; editText = "" }
+                    Connections {
+                        target: chat
+                        function onChatChanged() { messagesView.stopEdit() }
+                        function onBranchChanged(row) {   // stay at the message whose version changed
+                            messagesView.stopEdit()
+                            messagesView.stickToBottom = false
+                            Qt.callLater(messagesView.positionViewAtIndex, row, ListView.Contain)
+                        }
+                    }
 
                     property bool stickToBottom: true
                     SmoothScroll {

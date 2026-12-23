@@ -153,6 +153,12 @@ class ChatOut(BaseModel):
     material_ids: list[int]
     mode: str | None = None
     simulation: str | None = None
+    tokens: int = 0                  # answers of all branches; only in GET /chats/{id}
+    cost_usd: float | None = None
+
+
+class ActiveLeafIn(BaseModel):
+    message_id: int
 
 
 class ChatSimulationIn(BaseModel):
@@ -180,6 +186,7 @@ class MessageOut(BaseModel):
     input_tokens: int | None = None
     output_tokens: int | None = None
     cost_usd: float | None = None
+    siblings: list[int] = []         # ids of all versions of this message, itself included
 
 
 class MessageIn(BaseModel):
@@ -191,6 +198,7 @@ class MessageIn(BaseModel):
     input_tokens: int | None = Field(default=None, ge=0)
     output_tokens: int | None = Field(default=None, ge=0)
     cost_usd: float | None = Field(default=None, ge=0)
+    parent_id: int | None = Field(default=None, ge=0)   # None: after the last message on screen; 0: a new first one
 
 
 class ContextSkill(BaseModel):

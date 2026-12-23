@@ -37,6 +37,7 @@ UNKNOWN = -1                       # tokens / cost not known (QML can't hold Non
 def _row(m) -> dict:
     """Messages-model row for a saved message."""
     return {
+        "messageId": m.id, "siblings": m.siblings,
         "role": m.role, "content": m.content, "streaming": False, "model": m.model or "",
         "durationMs": m.duration_ms or 0,
         "inputTokens": UNKNOWN if m.input_tokens is None else m.input_tokens,
@@ -48,6 +49,7 @@ def _row(m) -> dict:
 
 def _new_row(role: str, content: str, streaming: bool = False, model: str = "") -> dict:
     return {
+        "messageId": 0, "siblings": [],      # 0: not saved (yet)
         "role": role, "content": content, "streaming": streaming, "model": model, "durationMs": 0,
         "inputTokens": UNKNOWN, "outputTokens": UNKNOWN, "costUsd": UNKNOWN,
         # per `bf:` block of a fresh answer: SimHost change / task id (-1: none). Not stored on the server:
@@ -71,12 +73,14 @@ class ChatBridge(QObject):
     errorOccurred = Signal(str, str)  # code, detail
     statusChanged = Signal()
     usageChanged = Signal()
+    branchChanged = Signal(int)              # another version is shown from this row on
 
     _chunk = Signal(str)
     _reset = Signal()                      # discard partial text before a retry
     _status = Signal(str, int, str)        # state ("thinking"|"writing"|"retrying"), attempt, model
-    # chat id, text, error code, detail, duration ms, model used, (input tokens, output tokens, cost) or None
-    _done = Signal(int, str, str, str, int, str, object)
+    # chat id, text, error code, detail, duration ms, model used, (input tokens, output tokens, cost) or None,
+    # the saved MessageInfo or None
+    _done = Signal(int, str, str, str, int, str, object, object)
 
     def __init__(
         self,
@@ -103,8 +107,11 @@ class ChatBridge(QObject):
         self._chats = DictListModel(["chatId", "title"], self)
         self._messages = DictListModel(
             ["role", "content", "streaming", "model", "durationMs", "inputTokens", "outputTokens", "costUsd",
-             "blockRefs"], self
+             "blockRefs", "messageId", "siblings"], self
         )
+        self._replaced: list[dict] = []   # rows hidden while another answer is written; back if it fails
+        self._total_tokens, self._total_cost = 0, UNKNOWN   # answers of all branches of the open chat
+        self._last_draft = ""      # simulation id of the draft a branch without files has hidden
         self._chat_id = 0
         self._skill_ids: list[int] = []
         self._material_ids: list[int] = []
@@ -216,15 +223,17 @@ class ChatBridge(QObject):
     contextWarnTokens = Property(int, lambda self: CONTEXT_WARN_TOKENS, constant=True)
 
     def _chat_cost(self) -> float:
-        """Known cost of the open chat's answers in USD; -1 if no answer has a price."""
-        costs = [m["costUsd"] for m in self._messages.items if m["role"] == "assistant" and m["costUsd"] >= 0]
-        return sum(costs) if costs else UNKNOWN
+        """Known cost of the open chat's answers (all branches) in USD; -1 if no answer has a price."""
+        return self._total_cost
 
     def _chat_tokens(self) -> int:
-        return sum(
-            max(m["inputTokens"], 0) + max(m["outputTokens"], 0)
-            for m in self._messages.items if m["role"] == "assistant"
-        )
+        return self._total_tokens
+
+    def _count_usage(self, tokens: tuple | None) -> None:
+        tin, tout, cost = tokens or (0, 0, None)
+        self._total_tokens += tin + tout
+        if cost is not None:
+            self._total_cost = max(self._total_cost, 0) + cost
 
     chatCostUsd = Property(float, _chat_cost, notify=usageChanged)
     chatTokens = Property(int, _chat_tokens, notify=usageChanged)
@@ -261,7 +270,8 @@ class ChatBridge(QObject):
         self._chat_id = 0
         self._skill_ids, self._material_ids = [], []
         self._mode = ""
-        self._sim_id = ""
+        self._sim_id = self._last_draft = ""
+        self._total_tokens, self._total_cost = 0, UNKNOWN
         messages = []
         if uid is not None and chat_id:
             try:
@@ -271,6 +281,8 @@ class ChatBridge(QObject):
                 self._skill_ids, self._material_ids = info.skill_ids, info.material_ids
                 self._mode = info.mode or ""
                 self._sim_id = info.simulation or ""
+                self._total_tokens = info.tokens
+                self._total_cost = UNKNOWN if info.cost_usd is None else info.cost_usd
             except Exception as exc:  # noqa: BLE001
                 self._fail(exc)
         self._messages.reset(messages)
@@ -490,20 +502,99 @@ class ChatBridge(QObject):
                 self._persist_selection()
                 self._persist_mode()
                 self._persist_simulation()
-            self._api.add_message(self._chat_id, "user", text)
+            saved = self._api.add_message(self._chat_id, "user", text)
         except Exception as exc:  # noqa: BLE001
             self._fail(exc)
             return
         self._reload_chats()
         self.chatChanged.emit()
-        self._messages.append(_new_row("user", text))
+        self._messages.append(_row(saved))
         if self.sim_draft is not None:
             self.sim_draft.auto_fixes = 0
         self._start_generation(uid, *ready)
 
+    # --- branches: other versions of a message ----------------------------------------------------
+    def _cut(self, row: int) -> list[dict]:
+        """Remove the rows from `row` on; the removed rows."""
+        removed = list(self._messages.items[row:])
+        for i in range(self._messages.count - 1, row - 1, -1):
+            self._messages.remove_row(i)
+        return removed
+
+    @Slot(int, str, result=bool)
+    def editMessage(self, row: int, text: str) -> bool:
+        """Ask a question in other words: a new version next to the old one, with its own answer."""
+        text, uid, items = text.strip(), self._uid(), self._messages.items
+        if not text or uid is None or self._generating or not 0 <= row < len(items) or items[row]["role"] != "user":
+            return False
+        ready = self._check_ready()
+        if ready is None:
+            return False
+        # an answer that could not be saved has no id: continue from the last saved message above
+        parent = next((m["messageId"] for m in reversed(items[:row]) if m["messageId"]), 0)
+        try:
+            saved = self._api.add_message(self._chat_id, "user", text, parent_id=parent)
+        except Exception as exc:  # noqa: BLE001
+            self._fail(exc)
+            return False
+        self._cut(row)
+        self._messages.append(_row(saved))
+        self._rebuild_draft()
+        self._reload_chats()
+        self._start_generation(uid, *ready)
+        return True
+
+    @Slot(int)
+    def regenerate(self, row: int) -> None:
+        """Another answer to the same question; the old one stays in its branch."""
+        uid, items = self._uid(), self._messages.items
+        if (uid is None or self._generating or not 1 <= row < len(items) or items[row]["role"] != "assistant"
+                or items[row - 1]["role"] != "user" or not items[row - 1]["messageId"]):
+            return
+        ready = self._check_ready()
+        if ready is None:
+            return
+        self._replaced = self._cut(row)
+        self._rebuild_draft()
+        self._start_generation(uid, *ready)
+
+    @Slot(int, int)
+    def selectBranch(self, row: int, message_id: int) -> None:
+        """Show another version of the message in `row`, with everything that followed it."""
+        if self._generating or not self._chat_id or not 0 <= row < self._messages.count:
+            return
+        try:
+            messages = self._api.select_branch(self._chat_id, message_id)
+        except Exception as exc:  # noqa: BLE001
+            self._fail(exc)
+            return
+        self._cut(row)
+        for m in messages[row:]:
+            self._messages.append(_row(m))
+        self._rebuild_draft()
+        self.contextChanged.emit()
+        self.branchChanged.emit(row)
+
+    def _rebuild_draft(self) -> None:
+        """The builder's draft follows the branch: its files come from the answers on screen."""
+        draft, uid = self.sim_draft, self._uid()
+        if draft is None or uid is None:
+            return
+        if self._sim_id.startswith("draft"):
+            self._last_draft = self._sim_id
+        elif self._sim_id or self._mode != sim_builder.MODE_ID:
+            return                                 # no draft in this chat, or something else is open
+        draft.forget(uid, self._chat_id)
+        draft.load(uid, self._chat_id, self._last_draft or "draft",
+                   [m["content"] for m in self._messages.items if m["role"] == "assistant"])
+        self._sim_id = draft.simId if draft.active else ""
+        self._persist_simulation()
+        self._show_simulation(reopen=True)
+        self.contextChanged.emit()
+
     @Slot()
     def retry(self) -> None:
-        """Re-run generation for the last user message that got no answer."""
+        """Run generation again for the last user message that got no answer."""
         uid = self._uid()
         items = self._messages.items
         if uid is None or self._generating or not items or items[-1]["role"] != "user":
@@ -513,6 +604,7 @@ class ChatBridge(QObject):
             self._start_generation(uid, *ready)
 
     def _start_generation(self, uid: int, provider_id: str, model: str, api_key: str) -> None:
+        question = self._messages.items[-1]["messageId"]   # the answer follows this message
         self._messages.append(_new_row("assistant", "", streaming=True, model=model))
         self._stop = threading.Event()
         self._run_provider, self._run_model = provider_id, model
@@ -538,12 +630,15 @@ class ChatBridge(QObject):
             code, detail = "", ""
             used = model
             usage: Usage | None = None
+            saved = None
             try:
                 skills_ctx, materials_ctx = self._api.get_context(chat_id)
                 system = build_system_prompt(rules, skills_ctx, materials_ctx, mode_ctx, sim_ctx, draft_ctx)
+                branch = self._api.get_messages(chat_id)
+                end = next((i for i, m in enumerate(branch) if m.id == question), len(branch) - 1)
                 history = [
                     {"role": m.role, "content": sim_builder.strip_files(m.content) if m.role == "assistant" else m.content}
-                    for m in self._api.get_messages(chat_id)
+                    for m in branch[:end + 1]
                 ]
                 provider = make_provider(provider_id, api_key)
                 for attempt in range(1, MAX_ATTEMPTS + 1):
@@ -597,15 +692,16 @@ class ChatBridge(QObject):
                 )
             if text:  # save on the server from this thread, so the UI never waits for the network
                 try:
-                    self._api.add_message(
+                    saved = self._api.add_message(
                         chat_id, "assistant", text, provider_id, used, duration,
                         usage.input_tokens if usage else None, usage.output_tokens if usage else None, cost,
+                        parent_id=question or None,
                     )
                 except ServiceError as exc:
                     log.warning("could not save the answer: %s %s", exc.code, exc.detail)
                     code, detail = code or exc.code, detail or exc.detail
             tokens = (usage.input_tokens, usage.output_tokens, cost) if usage else None
-            self._done.emit(chat_id, text, code, detail, duration, used, tokens)
+            self._done.emit(chat_id, text, code, detail, duration, used, tokens, saved)
 
         threading.Thread(target=work, daemon=True).start()
 
@@ -632,9 +728,9 @@ class ChatBridge(QObject):
             self._messages.update_row(last, model=model)
         self.statusChanged.emit()
 
-    @Slot(int, str, str, str, int, str, object)
+    @Slot(int, str, str, str, int, str, object, object)
     def _on_done(
-        self, chat_id: int, text: str, code: str, detail: str, duration_ms: int, used_model: str, tokens
+        self, chat_id: int, text: str, code: str, detail: str, duration_ms: int, used_model: str, tokens, saved
     ) -> None:
         if chat_id == self._chat_id:
             last = self._messages.count - 1
@@ -642,13 +738,21 @@ class ChatBridge(QObject):
                 if text:
                     tin, tout, cost = tokens or (UNKNOWN, UNKNOWN, None)
                     finished = not code and not (self._stop is not None and self._stop.is_set())
+                    self._count_usage(tokens)
                     self._messages.update_row(
-                        last, content=text, streaming=False, durationMs=duration_ms, model=used_model,
+                        last, messageId=saved.id if saved else 0, siblings=saved.siblings if saved else [],
+                        content=text, streaming=False, durationMs=duration_ms, model=used_model,
                         inputTokens=tin, outputTokens=tout, costUsd=UNKNOWN if cost is None else cost,
                         blockRefs=self._apply_blocks(text) if finished else [],
                     )
                 else:
                     self._messages.remove_row(last)
+                    if self._replaced:             # no new answer: the old one is still there
+                        for row in self._replaced:
+                            self._messages.append(row)
+                        self._replaced = []
+                        self._rebuild_draft()
+            self._replaced = []
             self.usageChanged.emit()
         self._generating = False
         self._stop = None

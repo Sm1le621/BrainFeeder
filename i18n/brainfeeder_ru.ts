@@ -337,17 +337,17 @@
         <translation>Проверки %1/%2</translation>
     </message>
     <message>
-        <location filename="../qml/pages/BuilderBar.qml" line="102"/>
+        <location filename="../qml/pages/BuilderBar.qml" line="119"/>
         <source>Show</source>
         <translation>Показать</translation>
     </message>
     <message>
-        <location filename="../qml/pages/BuilderBar.qml" line="118"/>
+        <location filename="../qml/pages/BuilderBar.qml" line="104"/>
         <source>Save new version</source>
         <translation>Сохранить новую версию</translation>
     </message>
     <message>
-        <location filename="../qml/pages/BuilderBar.qml" line="118"/>
+        <location filename="../qml/pages/BuilderBar.qml" line="104"/>
         <source>Save to my simulations</source>
         <translation>Сохранить в мои</translation>
     </message>
@@ -357,37 +357,37 @@
         <translation>Найдено проблем: %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/BuilderBar.qml" line="110"/>
+        <location filename="../qml/pages/BuilderBar.qml" line="112"/>
         <source>Fix the errors</source>
         <translation>Исправить ошибки</translation>
     </message>
     <message>
-        <location filename="../qml/pages/BuilderBar.qml" line="128"/>
+        <location filename="../qml/pages/BuilderBar.qml" line="129"/>
         <source>Local models rarely manage a whole simulation: a strong cloud model works better.</source>
         <translation>Локальные модели редко справляются с целой симуляцией: лучше взять сильную облачную модель.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/BuilderBar.qml" line="129"/>
+        <location filename="../qml/pages/BuilderBar.qml" line="130"/>
         <source>Describe what to change.</source>
         <translation>Опиши, что изменить.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/BuilderBar.qml" line="129"/>
+        <location filename="../qml/pages/BuilderBar.qml" line="130"/>
         <source>Describe the model you want, e.g. “a solar eclipse”.</source>
         <translation>Опиши нужную модель, например «солнечное затмение».</translation>
     </message>
     <message>
-        <location filename="../qml/pages/BuilderBar.qml" line="130"/>
+        <location filename="../qml/pages/BuilderBar.qml" line="131"/>
         <source>About %1 per answer; a strong model works best.</source>
         <translation>Примерно %1 за ответ; лучше всего справляется сильная модель.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/BuilderBar.qml" line="131"/>
+        <location filename="../qml/pages/BuilderBar.qml" line="132"/>
         <source>Answers are long (10–30k tokens); a strong model works best.</source>
         <translation>Ответы длинные (10–30 тыс. токенов); лучше всего справляется сильная модель.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/BuilderBar.qml" line="143"/>
+        <location filename="../qml/pages/BuilderBar.qml" line="144"/>
         <source>Fix errors automatically</source>
         <translation>Исправлять ошибки автоматически</translation>
     </message>
@@ -453,17 +453,17 @@
         <translation>Здесь появятся ваши диалоги.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ChatPage.qml" line="265"/>
+        <location filename="../qml/pages/ChatPage.qml" line="280"/>
         <source>What shall we learn today?</source>
         <translation>Чему научимся сегодня?</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ChatPage.qml" line="272"/>
+        <location filename="../qml/pages/ChatPage.qml" line="287"/>
         <source>Attach skills and study materials with the paperclip button, then ask your question.</source>
         <translation>Подключите скилы и учебные материалы кнопкой-скрепкой, затем задайте вопрос.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/ChatPage.qml" line="279"/>
+        <location filename="../qml/pages/ChatPage.qml" line="294"/>
         <source>Model: %1 · %2</source>
         <translation>Модель: %1 · %2</translation>
     </message>
@@ -496,82 +496,82 @@
         <translation>Скорость ответа: %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="299"/>
+        <location filename="../qml/pages/Composer.qml" line="301"/>
         <source>Mode</source>
         <translation>Режим</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="321"/>
+        <location filename="../qml/pages/Composer.qml" line="323"/>
         <source>How the tutor teaches in this chat: %1</source>
         <translation>Как репетитор учит в этом чате: %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="376"/>
+        <location filename="../qml/pages/Composer.qml" line="378"/>
         <source>Copy to my skills to edit</source>
         <translation>Скопировать в мои скилы, чтобы изменить</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="380"/>
+        <location filename="../qml/pages/Composer.qml" line="382"/>
         <source>“%1” is now in Skills: edit it there and turn it on in a chat</source>
         <translation>«%1» теперь в скилах: измените его там и включите в чате</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="542"/>
+        <location filename="../qml/pages/Composer.qml" line="544"/>
         <source>context ≈ %1k tokens</source>
         <translation>контекст ≈ %1k токенов</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="546"/>
+        <location filename="../qml/pages/Composer.qml" line="548"/>
         <source>Large context: answers will be slower and more expensive, and the model may not fit it all.</source>
         <translation>Большой контекст: ответы будут медленнее и дороже, а модель может не вместить его целиком.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="553"/>
+        <location filename="../qml/pages/Composer.qml" line="555"/>
         <source>chat: %1 tokens · %2</source>
         <translation>чат: %1 токенов · %2</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="554"/>
+        <location filename="../qml/pages/Composer.qml" line="556"/>
         <source>chat: %1 tokens</source>
         <translation>чат: %1 токенов</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="559"/>
+        <location filename="../qml/pages/Composer.qml" line="561"/>
         <source>Tokens and estimated cost of all answers in this chat. The provider&apos;s bill is the exact figure.</source>
         <translation>Токены и примерная стоимость всех ответов в этом чате. Точная сумма — в счёте провайдера.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="419"/>
+        <location filename="../qml/pages/Composer.qml" line="421"/>
         <source>Stop</source>
         <translation>Остановить</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="419"/>
+        <location filename="../qml/pages/Composer.qml" line="421"/>
         <source>Send</source>
         <translation>Отправить</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="484"/>
+        <location filename="../qml/pages/Composer.qml" line="486"/>
         <source>Skills</source>
         <translation>Скилы</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="487"/>
+        <location filename="../qml/pages/Composer.qml" line="489"/>
         <source>No skills yet — add them on the Skills page.</source>
         <translation>Скилов пока нет — добавьте их на странице «Скилы».</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="506"/>
+        <location filename="../qml/pages/Composer.qml" line="508"/>
         <source>Additional Materials</source>
         <translation>Доп. материалы</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="509"/>
+        <location filename="../qml/pages/Composer.qml" line="511"/>
         <source>No materials yet — upload them on the Additional Materials page.</source>
         <translation>Материалов пока нет — загрузите их на странице «Доп. материалы».</translation>
     </message>
     <message>
-        <location filename="../qml/pages/Composer.qml" line="523"/>
+        <location filename="../qml/pages/Composer.qml" line="525"/>
         <source>≈ %1k tokens</source>
         <translation>≈ %1k токенов</translation>
     </message>
@@ -1264,38 +1264,63 @@
 <context>
     <name>MessageItem</name>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="39"/>
+        <location filename="../qml/pages/MessageItem.qml" line="41"/>
         <source>The simulation was started.</source>
         <translation>Симуляция запущена.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="39"/>
+        <location filename="../qml/pages/MessageItem.qml" line="41"/>
         <source>The simulation was paused.</source>
         <translation>Симуляция на паузе.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="40"/>
+        <location filename="../qml/pages/MessageItem.qml" line="42"/>
         <source>The simulation was started over.</source>
         <translation>Симуляция запущена заново.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="99"/>
+        <location filename="../qml/pages/MessageItem.qml" line="70"/>
+        <source>Previous version</source>
+        <translation>Предыдущая версия</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="82"/>
+        <source>Next version</source>
+        <translation>Следующая версия</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="150"/>
+        <source>Edit and ask again</source>
+        <translation>Изменить и спросить заново</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="202"/>
+        <source>Cancel</source>
+        <translation>Отмена</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="207"/>
+        <source>Send</source>
+        <translation>Отправить</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="225"/>
         <source>No answer received</source>
         <translation>Ответ не получен</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="106"/>
+        <location filename="../qml/pages/MessageItem.qml" line="232"/>
         <source>Retry</source>
         <translation>Повторить</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="211"/>
+        <location filename="../qml/pages/MessageItem.qml" line="337"/>
         <source>edits</source>
         <translation>правки</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/pages/MessageItem.qml" line="211"/>
-        <location filename="../qml/pages/MessageItem.qml" line="506"/>
+        <location filename="../qml/pages/MessageItem.qml" line="337"/>
+        <location filename="../qml/pages/MessageItem.qml" line="632"/>
         <source>%n line(s)</source>
         <translation>
             <numerusform>%n строка</numerusform>
@@ -1304,172 +1329,178 @@
         </translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="221"/>
+        <location filename="../qml/pages/MessageItem.qml" line="347"/>
         <source>Hide code</source>
         <translation>Скрыть код</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="221"/>
+        <location filename="../qml/pages/MessageItem.qml" line="347"/>
         <source>Show code</source>
         <translation>Показать код</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="282"/>
+        <location filename="../qml/pages/MessageItem.qml" line="408"/>
         <source>This block will become interactive in a later version of BrainFeeder.</source>
         <translation>В следующих версиях BrainFeeder этот блок станет интерактивным.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="338"/>
+        <location filename="../qml/pages/MessageItem.qml" line="464"/>
         <source>The tutor suggests changing the simulation</source>
         <translation>Репетитор предлагает изменить симуляцию</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="339"/>
+        <location filename="../qml/pages/MessageItem.qml" line="465"/>
         <source>Change undone</source>
         <translation>Изменение отменено</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="339"/>
+        <location filename="../qml/pages/MessageItem.qml" line="465"/>
         <source>The tutor changed the simulation</source>
         <translation>Репетитор изменил симуляцию</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="383"/>
+        <location filename="../qml/pages/MessageItem.qml" line="509"/>
         <source>Undo</source>
         <translation>Отменить</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="390"/>
+        <location filename="../qml/pages/MessageItem.qml" line="516"/>
         <source>Apply again</source>
         <translation>Применить снова</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="390"/>
+        <location filename="../qml/pages/MessageItem.qml" line="516"/>
         <source>Apply</source>
         <translation>Применить</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="399"/>
+        <location filename="../qml/pages/MessageItem.qml" line="525"/>
         <source>Open the simulation to apply this change.</source>
         <translation>Откройте симуляцию, чтобы применить изменение.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="445"/>
+        <location filename="../qml/pages/MessageItem.qml" line="571"/>
         <source>Task done</source>
         <translation>Задание выполнено</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="445"/>
+        <location filename="../qml/pages/MessageItem.qml" line="571"/>
         <source>Task · in progress</source>
         <translation>Задание · в процессе</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="445"/>
+        <location filename="../qml/pages/MessageItem.qml" line="571"/>
         <source>Task</source>
         <translation>Задание</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="472"/>
+        <location filename="../qml/pages/MessageItem.qml" line="598"/>
         <source>Hide hint</source>
         <translation>Скрыть подсказку</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="472"/>
+        <location filename="../qml/pages/MessageItem.qml" line="598"/>
         <source>Hint</source>
         <translation>Подсказка</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="479"/>
+        <location filename="../qml/pages/MessageItem.qml" line="605"/>
         <source>Start task</source>
         <translation>Начать задание</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="488"/>
+        <location filename="../qml/pages/MessageItem.qml" line="614"/>
         <source>Open the simulation to do this task.</source>
         <translation>Откройте симуляцию, чтобы выполнить задание.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="505"/>
+        <location filename="../qml/pages/MessageItem.qml" line="631"/>
         <source>%1: preparing…</source>
         <translation>%1: готовлю…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="531"/>
+        <location filename="../qml/pages/MessageItem.qml" line="657"/>
         <source>Could not read the “%1” block: %2</source>
         <translation>Не удалось прочитать блок «%1»: %2</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="532"/>
+        <location filename="../qml/pages/MessageItem.qml" line="658"/>
         <source>this app version does not know this block type</source>
         <translation>эта версия приложения не знает такой тип блока</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="533"/>
+        <location filename="../qml/pages/MessageItem.qml" line="659"/>
         <source>the answer was cut off</source>
         <translation>ответ оборвался</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="534"/>
+        <location filename="../qml/pages/MessageItem.qml" line="660"/>
         <source>the data is not valid JSON</source>
         <translation>данные — некорректный JSON</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="557"/>
+        <location filename="../qml/pages/MessageItem.qml" line="683"/>
         <source>Ask again</source>
         <translation>Попросить ещё раз</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="558"/>
+        <location filename="../qml/pages/MessageItem.qml" line="684"/>
         <source>I could not read the bf:%1 block in your last answer. Please send that block again in full, with valid JSON.</source>
         <translation>Не удалось прочитать блок bf:%1 в твоём последнем ответе. Пришли этот блок ещё раз целиком, с корректным JSON.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="598"/>
+        <location filename="../qml/pages/MessageItem.qml" line="724"/>
         <source>Model is busy, trying %1…</source>
         <translation>Модель перегружена, пробую %1…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="599"/>
+        <location filename="../qml/pages/MessageItem.qml" line="725"/>
         <source>Connection problem, retrying (%1/%2)…</source>
         <translation>Проблема со связью, повторяю (%1/%2)…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="600"/>
+        <location filename="../qml/pages/MessageItem.qml" line="726"/>
         <source>Thinking… %1 s</source>
         <translation>Думает… %1 с</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="616"/>
+        <location filename="../qml/pages/MessageItem.qml" line="742"/>
         <source>%1 s</source>
         <translation>%1 с</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="617"/>
+        <location filename="../qml/pages/MessageItem.qml" line="743"/>
         <source>%1 → %2 tokens</source>
         <translation>%1 → %2 токенов</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="625"/>
+        <location filename="../qml/pages/MessageItem.qml" line="751"/>
         <source>Input: %1 tokens (prompt, history and materials)</source>
         <translation>Вход: %1 токенов (промпт, история и материалы)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="626"/>
+        <location filename="../qml/pages/MessageItem.qml" line="752"/>
         <source>Output: %1 tokens</source>
         <translation>Выход: %1 токенов</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="627"/>
+        <location filename="../qml/pages/MessageItem.qml" line="753"/>
         <source>Cost: %1 (estimate)</source>
         <translation>Стоимость: %1 (примерно)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="628"/>
+        <location filename="../qml/pages/MessageItem.qml" line="754"/>
         <source>Cost unknown: add the model&apos;s price in Settings → Usage</source>
         <translation>Стоимость неизвестна: добавьте цену модели в Настройки → Расходы</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MessageItem.qml" line="640"/>
+        <location filename="../qml/pages/MessageItem.qml" line="762"/>
+        <source>Answer again</source>
+        <translation>Ответить заново</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MessageItem.qml" line="146"/>
+        <location filename="../qml/pages/MessageItem.qml" line="758"/>
         <source>Copy</source>
         <translation>Копировать</translation>
     </message>

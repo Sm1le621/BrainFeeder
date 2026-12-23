@@ -25,6 +25,14 @@ def _enable_foreign_keys(dbapi_conn, _record) -> None:
     cursor.close()
 
 
+# Columns whose old rows need more than NULL
+_BACKFILL = {
+    # old chats are one straight line: every message follows the previous one
+    ("messages", "parent_id"): "UPDATE messages SET parent_id = (SELECT max(p.id) FROM messages p "
+                               "WHERE p.chat_id = messages.chat_id AND p.id < messages.id)",
+}
+
+
 def _add_missing_columns(engine: Engine) -> None:
     inspector = inspect(engine)
     with engine.begin() as conn:
@@ -34,6 +42,8 @@ def _add_missing_columns(engine: Engine) -> None:
                 if column.name not in existing:
                     ddl = CreateColumn(column).compile(dialect=engine.dialect)
                     conn.execute(text(f"ALTER TABLE {table.name} ADD COLUMN {ddl}"))
+                    if fill := _BACKFILL.get((table.name, column.name)):
+                        conn.execute(text(fill))
                     log.info("guest db: added column %s.%s", table.name, column.name)
 
 

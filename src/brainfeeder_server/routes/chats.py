@@ -7,6 +7,7 @@ from fastapi import APIRouter
 from brainfeeder.services import chat
 from brainfeeder_server.deps import CurrentUser
 from brainfeeder_server.schemas import (
+    ActiveLeafIn,
     ChatContextOut,
     ChatModeIn,
     ChatOut,
@@ -24,13 +25,13 @@ router = APIRouter(prefix="/chats", tags=["chats"])
 
 def _chat(c: chat.ChatInfo) -> ChatOut:
     return ChatOut(id=c.id, title=c.title, skill_ids=c.skill_ids, material_ids=c.material_ids, mode=c.mode,
-                   simulation=c.simulation)
+                   simulation=c.simulation, tokens=c.tokens, cost_usd=c.cost_usd)
 
 
 def _message(m: chat.MessageInfo) -> MessageOut:
     return MessageOut(
         id=m.id, role=m.role, content=m.content, model=m.model, duration_ms=m.duration_ms,
-        input_tokens=m.input_tokens, output_tokens=m.output_tokens, cost_usd=m.cost_usd,
+        input_tokens=m.input_tokens, output_tokens=m.output_tokens, cost_usd=m.cost_usd, siblings=m.siblings,
     )
 
 
@@ -69,8 +70,13 @@ def get_messages(chat_id: int, user: CurrentUser) -> list[MessageOut]:
 def add_message(chat_id: int, body: MessageIn, user: CurrentUser) -> MessageOut:
     return _message(chat.add_message(
         user.id, chat_id, body.role, body.content, body.provider, body.model, body.duration_ms,
-        body.input_tokens, body.output_tokens, body.cost_usd,
+        body.input_tokens, body.output_tokens, body.cost_usd, body.parent_id,
     ))
+
+
+@router.put("/{chat_id}/active-leaf", response_model=list[MessageOut])
+def select_branch(chat_id: int, body: ActiveLeafIn, user: CurrentUser) -> list[MessageOut]:
+    return [_message(m) for m in chat.select_branch(user.id, chat_id, body.message_id)]
 
 
 @router.put("/{chat_id}/skills", response_model=ChatOut)

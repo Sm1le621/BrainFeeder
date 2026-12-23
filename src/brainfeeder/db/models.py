@@ -137,6 +137,9 @@ class Chat(Base):
     title: Mapped[str] = mapped_column(String(255), default="")
     mode: Mapped[str | None] = mapped_column(String(32))  # built-in agent mode id (modes/*.md)
     simulation: Mapped[str | None] = mapped_column(String(64))  # simulation shown next to the chat
+    # Last message of the branch on screen (None: the newest message). Not a foreign key, like
+    # Message.parent_id: both are written only by services/chat.py, and messages die with their chat.
+    active_leaf_id: Mapped[int | None] = mapped_column(Integer)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
@@ -152,6 +155,7 @@ class Message(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     chat_id: Mapped[int] = mapped_column(ForeignKey("chats.id", ondelete="CASCADE"), index=True)
+    parent_id: Mapped[int | None] = mapped_column(Integer)  # the message it follows; None: the first one
     role: Mapped[str] = mapped_column(String(16))  # "user" | "assistant"
     content: Mapped[str] = mapped_column(Text)
     provider: Mapped[str | None] = mapped_column(String(32))

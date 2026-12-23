@@ -49,7 +49,7 @@ def _user(d: dict) -> UserInfo:
 def _chat(d: dict) -> ChatInfo:
     return ChatInfo(
         d["id"], d["title"], list(d.get("skill_ids", [])), list(d.get("material_ids", [])), d.get("mode"),
-        d.get("simulation"),
+        d.get("simulation"), d.get("tokens", 0), d.get("cost_usd"),
     )
 
 
@@ -57,6 +57,7 @@ def _message(d: dict) -> MessageInfo:
     return MessageInfo(
         d["id"], d["role"], d["content"], d.get("model"), d.get("duration_ms"),
         d.get("input_tokens"), d.get("output_tokens"), d.get("cost_usd"),
+        list(d.get("siblings", [])),
     )
 
 
@@ -294,12 +295,17 @@ class ApiClient:
         self, chat_id: int, role: str, content: str,
         provider: str | None = None, model: str | None = None, duration_ms: int | None = None,
         input_tokens: int | None = None, output_tokens: int | None = None, cost_usd: float | None = None,
+        parent_id: int | None = None,
     ) -> MessageInfo:
         body = {
             "role": role, "content": content, "provider": provider, "model": model, "duration_ms": duration_ms,
             "input_tokens": input_tokens, "output_tokens": output_tokens, "cost_usd": cost_usd,
+            "parent_id": parent_id,
         }
         return _message(self._request("POST", f"/chats/{chat_id}/messages", body))
+
+    def select_branch(self, chat_id: int, message_id: int) -> list[MessageInfo]:
+        return [_message(d) for d in self._request("PUT", f"/chats/{chat_id}/active-leaf", {"message_id": message_id})]
 
     def set_chat_skills(self, chat_id: int, ids: list[int]) -> ChatInfo:
         return _chat(self._request("PUT", f"/chats/{chat_id}/skills", {"ids": list(ids)}))
