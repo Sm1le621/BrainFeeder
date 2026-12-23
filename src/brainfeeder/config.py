@@ -29,6 +29,8 @@ MODES_DIR = RESOURCE_ROOT / "modes" if FROZEN else Path(__file__).resolve().pare
 # Built-in simulations (<id>/manifest.json + index.html) and the files served to them at /_bf/
 SIMS_DIR = RESOURCE_ROOT / "simulations"
 SIM_LIB_DIR = SIMS_DIR / "_bf"
+# The hidden page that draws formulas and diagrams (MathJax, Mermaid)
+RENDER_DIR = RESOURCE_ROOT / "render"
 
 
 def data_dir() -> Path:

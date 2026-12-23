@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Formulas and diagrams</title>
+<!-- A hidden sandboxed page of the app (bridge/rich_renderer.py): TeX and Mermaid source in, PNG out.
+     App: runJavaScript('render({...})'); page: console.log('BF:{...}'). One job at a time. -->
+<script>
+"use strict";
+window.MathJax = {
+  loader: { load: ["input/tex", "output/svg"], paths: { mathjax: "/mathjax", "mathjax-newcm": "/mathjax/font", "mathjax-mhchem-extension": "/mathjax/mhchem" } },
+  tex: { maxBuffer: 20000, maxMacros: 2000 },
+  output: { font: "mathjax-newcm", fontPath: "/mathjax/font", displayOverflow: "overflow", linebreaks: { inline: false } },
+  svg: { fontCache: "none" },
+  startup: { typeset: false, ready() { MathJax.startup.defaultReady(); MathJax.startup.promise.then(() => post({ t: "ready" })); } },
+};
+const post = msg => console.log("BF:" + JSON.stringify(msg));
+</script>
+<script src="/mathjax/startup.js"></script>
+</head>
+<body>
+<script>
+"use strict";
+const MAX_SIDE = 4096;   // px of a PNG side
+let queue = Promise.resolve(), mermaidLoaded = null, count = 0;
+
+function render(job) {
+  queue = queue.then(async () => {
+    try {
+      const { svg, w, h, depth } = await (job.kind === "mermaid" ? diagram(job) : formula(job));
+      post({ t: "image", id: job.id, w, h, depth: depth || 0, png: await png(svg, w, h, job.scale) });
+    } catch (e) {
+      post({ t: "error", id: job.id, error: String(e && e.message || e).slice(0, 400) });
+    }
+  });
+}
+
+async function formula({ src, kind, px, color }) {
+  MathJax.texReset();
+  const node = await MathJax.tex2svgPromise(src, { display: kind !== "inline", em: px, ex: px * 0.45, containerWidth: 100000 });
+  const bad = node.querySelector("[data-mjx-error]");
+  if (bad) throw new Error(bad.getAttribute("data-mjx-error"));
+  const svg = node.querySelector("svg");
+  const [x, y, vw, vh] = svg.getAttribute("viewBox").split(" ").map(Number);   // 1000 units = 1 em
+  const pad = 40;   // some glyphs reach over their box
+  svg.setAttribute("viewBox", [x - pad, y - pad, vw + 2 * pad, vh + 2 * pad].join(" "));
+  svg.style.color = color;
+  const k = px / 1000;
+  return { svg, w: (vw + 2 * pad) * k, h: (vh + 2 * pad) * k, depth: (y + vh + pad) * k };
+}
+
+async function diagram({ src, px, theme }) {
+  mermaidLoaded ||= new Promise((ok, fail) => {
+    const s = document.createElement("script");
+    s.src = "/mermaid/mermaid.min.js";
+    s.onload = ok;
+    s.onerror = () => fail(new Error("mermaid could not be loaded"));
+    document.head.appendChild(s);
+  });
+  await mermaidLoaded;
+  mermaid.initialize({
+    startOnLoad: false, securityLevel: "strict", suppressErrorRendering: true, htmlLabels: false, theme: "base",
+    flowchart: { htmlLabels: false }, fontFamily: theme.font, themeVariables: { ...theme.vars, fontFamily: theme.font, fontSize: px + "px" },
+  });
+  const { svg: text } = await mermaid.render("d" + count++, src);
+  const box = document.createElement("div");
+  box.innerHTML = text;
+  const svg = box.querySelector("svg");
+  const [, , w, h] = svg.getAttribute("viewBox").split(/[ ,]+/).map(Number);
+  svg.style.maxWidth = "";
+  return { svg, w, h };
+}
+
+async function png(svg, w, h, scale) {
+  const k = Math.min(scale, MAX_SIDE / w, MAX_SIDE / h);
+  svg.setAttribute("width", w * k);
+  svg.setAttribute("height", h * k);
+  const img = new Image();
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(svg));
+  await new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no(new Error("img"))});
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.ceil(w * k)); c.height = Math.max(1, Math.ceil(h * k));
+  c.getContext("2d").drawImage(img, 0, 0);
+  return c.toDataURL("image/png").split(",")[1];
+}
+</script>
+</body>
+</html>

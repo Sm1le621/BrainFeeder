@@ -343,7 +343,33 @@ ApplicationWindow {
         function onAccountDeleted() { win.currentPage = 0; win.notify(qsTr("Account deleted"), "success") }
     }
 
-    Component.onCompleted: if (appState.serverOk && !auth.loggedIn) authDialog.open()
+    // Formulas and diagrams are drawn in the colours of the theme
+    function sendRichLook() {
+        const hex = c => Qt.rgba(c.r, c.g, c.b, 1).toString()
+        const over = (c, base) => Qt.tint(base, c).toString()
+        const page = Theme.surface, soft = hex(Theme.accentSoft), text = hex(Theme.text), line = hex(Theme.textMuted)
+        const vars = {
+            darkMode: Theme.dark, background: hex(page), primaryColor: soft, primaryTextColor: text, primaryBorderColor: hex(Theme.accent),
+            secondaryColor: hex(Theme.infoSoft), tertiaryColor: hex(Theme.note), lineColor: line, textColor: text, titleColor: text,
+            edgeLabelBackground: hex(page), noteBkgColor: hex(Theme.note), noteTextColor: text, noteBorderColor: line,
+            pieStrokeColor: hex(page), pieOuterStrokeColor: line, pieTitleTextColor: text, pieSectionTextColor: text, pieLegendTextColor: text
+        }
+        const palette = [Theme.accent, Theme.info, Theme.success, Theme.warning, Theme.danger, Theme.textMuted]
+        for (let i = 0; i < 12; i++) {
+            const c = over(Theme.alpha(palette[i % palette.length], i < 6 ? 0.32 : 0.18), page)
+            vars["pie" + (i + 1)] = c
+            vars["cScale" + i] = c
+            vars["cScaleLabel" + i] = text
+            vars["cScaleInv" + i] = hex(palette[i % palette.length])
+        }
+        rich.setLook({ text: text, font: Theme.fontFamily, px: Theme.fontBody + 1, scale: Math.max(2, Screen.devicePixelRatio), vars: vars })
+    }
+    Connections { target: Theme; function onDarkChanged() { win.sendRichLook() } }
+
+    Component.onCompleted: {
+        sendRichLook()
+        if (appState.serverOk && !auth.loggedIn) authDialog.open()
+    }
     Connections {
         target: auth
         function onUserChanged() { if (!auth.loggedIn && appState.serverOk) authDialog.open() }

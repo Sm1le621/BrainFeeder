@@ -19,7 +19,8 @@ from brainfeeder.providers.base import RETRYABLE_CODES, Usage
 from brainfeeder.bridge.sim_host import SimHost
 from brainfeeder.bridge.sim_draft import MAX_AUTO_FIXES, SimDraft
 from brainfeeder.bridge.sim_library import SimLibrary, own_id
-from brainfeeder.services import ServiceError, blocks, pricing, sim_builder
+from brainfeeder.services import ServiceError, blocks, pricing, rich_text, sim_builder
+from brainfeeder.services.blocks import Segment
 from brainfeeder.services import modes as builtin_modes
 from brainfeeder.services.prompt_builder import (
     CHARS_PER_TOKEN,
@@ -462,10 +463,14 @@ class ChatBridge(QObject):
 
     @Slot(str, bool, result="QVariantList")
     def answerSegments(self, text: str, streaming: bool) -> list[dict]:
-        """Text and `bf:` block segments of an answer for MessageItem; [] when it has no blocks."""
-        if not blocks.has_blocks(text):
-            return []
-        return [s.to_dict() for s in blocks.split(text, streaming)]
+        """Parts of an answer for MessageItem: Markdown text, formulas, diagrams and `bf:` blocks."""
+        result = []
+        for s in blocks.split(text, streaming) if blocks.has_blocks(text) else [Segment("text", text)]:
+            if s.kind == "text":
+                result += [Segment(p.kind, p.text).to_dict() for p in rich_text.split(s.text)]
+            else:
+                result.append(s.to_dict())
+        return result
 
     @Slot()
     def _prune_selection(self) -> None:

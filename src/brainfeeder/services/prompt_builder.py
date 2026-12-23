@@ -14,6 +14,12 @@ DEFAULT_RULES = (
     "Reply in the language the user writes in. Format answers with Markdown."
 )
 
+# What the chat can draw (services/rich_text.py)
+FORMAT_HINT = (
+    "The chat renders LaTeX and Mermaid. Write formulas as $...$ inside a line or $$...$$ on their own lines "
+    "(never in code blocks), chemistry as $\\ce{H2O}$. When a diagram really helps, use a ```mermaid block."
+)
+
 # Rough heuristic: ~3 characters per token covers Cyrillic text conservatively.
 CHARS_PER_TOKEN = 3
 CONTEXT_WARN_TOKENS = 150_000
@@ -35,7 +41,7 @@ def build_system_prompt(
     mode: (name, instructions) of the chat's built-in mode;
     simulation: the open simulation's live context (SimHost.prompt_context), last so it stays fresh;
     draft: files of the simulation being built (sim_builder.draft_context)."""
-    parts = [rules.strip() or DEFAULT_RULES]
+    parts = [rules.strip() or DEFAULT_RULES, FORMAT_HINT]
 
     if mode:
         name, body = mode

@@ -17,6 +17,7 @@
 - **Qt WebEngine** (входит в PySide6): песочница для недоверенного HTML/JS (симуляции) — `bridge/web_sandbox.py` + `SandboxedWebView.qml`. Страницы только со схемы `bfsim://<host>/` из подключённых папок; сеть, файлы и мосты приложения закрыты. `web_sandbox.prepare()` вызывается до `QGuiApplication` (в `main()` и в `tests/conftest.py`). Любой WebEngine в приложении — только через эту песочницу.
 - **Симуляции**: пакеты в `simulations/<id>/` (`manifest.json` + `index.html`, разбор — `services/simulations.py`), общий SDK `simulations/_bf/bf-sim.js` отдаётся каждой симуляции по пути `/_bf/`. Страница и приложение общаются без WebChannel: страница пишет `console.log("BF:{json}")`, приложение отвечает через `runJavaScript` (`bridge/sim_host.py`, `SimHost`). Репетитор видит симуляцию через блок `<simulation>` в системном промпте и управляет ею блоками `bf:sim` / `bf:sim-task`. Встроенные симуляции проверяются своими `checks` в тестах (`bridge/sim_checks.py`).
 - **three.js 0.188.0** (MIT, `simulations/_bf/three/`): 3D в симуляциях, только локальные файлы, с OrbitControls и CSS2DRenderer. Подключается через `"libs": ["three"]` в манифесте и `/_bf/bf-three.js` (`createStage`: сцена, камера, подписи, восстановление после потери WebGL). Модель считается отдельно от сцены: `checks` должны проходить и без WebGL. Скриншот окна через `grabWindow` может уронить WebGL-контекст.
+- **MathJax 4.1.3** (Apache-2.0) и **Mermaid 13.0.0** (MIT), папка `render/` (`config.RENDER_DIR`): формулы и схемы в ответах. `services/rich_text.py` находит `$…$`, `$$…$$` и ` ```mermaid ` в Markdown, `bridge/rich_renderer.py` (`rich` в QML) рисует их в скрытой странице песочницы и отдаёт картинками `image://rich/<ключ>`; в QML — `RichPicture.qml` и текст через `rich.text()`. Состав и лицензии: `render/README.md`.
 - **Конструктор симуляций** (режим `builder`): `services/sim_builder.py` — промпт и разбор блоков `bf:sim-file` / `bf:sim-edit`; `bridge/sim_draft.py` (`SimDraft`) — черновик чата, ошибки и `checks`; `bridge/sim_library.py` (`SimLibrary`) — «Мои симуляции»; хранение и проверка пакетов — `services/user_sims.py`. Id симуляции в чате: встроенная — `pendulum`, своя — `my-<n>`, черновик — `draft` или `draft-<n>`. Кеш: `%APPDATA%\BrainFeeder\sims\`.
 - **keyring**: хранение API-ключей и токена сессии в Windows Credential Manager
 - **PostgreSQL 17 в Docker** (`docker-compose.yml`)
@@ -42,6 +43,7 @@ src/brainfeeder/
   bridge/                QObject-мосты и list-модели для QML
   platform/              интеграция с ОС (размытие окна на Windows)
 qml/                     интерфейс: Main.qml, components/, pages/
+render/                  страница, которая рисует формулы и схемы (MathJax, Mermaid)
 simulations/             встроенные симуляции и SDK _bf/ (в exe — папка simulations, config.SIMS_DIR)
 i18n/                    переводы Qt (.ts → .qm)
 migrations/              миграции Alembic

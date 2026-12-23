@@ -2,14 +2,16 @@
 (guest mode, no server)."""
 
 import shiboken6
-from PySide6.QtCore import Q_ARG, QMetaObject, QtMsgType, qInstallMessageHandler
+from PySide6.QtCore import Q_ARG, QMetaObject, QSettings, QtMsgType, qInstallMessageHandler
 from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtQuick import QQuickItem
 from PySide6.QtQuickControls2 import QQuickStyle
 
 from brainfeeder import config
+from brainfeeder.bridge import settings_bridge
 from brainfeeder.bridge.icon_provider import IconProvider
 from brainfeeder.bridge.local_bridge import LocalBridge
+from brainfeeder.bridge.rich_renderer import RichImageProvider, RichRenderer
 from brainfeeder.bridge.settings_bridge import SettingsBridge
 from brainfeeder.bridge.sim_host import SimHost
 from brainfeeder.bridge.web_sandbox import WebSandbox
@@ -27,8 +29,12 @@ def items(item):
         yield from items(child)
 
 
-def test_main_window_loads_without_qml_warnings(guest_env, qt_app):  # noqa: F811
+def test_main_window_loads_without_qml_warnings(guest_env, qt_app, monkeypatch, tmp_path):  # noqa: F811
+    monkeypatch.setattr(settings_bridge, "QSettings",       # not the user's real theme and language
+                        lambda *_: QSettings(str(tmp_path / "ui.ini"), QSettings.Format.IniFormat))
     sandbox = WebSandbox()
+    rich = RichRenderer(sandbox)
+    rich_images = RichImageProvider(rich)
     sim_host = SimHost(sandbox)
     state, auth, agent, skills, materials, chat = make_bridges(sim_host)
     auth.continueAsGuest(False)
@@ -54,10 +60,11 @@ def test_main_window_loads_without_qml_warnings(guest_env, qt_app):  # noqa: F81
         QQuickStyle.setStyle("BrainFeederStyle")
         icons = IconProvider()
         engine.addImageProvider("icon", icons)
+        engine.addImageProvider("rich", rich_images)
         settings = SettingsBridge(qt_app, engine)
         ctx = engine.rootContext()
         for name, obj in {
-            "webSandbox": sandbox, "simHost": sim_host, "simLibrary": chat.sim_library, "simDraft": chat.sim_draft, "appState": state, "settings": settings, "auth": auth,
+            "webSandbox": sandbox, "rich": rich, "simHost": sim_host, "simLibrary": chat.sim_library, "simDraft": chat.sim_draft, "appState": state, "settings": settings, "auth": auth,
             "agent": agent, "skills": skills, "materials": materials, "chat": chat,
             "localModels": LocalBridge(agent),
         }.items():
@@ -89,6 +96,18 @@ def test_main_window_loads_without_qml_warnings(guest_env, qt_app):  # noqa: F81
         chat.messages.update_row(row, streaming=False, content=(
             'Quiz:\n```bf:quiz\n{"title": "Newton"}\n```\n```bf:quiz\nnot json\n```\n```bf:teleport\n{}\n```'
         ))
+        # formulas and a diagram; only the parts that changed are built again while an answer is streamed
+        chat.messages.update_row(row, content="Energy $E = mc^2$:\n\n$$\\frac{a}{b}$$\n\n```mermaid\ngraph TD\n A-->B\n```\n\n$$\\frac{$$")
+        wait(qt_app, lambda: False, timeout=0.3)
+        assert wait(qt_app, lambda: not rich._jobs, timeout=30)
+        wait(qt_app, lambda: False, timeout=0.3)
+        pictures = [o for o in items(view) if o.objectName() == "richPicture"]
+        assert [o.property("ready") for o in pictures] == [True, True, False]
+        assert any("image://rich/" in o.property("text") for o in items(view) if o.objectName() == "answerText")
+        light = rich._style["text"]
+        settings.setTheme("light" if light.lower() == "#ececf1" else "dark")   # new pictures in the new colours
+        wait(qt_app, lambda: False, timeout=0.3)
+        assert rich._style["text"] != light and wait(qt_app, lambda: not rich._jobs, timeout=30)
         # a simulation next to the chat, and an answer that changes it and gives a task (Echo repeats it)
         root.setProperty("currentPage", 5)  # the Simulations page
         wait(qt_app, lambda: False, timeout=0.3)
@@ -132,4 +151,5 @@ def test_main_window_loads_without_qml_warnings(guest_env, qt_app):  # noqa: F81
         assert problems == []
     finally:
         qInstallMessageHandler(previous)
+        rich.close()
         shiboken6.delete(engine)

@@ -14,6 +14,7 @@ datas = [
     (str(ROOT / "i18n"), "i18n"),          # compiled translations (.qm)
     (str(ROOT / "src" / "brainfeeder" / "modes"), "modes"),  # built-in agent modes (config.MODES_DIR)
     (str(ROOT / "simulations"), "simulations"),  # built-in simulations + the SDK at /_bf/ (config.SIMS_DIR)
+    (str(ROOT / "render"), "render"),      # formulas and diagrams: MathJax, Mermaid (config.RENDER_DIR)
     (str(ROOT / ".env.example"), "."),
 ]
 

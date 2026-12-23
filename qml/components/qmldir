@@ -2,6 +2,7 @@ singleton Theme 1.0 Theme.qml
 singleton Errors 1.0 Errors.qml
 Icon 1.0 Icon.qml
 IconButton 1.0 IconButton.qml
+RichPicture 1.0 RichPicture.qml
 BFButton 1.0 BFButton.qml
 BFTextField 1.0 BFTextField.qml
 BFTextArea 1.0 BFTextArea.qml

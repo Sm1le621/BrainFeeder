@@ -18,9 +18,8 @@ Item {
     required property var blockRefs     // fresh answers: SimHost change / task id per `bf:` block (-1: none)
 
     readonly property bool hasTokens: inputTokens >= 0 && outputTokens >= 0
-    // `bf:` blocks: [] for a plain answer, else text / block / pending / invalid segments
+    // Markdown text, display formulas, diagrams and `bf:` blocks (block / pending / invalid)
     readonly property var segments: isUser ? [] : chat.answerSegments(content, streaming)
-    readonly property bool hasBlocks: segments.length > 0
     readonly property bool isLast: ListView.view !== null && index === ListView.view.count - 1
 
     // SimHost id of the block at segment `i` (-1: not applied, e.g. an older answer)
@@ -240,39 +239,22 @@ Item {
         visible: !root.isUser
         x: root.columnX
         width: root.column
-        height: Math.max(root.hasBlocks ? segmentsColumn.implicitHeight : answer.implicitHeight, 24) + 28
+        height: Math.max(segmentsColumn.implicitHeight, 24) + 28
 
-        TextEdit {
-            id: answer
-            visible: !root.hasBlocks
-            width: parent.width
-            text: root.content
-            readOnly: true
-            selectByMouse: true
-            wrapMode: TextEdit.Wrap
-            textFormat: TextEdit.MarkdownText
-            color: Theme.text
-            selectionColor: Theme.accentSoft
-            selectedTextColor: Theme.text
-            font.pixelSize: Theme.fontBody + 1
-            onLinkActivated: link => Qt.openUrlExternally(link)
-            ContextMenu.menu: BFTextMenu { editor: answer }
-            HoverHandler { cursorShape: answer.hoveredLink ? Qt.PointingHandCursor : Qt.IBeamCursor }
-        }
-
-        // An answer with `bf:` blocks: Markdown parts and a widget per block
         Column {
             id: segmentsColumn
-            visible: root.hasBlocks
             width: parent.width
             spacing: 10
             Repeater {
-                model: root.hasBlocks ? root.segments : []
+                // a number, not the list: while an answer is streamed only the parts that change are updated
+                model: root.segments.length
                 delegate: Loader {
-                    required property var modelData
                     required property int index
+                    readonly property var modelData: root.segments[index] || ({ kind: "text", text: "" })
                     width: segmentsColumn.width
                     sourceComponent: modelData.kind === "text" ? textSegment
+                                   : modelData.kind === "display" ? formulaSegment
+                                   : modelData.kind === "mermaid" ? diagramSegment
                                    : modelData.kind === "block" ? (modelData.type === "sim" ? simChangeSegment
                                                                  : modelData.type === "sim-task" ? simTaskSegment
                                                                  : modelData.type === "sim-file" || modelData.type === "sim-edit" ? fileSegment : blockSegment)
@@ -280,7 +262,7 @@ Item {
                     onLoaded: {
                         // a binding: blockRefs arrives with the finished answer, after the segments
                         if (item.ref !== undefined) item.ref = Qt.binding(() => root.refFor(index))
-                        item.seg = modelData
+                        item.seg = Qt.binding(() => modelData)
                     }
                 }
             }
@@ -289,8 +271,10 @@ Item {
         Component {
             id: textSegment
             TextEdit {
+                id: answerText
+                objectName: "answerText"
                 property var seg: ({})
-                text: seg.text || ""
+                text: { rich.revision; return rich.text(seg.text || "") }   // formulas inside lines are pictures
                 readOnly: true
                 selectByMouse: true
                 wrapMode: TextEdit.Wrap
@@ -300,8 +284,13 @@ Item {
                 selectedTextColor: Theme.text
                 font.pixelSize: Theme.fontBody + 1
                 onLinkActivated: link => Qt.openUrlExternally(link)
+                ContextMenu.menu: BFTextMenu { editor: answerText }
+                HoverHandler { cursorShape: answerText.hoveredLink ? Qt.PointingHandCursor : Qt.IBeamCursor }
             }
         }
+
+        Component { id: formulaSegment; RichPicture { kind: "display" } }
+        Component { id: diagramSegment; RichPicture { kind: "mermaid" } }
 
         // `bf:sim-file` / `bf:sim-edit`: a file of the simulation builder, its code folded
         Component {

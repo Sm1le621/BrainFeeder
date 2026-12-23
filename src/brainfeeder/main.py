@@ -21,6 +21,7 @@ from brainfeeder.bridge.chat_bridge import ChatBridge
 from brainfeeder.bridge.icon_provider import IconProvider
 from brainfeeder.bridge.library_bridges import MaterialsBridge, SkillsBridge
 from brainfeeder.bridge.local_bridge import LocalBridge
+from brainfeeder.bridge.rich_renderer import RichImageProvider, RichRenderer
 from brainfeeder.bridge.settings_bridge import SettingsBridge
 from brainfeeder.bridge import web_sandbox
 from brainfeeder.bridge.web_sandbox import WebSandbox
@@ -48,9 +49,10 @@ def setup_logging() -> None:
 
 
 def selftest_web() -> int:
-    """`BrainFeeder --selftest-web`: check that Qt WebEngine works, the sandbox holds and the
-    built-in simulations are bundled and compute what their manifests expect."""
+    """`BrainFeeder --selftest-web`: check that Qt WebEngine works, the sandbox holds, the
+    built-in simulations are bundled and compute what their manifests expect, and formulas are drawn."""
     from brainfeeder.bridge import web_selftest
+    from brainfeeder.bridge import rich_renderer
     from brainfeeder.bridge.sim_checks import run_checks
     from brainfeeder.services import simulations
 
@@ -64,6 +66,7 @@ def selftest_web() -> int:
             problems += [f"{pkg.id}: {r}" for r in run_checks(pkg.id) if not r.ok]
         except RuntimeError as exc:
             problems.append(f"{pkg.id}: {exc}")
+    problems += [f"formulas and diagrams: {p}" for p in rich_renderer.selftest()]
     log = logging.getLogger("brainfeeder")
     for line in problems:
         log.error("web selftest: %s", line)
@@ -107,6 +110,9 @@ def main() -> int:
     skills = SkillsBridge(auth)
     materials = MaterialsBridge(auth)
     sandbox = WebSandbox()
+    rich = RichRenderer(sandbox)
+    rich_images = RichImageProvider(rich)
+    engine.addImageProvider("rich", rich_images)
     sim_host = SimHost(sandbox)
     sim_library = SimLibrary(auth)
     chat = ChatBridge(auth, agent, skills, materials, sim_host, sim_library)
@@ -115,6 +121,7 @@ def main() -> int:
     ctx = engine.rootContext()
     for name, obj in {
         "webSandbox": sandbox,
+        "rich": rich,
         "simHost": sim_host,
         "simLibrary": sim_library,
         "simDraft": chat.sim_draft,
@@ -144,6 +151,7 @@ def main() -> int:
         settings.attach_window(window)
 
     code = app.exec()
+    rich.close()
     shiboken6.delete(engine)  # QML must go before the bridges it references
     return code
 
